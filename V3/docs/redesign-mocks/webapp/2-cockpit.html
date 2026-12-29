@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Webapp · Mock 2 — Full V3 Cockpit (New Theme)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="web-tokens.css" />
+  <style>
+    html, body { height: 100vh; overflow: hidden; }
+    .app-shell { height: 100vh; overflow: hidden; }
+    .main { height: 100vh; overflow: hidden; }
+    .content { padding: 8px 14px 10px; gap: 8px; flex: 1; min-height: 0; overflow: hidden; }
+    .stepper { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; flex-shrink: 0; }
+    .step {
+      height: 26px; border-radius: 7px; padding: 0 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: calc(11px * var(--scale)); font-weight: 500;
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+    }
+    .step.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .step.cur { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+    .bento {
+      display: grid; grid-template-columns: 1.02fr 1.04fr 1.18fr;
+      gap: 9px; flex: 1; min-height: 0; overflow: hidden;
+    }
+    .col { display: flex; flex-direction: column; gap: 9px; min-height: 0; overflow: hidden; }
+    .card { padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; min-height: 0; }
+    .card.grow { flex: 1; min-height: 0; overflow: hidden; }
+    .scroll-y { flex: 1; min-height: 0; overflow-y: auto; padding-right: 2px; }
+    .c-hd { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-shrink: 0; }
+    .c-t-grp { display: flex; align-items: center; gap: 7px; font-size: calc(13px * var(--scale)); font-weight: 600; color: var(--ink); }
+    .ico-sq {
+      width: 24px; height: 24px; border-radius: 7px; background: var(--brand-tint);
+      color: var(--brand); display: grid; place-items: center; flex-shrink: 0;
+    }
+    .ico-sq svg { width: 13px; height: 13px; }
+
+    /* Compact editable fields (exact V3 Cockpit density) */
+    .fgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 9px; }
+    .fld label { display: block; font-size: 9.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
+    .fld input, .fld select {
+      width: 100%; height: 26px; border: none; border-bottom: 1px solid var(--border);
+      background: transparent; font-family: var(--font); font-size: calc(12px * var(--scale));
+      font-weight: 500; color: var(--ink); padding: 0 2px; outline: none; font-variant-numeric: tabular-nums;
+    }
+    .fld input:focus, .fld select:focus { border-bottom-color: var(--brand); }
+    .btype-sel {
+      height: 24px; border-radius: 99px; border: 1px solid var(--border); background: var(--canvas);
+      font-family: var(--font); font-size: 11px; font-weight: 500; color: var(--ink); padding: 0 8px;
+    }
+
+    /* On-road pricing — laser-aligned 3-column grid: label | badge lane | amount lane */
+    .ptabs { display: flex; gap: 5px; margin-bottom: 6px; flex-shrink: 0; }
+    .ptab {
+      flex: 1; height: 25px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--canvas); color: var(--muted); font-family: var(--font);
+      font-size: 11px; font-weight: 500; cursor: pointer;
+    }
+    .ptab.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .prow {
+      display: grid; grid-template-columns: 1fr 56px 76px; align-items: center; gap: 6px;
+      font-size: calc(11.6px * var(--scale)); padding: 3.5px 0; border-bottom: 1px solid var(--border-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+    .prow.simple { grid-template-columns: 1fr auto; }
+    .prow .p-val {
+      width: 78px; height: 23px; display: inline-flex; align-items: center; justify-content: flex-end;
+      padding: 0 6px; border-radius: 5px; background: #f8fafc; border: 1px solid #e2e8f0;
+      font-weight: 600; color: var(--ink); justify-self: end; box-sizing: border-box;
+    }
+    .prow .p-val.link { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .prow .p-tag { display: flex; justify-content: flex-end; }
+    .prow:last-child { border-bottom: none; }
+    .p-inp {
+      width: 78px; height: 23px; text-align: right; border: 1px solid #cbd5e1; background: #fff;
+      border-radius: 5px; padding: 0 6px; font-family: var(--font); font-size: calc(11.5px * var(--scale));
+      font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; justify-self: end; box-sizing: border-box;
+    }
+    .p-inp:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 2px rgba(200,0,37,.1); }
+    .lock-tag { font-size: 9.5px; color: #475569; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+    .foc {
+      height: 19px; padding: 0 6px; border-radius: 5px; border: 1px solid var(--border);
+      background: #fff; color: var(--muted); font-size: 9.5px; font-weight: 500; cursor: pointer;
+    }
+    .foc.on { background: #dcfce7; color: var(--ok); border-color: var(--ok-border); }
+
+    /* Vehicle banner */
+    .swatch-box {
+      background: var(--canvas); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    }
+    .mh-pills { display: flex; gap: 5px; margin-top: 8px; }
+    .mh {
+      height: 24px; padding: 0 10px; border-radius: 99px; font-size: 10.5px; font-weight: 500;
+      border: 1px solid var(--border); background: #fff; color: var(--ink-2); cursor: pointer;
+      display: inline-flex; align-items: center;
+    }
+    .mh.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    /* Receipts scrollable ledger — crisp 3-row height so Approvals pulls right up */
+    .rcpt-row {
+      display: grid; grid-template-columns: 28px 62px 76px 56px 1fr auto; gap: 4px; align-items: center;
+      padding: 4px 4px; border-bottom: 1px solid var(--border-subtle); font-size: calc(11px * var(--scale)); font-variant-numeric: tabular-nums;
+    }
+    .rcpt-num { color: var(--muted); font-weight: 500; font-size: calc(10.5px * var(--scale)); }
+    .rcpt-row:hover { background: #fde8ec; border-radius: 6px; }
+    .ico-act {
+      width: 24px; height: 24px; border-radius: 6px; border: 1px solid #cbd5e1;
+      background: #fff; color: #1e293b; display: inline-grid; place-items: center;
+      cursor: pointer; padding: 0;
+    }
+    .ico-act svg { width: 13px; height: 13px; stroke-width: 2.4; }
+    .ico-act:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-tint); }
+    .ico-act.red { border-color: #f87171; color: #b91c1c; background: #fee2e2; }
+    .ico-act.green { border-color: #4ade80; color: #166534; background: #dcfce7; }
+
+    /* Document Vault — deeper, crisper green & red tones */
+    .vault-top {
+      background: #166534; color: #fff; padding: 7px 12px; border-radius: 11px 11px 0 0;
+      font-size: 11.5px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;
+      flex-shrink: 0;
+    }
+    .doc-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      padding: 5px 10px; border-bottom: 1px solid #bbf7d0;
+      background: #dcfce7; font-size: calc(11.5px * var(--scale)); transition: background 0.12s;
+    }
+    .doc-row:hover { background: #fecdd3; }
+    .doc-row.miss { background: #fff; border-bottom-color: var(--border-subtle); }
+    .doc-row.over { background: #fee2e2; border-bottom-color: #fca5a5; }
+    .doc-tag {
+      font-size: 9.5px; font-weight: 700; letter-spacing: .04em;
+      padding: 2px 5px; border-radius: 4px; flex-shrink: 0;
+      min-width: 32px; text-align: center;
+      background: rgba(255,255,255,.78); color: #14532d; border: 1px solid #86efac;
+    }
+    .doc-row.over .doc-tag { color: #991b1b; border-color: #f87171; }
+    .doc-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .doc-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #14532d; font-weight: 600; }
+    .doc-row.over .doc-name { color: #991b1b; }
+    .doc-acts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .vault-ok { background: #166534; color: #fff; }
+    .vault-bad { background: #b91c1c; color: #fff; }
+  </style>
+</head>
+<body class="fs-m">
+  <div class="app-shell">
+    <!-- Left Rail (YASH black + HONDA red) -->
+    <aside class="rail">
+      <div class="rail-brand"><span>YASH</span>HONDA</div>
+      <a class="rail-link" href="1-home.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        Home
+      </a>
+      <a class="rail-link active" href="2-cockpit.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Cockpit
+      </a>
+      <a class="rail-link" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Queue
+      </a>
+      <a class="rail-link" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Bookings
+      </a>
+      <a class="rail-link" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        Reports
+      </a>
+      <a class="rail-link" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Admin
+      </a>
+      <div class="rail-bottom">
+        <a class="rail-link ext-cta" href="https://yhbs.swaniki.com/downloads/swaniki-rto.xpi" title="Install Extension">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Install<br/>Ext.
+        </a>
+        <a class="rail-link" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>
+          Switch
+        </a>
+      </div>
+    </aside>
+
+    <div class="main">
+      <!-- Slim 54px White Topbar -->
+      <header class="topbar">
+        <h1 class="page-title">Cockpit</h1>
+        <div class="tb-right">
+          <div class="search-box" onclick="document.getElementById('globalSearch').focus()">
+            <input id="globalSearch" type="text" placeholder="Search name, phone or #chassis…" style="border:none;outline:none;background:transparent;font-family:inherit;font-size:calc(13.5px * var(--scale));color:var(--ink);width:100%;" />
+            <span class="kbd" style="white-space:nowrap;">Ctrl + K</span>
+          </div>
+          <a class="btn brand cta-lg" href="#">+ New booking</a>
+          <span class="ext-pill"><span class="dot-g"></span> Vahan ext. connected</span>
+          <div class="fs-toggle" title="Text Size">
+            <button class="active" onclick="setFS('m', this)">S</button>
+            <button onclick="setFS('l', this)">M</button>
+            <button onclick="setFS('xl', this)">L</button>
+          </div>
+          <div class="avatar">RD</div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Slim 28px 5-Stage Progress Stepper -->
+        <div class="stepper">
+          <div class="step done"><span>Booking created</span><span>✓</span></div>
+          <div class="step done"><span>KYC and receipts</span><span>✓</span></div>
+          <div class="step done"><span>Passing &amp; Accounts OK</span><span>✓</span></div>
+          <div class="step cur"><span>Tax and Vahan</span><span>In progress</span></div>
+          <div class="step"><span>HSRP and delivery</span><span>Next</span></div>
+        </div>
+
+        <div class="bento">
+          <!-- COLUMN 1: FULL V3 CUSTOMER DETAILS + FULL V3 ON-ROAD PRICING -->
+          <div class="col">
+            <section class="card">
+              <div class="c-hd">
+                <div class="c-t-grp">
+                  <span class="ico-sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+                  Customer Details
+                </div>
+                <div style="display:flex;gap:5px;align-items:center;">
+                  <select class="btype-sel">
+                    <option>Normal Booking</option>
+                    <option>CSD Booking</option>
+                    <option>Corporate</option>
+                    <option>BH Series</option>
+                  </select>
+                  <span class="pill bad">DEC-0014-JAISWAL</span>
+                </div>
+              </div>
+              <div class="fgrid">
+                <div class="fld"><label>First Name</label><input value="ANKUR" /></div>
+                <div class="fld"><label>Middle Name</label><input value="" placeholder="—" /></div>
+                <div class="fld"><label>Last Name</label><input value="JAISWAL" /></div>
+                <div class="fld"><label>Date</label><input value="17-12-2026" /></div>
+                <div class="fld"><label>Mobile No.</label><input value="9686663717" /></div>
+                <div class="fld"><label>PAN No.</label><input value="AENPJ4475M" /></div>
+                <div class="fld" style="grid-column:1 / -1;"><label>Address</label><input value="HILLS AND DALES, UNDRI, PUNE" /></div>
+                <div class="fld"><label>PIN Code</label><input value="411060" /></div>
+                <div class="fld"><label>Sales Exec</label><input value="A. Deshmukh" /></div>
+                <div class="fld"><label>Wait (Approx)</label><input value="7 days" /></div>
+              </div>
+            </section>
+
+            <section class="card grow">
+              <div class="c-hd">
+                <div class="c-t-grp">
+                  <span class="ico-sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12M6 8h12M6 13h3a4 4 0 0 0 0-8M14 21l-8-8"/></svg></span>
+                  On-Road Pricing
+                </div>
+                <span style="font-size:10.5px;color:var(--muted);">Locked from Master</span>
+              </div>
+              <div class="ptabs">
+                <button class="ptab active" id="pt-price" onclick="setPTab('price')">Pricing (11)</button>
+                <button class="ptab" id="pt-std" onclick="setPTab('std')">Std acc. (4/4)</button>
+                <button class="ptab" id="pt-opt" onclick="setPTab('opt')">Opt acc. (0/6)</button>
+              </div>
+
+              <div class="scroll-y">
+                <div id="pp-price">
+                  <div class="prow"><span>Ex-Showroom</span><span class="p-tag"><span class="lock-tag">Master</span></span><span class="p-val">₹98,817</span></div>
+                  <div class="prow"><span>RTO (Individual)</span><span class="p-tag"><span class="lock-tag">Master</span></span><span class="p-val">₹11,687</span></div>
+                  <div class="prow"><span>Insurance</span><span class="p-tag"><span class="lock-tag">Master</span></span><span class="p-val">₹7,395</span></div>
+                  <div class="prow"><span>HP (if Finance)</span><span class="p-tag"><span class="pill ok" style="height:18px;font-size:9.5px;padding:0 6px;">Cash ₹0</span></span><span class="p-val">₹0</span></div>
+                  <div class="prow" style="cursor:pointer;color:#1d4ed8;" onclick="setPTab('std')"><span>Standard accessories (<span id="stdCnt">4</span>/4) →</span><span class="p-tag"></span><span class="p-val link" id="stdSub">₹3,400</span></div>
+                  <div class="prow" style="cursor:pointer;color:#1d4ed8;" onclick="setPTab('opt')"><span>Optional accessories (<span id="optCnt">0</span>/4) →</span><span class="p-tag"></span><span class="p-val link" id="optSub">₹0</span></div>
+                  <div class="prow"><span>Riding gear</span><span class="p-tag"></span><input class="p-inp extra-inp" type="number" value="0" oninput="recalcPricing()" /></div>
+                  <div class="prow"><span>Extended warranty</span><span class="p-tag"></span><input class="p-inp extra-inp" type="number" value="737" oninput="recalcPricing()" /></div>
+                  <div class="prow"><span>RSA</span><span class="p-tag"></span><input class="p-inp extra-inp" type="number" value="0" oninput="recalcPricing()" /></div>
+                  <div class="prow"><span>Service charges</span><span class="p-tag"></span><input class="p-inp extra-inp" type="number" value="0" oninput="recalcPricing()" /></div>
+                  <div class="prow" style="color:var(--brand);"><span>Discount (overall)</span><span class="p-tag"></span><input class="p-inp" id="discInp" type="number" style="border-color:#fca5a5;color:#b91c1c;" value="0" oninput="recalcPricing()" /></div>
+                </div>
+
+                <div id="pp-std" style="display:none;">
+                  <div class="prow simple"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="acc-chk" data-grp="std" checked onchange="recalcPricing()" /> Side Stand</label><span style="display:flex;gap:6px;align-items:center;"><input class="p-inp acc-inp" data-grp="std" type="number" value="650" oninput="recalcPricing()" /><button class="foc" onclick="toggleFoc(this)">FOC</button></span></div>
+                  <div class="prow simple"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="acc-chk" data-grp="std" checked onchange="recalcPricing()" /> Footrest</label><span style="display:flex;gap:6px;align-items:center;"><input class="p-inp acc-inp" data-grp="std" type="number" value="550" oninput="recalcPricing()" /><button class="foc" onclick="toggleFoc(this)">FOC</button></span></div>
+                  <div class="prow simple"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="acc-chk" data-grp="std" checked onchange="recalcPricing()" /> Floor Mat</label><span style="display:flex;gap:6px;align-items:center;"><input class="p-inp acc-inp" data-grp="std" type="number" value="400" oninput="recalcPricing()" /><button class="foc" onclick="toggleFoc(this)">FOC</button></span></div>
+                  <div class="prow simple"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="acc-chk" data-grp="std" checked onchange="recalcPricing()" /> Guard Kit</label><span style="display:flex;gap:6px;align-items:center;"><input class="p-inp acc-inp" data-grp="std" type="number" value="1800" oninput="recalcPricing()" /><button class="foc on" onclick="toggleFoc(this)">FOC</button></span></div>
+                </div>
+
+                <div id="pp-opt" style="display:none;">
+                  <div class="prow simple"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="acc-chk" data-grp="opt" onchange="recalcPricing()" /> Seat Cover</label><span style="display:flex;gap:6px;align-items:center;"><input class="p-inp acc-inp" data-grp="opt" type="number" value="850" oninput="recalcPricing()" /><button class="foc" onclick="toggleFoc(this)">FOC</button></span></div>
+                  <div class="prow simple"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="acc-chk" data-grp="opt" onchange="recalcPricing()" /> Body Cover</label><span style="display:flex;gap:6px;align-items:center;"><input class="p-inp acc-inp" data-grp="opt" type="number" value="700" oninput="recalcPricing()" /><button class="foc" onclick="toggleFoc(this)">FOC</button></span></div>
+                  <div class="prow simple"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="acc-chk" data-grp="opt" onchange="recalcPricing()" /> Grip Cover</label><span style="display:flex;gap:6px;align-items:center;"><input class="p-inp acc-inp" data-grp="opt" type="number" value="250" oninput="recalcPricing()" /><button class="foc" onclick="toggleFoc(this)">FOC</button></span></div>
+                  <div class="prow simple"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="acc-chk" data-grp="opt" onchange="recalcPricing()" /> Plate Bracket</label><span style="display:flex;gap:6px;align-items:center;"><input class="p-inp acc-inp" data-grp="opt" type="number" value="350" oninput="recalcPricing()" /><button class="foc" onclick="toggleFoc(this)">FOC</button></span></div>
+                </div>
+              </div>
+
+              <div class="prow simple" style="font-weight:700;font-size:13.5px;border-top:1px solid var(--border);margin-top:4px;padding-top:7px;flex-shrink:0;">
+                <span>Total On-Road Due</span><span id="onRoadDue">₹1,22,036</span>
+              </div>
+            </section>
+          </div>
+
+          <!-- COLUMN 2: FULL V3 VEHICLE + TALL RECEIPTS (ABOVE) + FULL APPROVALS (BELOW) -->
+          <div class="col">
+            <section class="card">
+              <div class="c-hd">
+                <div class="c-t-grp">
+                  <span class="ico-sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M5.5 17.5 10 8h4l4.5 9.5M8 8h8"/></svg></span>
+                  Vehicle Details
+                </div>
+                <span class="pill ok">Allotted · RedWing</span>
+              </div>
+              <div class="swatch-box">
+                <div style="display:flex;align-items:center;gap:9px;">
+                  <span style="width:20px;height:20px;border-radius:50%;background:#64748b;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1;flex-shrink:0;"></span>
+                  <div>
+                    <div style="font-size:calc(13px * var(--scale));font-weight:700;color:var(--ink);">Activa 125 Smart</div>
+                    <div style="font-size:calc(10.5px * var(--scale));color:var(--muted);">Colour: <strong style="color:var(--ink-2);font-weight:600;">Grey</strong></div>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:calc(12px * var(--scale));font-weight:600;color:var(--brand);">ACT125</div>
+                  <div style="font-size:10px;color:var(--muted);">124 cc</div>
+                </div>
+              </div>
+              <div class="fgrid">
+                <div class="fld"><label>Branch</label><select><option>Hadapsar RW</option><option>Wakad Main</option></select></div>
+                <div class="fld"><label>Allot No.</label><input value="ALT-2041" /></div>
+                <div class="fld"><label>Financier</label><select><option>Cash</option><option>HDFC Bank Ltd</option><option>IDFC First Bank Ltd</option><option>Shriram Financing Ltd</option><option>L&amp;T Finance Ltd</option></select></div>
+                <div class="fld"><label>Engine No.</label><input value="JK15E8012345" /></div>
+                <div class="fld"><label>Chassis No.</label><input value="ME4JK1520R8891" /></div>
+                <div class="fld"><label>Passing</label><input value="MH-61" style="color:var(--brand);font-weight:600;" /></div>
+              </div>
+              <div class="mh-pills">
+                <button class="mh active" onclick="pickMH(this)">MH-61</button>
+                <button class="mh" onclick="pickMH(this)">BH</button>
+                <button class="mh" onclick="pickMH(this)">Other</button>
+              </div>
+            </section>
+
+            <!-- COMPACT 3-ROW RECEIPTS LEDGER (ABOVE APPROVALS) -->
+            <section class="card" style="flex-shrink:0;">
+              <div class="c-hd">
+                <div class="c-t-grp">
+                  <span class="ico-sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l3-2 3 2 3-2 3 2 4-2V2l-4 2-3-2-3 2-3-2z"/></svg></span>
+                  Receipts Ledger <span style="font-weight:400;color:var(--muted);font-size:11.5px;">3 / ∞</span>
+                </div>
+                <button class="btn sm brand-outline">+ Add receipt</button>
+              </div>
+              <div id="rcptList" style="max-height:112px;overflow-y:auto;padding-right:2px;">
+                <div class="rcpt-row" data-up="1"><strong>R1</strong><span class="rcpt-num">#10244</span><span>17-12-2026</span><span>UPI</span><strong>₹25,000</strong><span class="rcpt-acts" style="display:flex;gap:3px;"></span></div>
+                <div class="rcpt-row" data-up="1"><strong>R2</strong><span class="rcpt-num">#10249</span><span>19-12-2026</span><span>Online</span><strong>₹15,000</strong><span class="rcpt-acts" style="display:flex;gap:3px;"></span></div>
+                <div class="rcpt-row" data-up="0"><strong>R3</strong><span class="rcpt-num">#10253</span><span>22-12-2026</span><span>Cash</span><strong>₹5,000</strong><span class="rcpt-acts" style="display:flex;gap:3px;"></span></div>
+              </div>
+              <div id="payBalRow" style="display:flex;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--border-subtle);flex-shrink:0;" data-paid="45000" data-bal="77036">
+                <span id="paidPill" class="pill" style="flex:1;justify-content:center;height:26px;">Paid ₹45,000</span>
+                <span id="balPill" class="pill" style="flex:1;justify-content:center;height:26px;">Balance ₹77,036</span>
+              </div>
+            </section>
+
+            <!-- APPROVALS (STRETCHES FLUSH TO BOTTOM — NO WASTED SPACE!) -->
+            <section class="card grow" style="display:flex;flex-direction:column;">
+              <div class="c-hd">
+                <div class="c-t-grp">
+                  <span class="ico-sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                  Approvals
+                </div>
+                <span style="font-size:10.5px;color:var(--muted);">Vahan readiness</span>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;">
+                <div class="prow simple"><span>1. Accounts OK for Passing <em style="color:var(--muted);font-style:normal;">(Mandatory)</em></span><button class="pill ok" style="border:none;cursor:pointer;background:#bbf7d0;color:#14532d;">Approved</button></div>
+                <div class="prow simple"><span>2. Back Office OK</span><button class="pill warn" style="cursor:pointer;">Pending</button></div>
+                <div class="prow simple"><span>Tax Paid / HSRP</span><span style="display:flex;gap:4px;"><span class="pill bad" style="background:#fee2e2;color:#991b1b;">Unpaid</span><span class="pill warn">HSRP pending</span></span></div>
+              </div>
+              <div style="margin-top:auto;padding-top:8px;border-top:1px dashed var(--border);flex-shrink:0;">
+                <button class="btn sm brand-outline" style="width:100%;">Manager override: advance stage</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- COLUMN 3: FULL V3 DOCUMENT VAULT (INTERNAL SCROLL + DARKER GREEN & RED!) -->
+          <section class="card grow" style="padding:0;overflow:hidden;">
+            <div class="vault-top">
+              <span>● READY: 10 of 11 required</span>
+              <span>200 KB max</span>
+            </div>
+            <div style="padding:8px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);gap:6px;flex-wrap:wrap;flex-shrink:0;">
+              <span style="font-size:13px;font-weight:600;">Document Vault</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn sm brand" style="background:#b91c1c;border-color:#991b1b;">WhatsApp KYC</button>
+                <button class="btn sm brand" style="background:#b91c1c;border-color:#991b1b;">Phone QR</button>
+              </div>
+            </div>
+            <div class="scroll-y" id="vaultList" style="padding-right:0;">
+              <div class="doc-row"><div class="doc-left"><span class="doc-tag">RTO</span><span class="doc-name">1. Form 20 - Pg 3</span></div><div class="doc-acts"><span class="pill vault-ok">84 KB</span></div></div>
+              <div class="doc-row"><div class="doc-left"><span class="doc-tag">RTO</span><span class="doc-name">2. DC (Disclaimer)</span></div><div class="doc-acts"><span class="pill vault-ok">62 KB</span></div></div>
+              <div class="doc-row"><div class="doc-left"><span class="doc-tag">RTO</span><span class="doc-name">3. Form 22</span></div><div class="doc-acts"><span class="pill vault-ok">95 KB</span></div></div>
+              <div class="doc-row"><div class="doc-left"><span class="doc-tag">KYC</span><span class="doc-name">4. PAN Card</span></div><div class="doc-acts"><span class="pill vault-ok">71 KB</span></div></div>
+              <div class="doc-row"><div class="doc-left"><span class="doc-tag">RTO</span><span class="doc-name">5. Vehicle Photo</span></div><div class="doc-acts"><span class="pill vault-ok">112 KB</span></div></div>
+              <div class="doc-row"><div class="doc-left"><span class="doc-tag">RTO</span><span class="doc-name">6. Invoice</span></div><div class="doc-acts"><span class="pill vault-ok">88 KB</span></div></div>
+              <div class="doc-row over"><div class="doc-left"><span class="doc-tag">RTO</span><span class="doc-name">7. Chassis Photo / Pencil Print</span></div><div class="doc-acts"><span class="pill vault-bad">218 KB!</span></div></div>
+              <div class="doc-row"><div class="doc-left"><span class="doc-tag">RTO</span><span class="doc-name">8. Form 21</span></div><div class="doc-acts"><span class="pill vault-ok">79 KB</span></div></div>
+              <div class="doc-row"><div class="doc-left"><span class="doc-tag">RTO</span><span class="doc-name">10. Form 20 - Pg 1</span></div><div class="doc-acts"><span class="pill vault-ok">81 KB</span></div></div>
+              <div class="doc-row"><div class="doc-left"><span class="doc-tag">KYC</span><span class="doc-name">13. Light Bill (Own / Rented)</span></div><div class="doc-acts"><span class="pill vault-ok">68 KB</span></div></div>
+              <div class="doc-row"><div class="doc-left"><span class="doc-tag">KYC</span><span class="doc-name">14. Aadhaar Card</span></div><div class="doc-acts"><span class="pill vault-ok">128 KB</span></div></div>
+            </div>
+            <div style="padding:7px 12px;text-align:center;font-size:11.5px;font-weight:500;color:var(--muted);cursor:pointer;border-top:1px solid var(--border);flex-shrink:0;">
+              Show 12 optional documents ▾
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleFoc(btn) {
+      const turnedOn = btn.classList.toggle('on');
+      if (turnedOn) {
+        const row = btn.closest('.prow');
+        const chk = row ? row.querySelector('input[type="checkbox"]') : null;
+        if (chk) chk.checked = true;
+      }
+      recalcPricing();
+    }
+    const fmtINR = n => '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN');
+    function recalcPricing() {
+      const BASE = 98817 + 11687 + 7395; // Ex-Showroom + RTO + Insurance
+      let stdSum = 0, stdCnt = 0, optSum = 0, optCnt = 0;
+      document.querySelectorAll('.acc-chk').forEach(chk => {
+        const row = chk.closest('.prow');
+        const inp = row ? row.querySelector('.acc-inp') : null;
+        const foc = row ? row.querySelector('.foc')?.classList.contains('on') : false;
+        const val = Number(inp ? inp.value : 0) || 0;
+        if (chk.checked) {
+          if (chk.dataset.grp === 'std') { stdCnt++; if (!foc) stdSum += val; }
+          else { optCnt++; if (!foc) optSum += val; }
+        }
+      });
+      let extras = 0;
+      document.querySelectorAll('.extra-inp').forEach(i => { extras += Number(i.value || 0); });
+      const disc = Number(document.getElementById('discInp')?.value || 0);
+      const total = Math.max(0, BASE + stdSum + optSum + extras - disc);
+
+      document.getElementById('stdCnt').textContent = stdCnt;
+      document.getElementById('optCnt').textContent = optCnt;
+      document.getElementById('stdSub').textContent = fmtINR(stdSum);
+      document.getElementById('optSub').textContent = fmtINR(optSum);
+      document.getElementById('pt-std').textContent = `Std acc. (${stdCnt}/4)`;
+      document.getElementById('pt-opt').textContent = `Opt acc. (${optCnt}/4)`;
+      document.getElementById('onRoadDue').textContent = fmtINR(total);
+
+      const row = document.getElementById('payBalRow');
+      if (row) {
+        const paid = Number(row.dataset.paid || 0);
+        const bal = Math.max(0, total - paid);
+        row.dataset.bal = bal;
+        document.getElementById('balPill').textContent = 'Balance ' + fmtINR(bal);
+        updatePayBalanceColors();
+      }
+    }
+    function setPTab(t) {
+      ['price', 'std', 'opt'].forEach(k => {
+        document.getElementById('pp-' + k).style.display = k === t ? 'block' : 'none';
+        document.getElementById('pt-' + k).classList.toggle('active', k === t);
+      });
+    }
+    function pickMH(el) {
+      el.parentElement.querySelectorAll('.mh').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function setFS(s, el) {
+      document.body.className = 'fs-' + s;
+      document.querySelectorAll('.fs-toggle button').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    // Bold crisp SVG icons (stroke-width: 2.4) for both Receipts Ledger and Document Vault
+    const SVG_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const SVG_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+    const SVG_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+    const SVG_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
+    document.querySelectorAll('#rcptList .rcpt-row').forEach((row) => {
+      const box = row.querySelector('.rcpt-acts');
+      const up = row.dataset.up === '1';
+      box.innerHTML =
+        `<button class="ico-act${up ? ' green' : ''}" title="View">${SVG_EYE}</button>` +
+        `<button class="ico-act${up ? '' : ' red'}" title="Upload">${SVG_UP}</button>` +
+        `<button class="ico-act" title="Delete">${SVG_DEL}</button>`;
+    });
+
+    document.querySelectorAll('#vaultList .doc-row').forEach((row) => {
+      const box = row.querySelector('.doc-acts');
+      const isOver = row.classList.contains('over');
+      box.insertAdjacentHTML('beforeend',
+        `<button class="ico-act" title="View">${SVG_EYE}</button>` +
+        `<button class="ico-act${isOver ? ' red' : ''}" title="Upload">${SVG_UP}</button>` +
+        `<button class="ico-act" title="Download">${SVG_DOWN}</button>` +
+        `<button class="ico-act" title="Delete">${SVG_DEL}</button>`
+      );
+    });
+
+    function updatePayBalanceColors() {
+      const row = document.getElementById('payBalRow');
+      if (!row) return;
+      const paid = Number(row.dataset.paid || 0);
+      const bal = Number(row.dataset.bal || 0);
+      const pEl = document.getElementById('paidPill');
+      const bEl = document.getElementById('balPill');
+      if (bal > paid) {
+        // Pending is bigger -> Balance dark red, Paid light green
+        pEl.style.cssText = 'flex:1;justify-content:center;height:26px;background:#dcfce7;color:#166534;border:1px solid #86efac;';
+        bEl.style.cssText = 'flex:1;justify-content:center;height:26px;background:#b91c1c;color:#ffffff;border:1px solid #991b1b;';
+      } else {
+        // Paid is bigger (or equal) -> Paid dark green, Balance light red
+        pEl.style.cssText = 'flex:1;justify-content:center;height:26px;background:#166534;color:#ffffff;border:1px solid #14532d;';
+        bEl.style.cssText = 'flex:1;justify-content:center;height:26px;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;';
+      }
+    }
+    updatePayBalanceColors();
+    recalcPricing();
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (!typing && e.key === '/')) {
+        e.preventDefault();
+        const inp = document.getElementById('globalSearch');
+        if (inp) { inp.focus(); inp.select(); }
+      }
+    });
+  </script>
+</body>
+</html>

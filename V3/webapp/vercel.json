@@ -1,0 +1,9 @@
+{
+  "regions": ["bom1"],
+  "crons": [
+    {
+      "path": "/api/v2/health",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}

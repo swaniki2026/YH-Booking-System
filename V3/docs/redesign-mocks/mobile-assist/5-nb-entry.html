@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mobile New Booking · 1 — Staff Entry &amp; Search</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px; background: #eef1f5;
+      font-family: "Figtree", -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex; flex-direction: column; align-items: center; gap: 14px; color: #111827;
+      -webkit-font-smoothing: antialiased;
+    }
+    .nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .nav a {
+      text-decoration: none; font-size: 13px; font-weight: 500; padding: 6px 12px;
+      border-radius: 99px; background: #fff; color: #475569; border: 1px solid #e2e8f0;
+    }
+    .nav a.active { background: #c80025; color: #fff; border-color: #c80025; }
+    .phone {
+      width: 390px; min-height: 760px; background: #f7f8fa; border-radius: 34px;
+      border: 8px solid #111827; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 24px 60px rgba(15,23,42,.22);
+    }
+    .hdr {
+      background: linear-gradient(135deg, #a6001f 0%, #c80025 100%);
+      color: #fff; padding: 18px 18px 16px;
+    }
+    .hdr-top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; letter-spacing: .05em; opacity: .9; }
+    .hdr-title { font-size: 20px; font-weight: 600; margin-top: 6px; letter-spacing: -.015em; }
+    .hdr-sub { font-size: 13px; opacity: .88; margin-top: 2px; }
+    .body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .cta-new {
+      background: #c80025; color: #fff; text-decoration: none; border-radius: 15px;
+      padding: 16px 16px; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 10px 24px rgba(200,0,37,.22);
+    }
+    .cta-new .t { font-size: 17px; font-weight: 600; }
+    .cta-new .s { font-size: 13px; opacity: .9; margin-top: 2px; }
+    .plus-ico {
+      width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.18);
+      display: grid; place-items: center; font-size: 24px; font-weight: 600; flex-shrink: 0;
+    }
+    .search-box {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 0 12px;
+      height: 44px; display: flex; align-items: center; gap: 8px;
+    }
+    .search-box input {
+      border: none; outline: none; flex: 1; font-family: inherit; font-size: 14.5px; color: #111827;
+    }
+    .sec-lbl { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .05em; padding: 0 2px; }
+    .bk-card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 13px; padding: 12px 13px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .bk-card:hover { background: #fde8ec; border-color: #fecdd3; }
+    .bk-name { font-size: 15px; font-weight: 600; color: #111827; }
+    .bk-meta { font-size: 12.5px; color: #64748b; margin-top: 2px; }
+    .pill { font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+    .pill.ok { background: #dcfce7; color: #166534; }
+    .pill.warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ms { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px 12px; }
+    .ms span { display: block; font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; }
+    .ms strong { font-size: 18px; font-weight: 700; color: #111827; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="active" href="5-nb-entry.html">1. Staff Home</a>
+    <a href="6-nb-vehicle.html">2. Vehicle</a>
+    <a href="7-nb-customer.html">3. Customer</a>
+    <a href="8-nb-payment.html">4. Payment</a>
+    <a href="9-nb-success.html">5. Confirmation</a>
+  </nav>
+
+  <div class="phone">
+    <div class="hdr">
+      <div class="hdr-top">
+        <span>YASH HONDA · PHONE ASSIST</span>
+        <span>Staff Mode</span>
+      </div>
+      <div class="hdr-title">Showroom Floor</div>
+      <div class="hdr-sub">Create a booking or upload docs to an existing one</div>
+    </div>
+
+    <div class="body">
+      <a class="cta-new" href="6-nb-vehicle.html">
+        <div>
+          <div class="t">+ New Booking</div>
+          <div class="s">Takes ~45s · Pricing auto-fills from Master</div>
+        </div>
+        <div class="plus-ico">+</div>
+      </a>
+
+      <div class="mini-stats">
+        <div class="ms"><span>Today's Bookings</span><strong>4</strong></div>
+        <div class="ms"><span>Docs Pending</span><strong style="color:#b45309;">6</strong></div>
+      </div>
+
+      <div class="sec-lbl">Or Find Existing Booking</div>
+      <div class="search-box">
+        <span>🔎</span>
+        <input placeholder="Name, phone, booking # or chassis…" />
+      </div>
+
+      <div class="bk-card">
+        <div>
+          <div class="bk-name">Ankur Jaiswal</div>
+          <div class="bk-meta">DEC-0014-JAISWAL · Activa 125 · #8891</div>
+        </div>
+        <span class="pill ok">10/11 Docs</span>
+      </div>
+      <div class="bk-card">
+        <div>
+          <div class="bk-name">Meera Kulkarni</div>
+          <div class="bk-meta">DEC-0419-KULK · Activa 110 · #3102</div>
+        </div>
+        <span class="pill warn">7/11 Docs</span>
+      </div>
+      <div class="bk-card">
+        <div>
+          <div class="bk-name">Nikhil Gore</div>
+          <div class="bk-meta">DEC-0596-GORE · CB350C · #4418</div>
+        </div>
+        <span class="pill warn">Accounts</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

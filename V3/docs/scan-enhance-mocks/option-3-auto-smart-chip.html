@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan Enhance · Option 3 (Smart Auto-Detect)</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #020617; min-height: 100vh; display: grid; place-items: center; padding: 18px; }
+    .phone { width: 390px; max-width: 100%; height: 760px; background: #f8fafc; border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; border: 7px solid #1e293b; }
+    header { background: linear-gradient(90deg, #b80d28, #d41432); color: #fff; padding: 12px 14px; font-size: 13px; font-weight: 800; }
+    .alert { background: #fef3c7; border-bottom: 1px solid #fcd34d; color: #92400e; padding: 9px 12px; font-size: 11.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .alert button { background: #b45309; color: #fff; border: none; border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .stage { flex: 1; background: #1e293b; display: grid; place-items: center; padding: 16px; }
+    .doc { width: 270px; height: 350px; background: #d6d3d1; border-radius: 10px; padding: 18px; border: 2px solid #22c55e; transition: filter 0.25s, background 0.25s; box-shadow: inset 0 -70px 80px rgba(0,0,0,0.22); }
+    .doc.magic { filter: brightness(1.18) contrast(1.38) saturate(1.15); background: #fafaf9; box-shadow: none; }
+    .doc.bw { filter: grayscale(1) brightness(1.22) contrast(2.4); background: #fff; box-shadow: none; }
+    .sheet { background: #fff; padding: 12px 14px; border-top: 2px solid #cbd5e1; display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; gap: 6px; }
+    .chip { flex: 1; padding: 7px 6px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .chip.on { border-color: #15803d; background: #dcfce7; color: #166534; }
+    .up { width: 100%; background: #15803d; color: #fff; border: none; border-radius: 10px; padding: 12px; font-weight: 800; font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <header>OPTION 3 · SMART AUTO-ENHANCE SUGGESTION</header>
+    <div id="tip" class="alert">
+      <span>Dull/dark scan detected!</span>
+      <button onclick="apply('magic')">✨ Auto-Fix</button>
+    </div>
+    <div class="stage">
+      <div id="doc" class="doc">
+        <strong style="color:#b91c1c;font-size:13px;">FORM 20 - PG 3 (SAMPLE)</strong>
+        <p style="font-size:11.5px;color:#44403c;">Only warns you when a scan actually looks dark or shadowed — one tap lifts shadows cleanly!</p>
+      </div>
+    </div>
+    <div class="sheet">
+      <div class="row">
+        <button id="b-orig" class="chip on" onclick="apply('orig')">Original</button>
+        <button id="b-magic" class="chip" onclick="apply('magic')">✨ Magic Color</button>
+        <button id="b-bw" class="chip" onclick="apply('bw')">B&amp;W Doc</button>
+      </div>
+      <button class="up">Upload Enhanced PDF (≤ 190 KB)</button>
+    </div>
+  </div>
+  <script>
+    function apply(k) {
+      ['orig','magic','bw'].forEach(x => document.getElementById('b-'+x).classList.toggle('on', x === k));
+      document.getElementById('doc').className = k === 'orig' ? 'doc' : 'doc ' + k;
+      document.getElementById('tip').style.display = k === 'orig' ? 'flex' : 'none';
+    }
+  </script>
+</body>
+</html>

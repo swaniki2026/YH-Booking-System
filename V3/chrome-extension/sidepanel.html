@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swaniki · PariVahan RTO Assistant</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- SCREEN 1: READY QUEUE -->
+    <section id="s1" class="screen active">
+      <main class="content">
+        <div class="hero-bento">
+          <div class="hero-left">
+            <div class="hero-emblem">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div>
+              <h1>Swaniki · PariVahan</h1>
+              <p id="staff-info">Checking CRM session…</p>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <span class="hero-badge"><span id="crm-dot" class="live-dot off"></span><span id="crm-status-lbl">Sync</span></span>
+            <button id="btn-open-settings" class="icon-btn" title="Settings">⚙</button>
+          </div>
+        </div>
+
+        <div id="whatsnew-banner" class="whatsnew-banner" style="display:none;">
+          <div class="wn-top">
+            <span class="wn-title">✨ What's New in v3.3.8</span>
+            <button id="btn-wn-dismiss" class="wn-dismiss-x" title="Dismiss until next update">Dismiss ×</button>
+          </div>
+          <ul class="wn-list">
+            <li><strong>Locked Production URL:</strong> Always points directly to <strong>https://yhbs.swaniki.com</strong> — no editable box to break.</li>
+            <li><strong>Exact Parivahan Matching:</strong> Reads <em>Sub Category</em> first, fixed Form 20 fallback &amp; removed blind inject.</li>
+            <li><strong>New Design + Live Busy Bar:</strong> Figtree styling, red top loading bar, and live AI double-check.</li>
+          </ul>
+          <div class="wn-actions">
+            <button id="btn-wn-gotit" class="wn-btn primary">Got it</button>
+            <button id="btn-wn-more" class="wn-btn">Full changelog →</button>
+            <button id="btn-wn-howto" class="wn-btn">? How to use</button>
+          </div>
+        </div>
+
+        <div id="auth-banner" class="list-card" style="display:none;">
+          <div class="input-group">
+            <div style="font-size:12px;font-weight:700;color:var(--heading);">Sign in to Yash Honda CRM</div>
+            <div style="font-size:11px;color:var(--muted);">Log in to your CRM tab in your browser, then click Refresh.</div>
+            <div style="display:flex;gap:8px;">
+              <button id="btn-crm-login" class="btn-primary" style="flex:1;">Open CRM Login ↗</button>
+              <button id="btn-refresh-queue" class="btn-outline" style="flex:1;">↻ Refresh</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento-tile">
+            <div id="kpi-queue" class="bt-num red">0</div>
+            <div class="bt-lbl">Bookings</div>
+          </div>
+          <div class="bento-tile">
+            <div id="kpi-slots" class="bt-num ok">0</div>
+            <div class="bt-lbl">Vahan Slots</div>
+          </div>
+          <div class="bento-tile">
+            <div id="kpi-vahan" class="bt-num">—</div>
+            <div class="bt-lbl">Vahan Tab</div>
+          </div>
+        </div>
+
+        <div class="search-card">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="queue-search" placeholder="Search booking ID, name, or mobile…" />
+        </div>
+
+        <div id="toast-s1" class="toast"></div>
+
+        <div class="list-card">
+          <div class="list-head">
+            <span>Select Booking</span>
+            <button id="btn-reload-list" class="copy-btn" style="padding:2px 7px;">↻ Refresh</button>
+          </div>
+          <div id="booking-list">
+            <div style="padding:16px;text-align:center;font-size:12px;color:var(--muted);">Loading bookings…</div>
+          </div>
+        </div>
+      </main>
+      <footer class="help-footer">
+        <button id="btn-footer-whatsnew" class="ftr-link-btn"><span class="ftr-dot"></span> v3.3.8 · What's new</button>
+        <button id="btn-footer-howto" class="ftr-link-btn help">? How to use</button>
+      </footer>
+    </section>
+
+    <!-- SCREEN 2: AUTO-FILL FIELDS -->
+    <section id="s2" class="screen">
+      <main class="content">
+        <div class="hero-bento">
+          <div class="hero-left">
+            <div>
+              <h1 id="ws-booking-no">—</h1>
+              <p id="ws-booking-sub">—</p>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="icon-btn btn-back-queue" title="Back to Queue">←</button>
+          </div>
+        </div>
+
+        <div class="sub-nav">
+          <button class="sub-tab active" data-screen="s2">1. Fields</button>
+          <button class="sub-tab" data-screen="s3">2. Docs</button>
+          <button class="sub-tab" data-screen="s4">3. Finish</button>
+        </div>
+
+        <div id="toast-s2" class="toast"></div>
+        <button id="btn-autofill" class="btn-primary">⚡ Auto-Fill Visible Vahan Fields</button>
+
+        <div id="fields-container" class="list-card"></div>
+      </main>
+      <footer class="footer">
+        <span id="vahan-tab-footer">Checking active tab…</span>
+        <span>1-click Copy &amp; Auto-Fill</span>
+      </footer>
+    </section>
+
+    <!-- SCREEN 3: DOCUMENT INJECTION + 4-POINT PRE-FLIGHT + DSC CHECK -->
+    <section id="s3" class="screen">
+      <main class="content">
+        <div class="hero-bento">
+          <div class="hero-left">
+            <div>
+              <h1 id="s3-title">Documents</h1>
+              <p>Pre-Flight Gate &amp; Parivahan Injection</p>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="icon-btn btn-back-queue" title="Back to Queue">←</button>
+          </div>
+        </div>
+
+        <div class="sub-nav">
+          <button class="sub-tab" data-screen="s2">1. Fields</button>
+          <button class="sub-tab active" data-screen="s3">2. Docs</button>
+          <button class="sub-tab" data-screen="s4">3. Finish</button>
+        </div>
+
+        <div id="toast-s3" class="toast"></div>
+
+        <!-- 4-Point Pre-Flight Gate + DSC Check -->
+        <div class="list-card">
+          <div class="list-head">
+            <span>Pre-Flight &amp; DSC Gate</span>
+            <span id="preflight-overall" class="doc-badge warn">Checking…</span>
+          </div>
+          <div id="preflight-list"></div>
+          <div class="gate-item">
+            <span>USB DSC Token / Signer</span>
+            <span id="dsc-status-badge" class="doc-badge warn">Checking…</span>
+          </div>
+          <div class="gate-item" style="background:#FAFAFA;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--heading);cursor:pointer;">
+              <input id="chk-dsc-ready" type="checkbox" />
+              USB DSC Token plugged in &amp; PIN ready
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button id="btn-scan-slots" class="btn-outline" style="flex:1;">↻ Scan Vahan Slots</button>
+          <button id="btn-inject-all" class="btn-primary" style="flex:1;padding:7px 10px;" disabled>⚡ Inject Matched Doc</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button id="btn-autorun-start" class="btn-primary" style="flex:1;padding:7px 10px;background:#0f766e;">▶ Auto-Run All (1–14)</button>
+          <button id="btn-autorun-stop" class="btn-outline" style="display:none;padding:7px 12px;color:#b91c1c;border-color:#fca5a5;">■ Stop</button>
+        </div>
+
+        <div id="autorun-card" class="list-card" style="display:none; padding:8px 10px; margin-top:6px; background:#f8fafc; border:1px solid #cbd5e1;">
+          <div id="autorun-summary" style="font-size:11px; font-weight:800; color:#0f172a; margin-bottom:5px;">Ready</div>
+          <div id="autorun-log" style="display:flex; flex-direction:column; gap:3px; max-height:160px; overflow-y:auto; font-size:10.5px;"></div>
+        </div>
+
+        <div id="wizard-match-card" class="list-card" style="display:none; padding:8px 10px; background:#EFF6FF; border:1px solid #93C5FD;">
+          <div style="font-size:10.5px; font-weight:800; color:#1D4ED8; text-transform:uppercase;">Parivahan Active Page</div>
+          <div id="wizard-match-text" style="font-size:11.5px; font-weight:700; color:#0F172A; margin-top:2px;">—</div>
+          <div id="wizard-match-sub" style="font-size:10.5px; color:#475569; margin-top:1px;"></div>
+        </div>
+
+        <div class="list-card">
+          <div class="list-head">
+            <span>CRM Documents</span>
+            <span id="doc-count-badge" class="doc-badge warn">0/6</span>
+          </div>
+          <div id="docs-container"></div>
+        </div>
+      </main>
+      <footer class="footer">
+        <span>DataTransfer API · PrimeFaces Safe</span>
+        <span>&lt; 200 KB &amp; Named</span>
+      </footer>
+    </section>
+
+    <!-- SCREEN 4: CHECKPOINTS & SAVE TO CRM -->
+    <section id="s4" class="screen">
+      <main class="content">
+        <div class="hero-bento">
+          <div class="hero-left">
+            <div>
+              <h1 id="s4-title">Finish &amp; Sync</h1>
+              <p>Manual Checkpoints &amp; CRM Update</p>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="icon-btn btn-back-queue" title="Back to Queue">←</button>
+          </div>
+        </div>
+
+        <div class="sub-nav">
+          <button class="sub-tab" data-screen="s2">1. Fields</button>
+          <button class="sub-tab" data-screen="s3">2. Docs</button>
+          <button class="sub-tab active" data-screen="s4">3. Finish</button>
+        </div>
+
+        <div id="toast-s4" class="toast"></div>
+
+        <div class="list-card">
+          <div class="list-head">
+            <span>Human-in-Loop Checkpoints</span>
+            <span style="color:var(--warn);">Manual</span>
+          </div>
+          <div class="gate-item"><span>Login CAPTCHA &amp; OTP</span><span class="doc-badge warn">Operator</span></div>
+          <div class="gate-item"><span>Fee Payment Confirmation</span><span class="doc-badge warn">Operator</span></div>
+          <div class="gate-item"><span>USB DSC Token Sign-off</span><span class="doc-badge warn">Operator</span></div>
+        </div>
+
+        <div class="list-card">
+          <div class="list-head">
+            <span>Save Passing No. Back to CRM</span>
+            <span style="color:var(--red);">Stage 5</span>
+          </div>
+          <div class="input-group">
+            <div>
+              <div class="input-lbl">RTO Passing / Application No.</div>
+              <input id="input-passing-no" class="text-input" placeholder="e.g. MH12RN20260041" />
+            </div>
+            <div>
+              <div class="input-lbl">Passing Date</div>
+              <input id="input-passing-date" class="text-input" type="date" />
+            </div>
+            <button id="btn-save-passing" class="btn-primary">✓ Save Passing No. to Yash Honda CRM</button>
+          </div>
+        </div>
+      </main>
+      <footer class="footer">
+        <span>Synced with Yash Honda CRM</span>
+        <span>Audit logged</span>
+      </footer>
+    </section>
+
+    <!-- SCREEN 5: SETTINGS -->
+    <section id="s5" class="screen">
+      <main class="content">
+        <div class="hero-bento">
+          <div class="hero-left">
+            <div>
+              <h1>Settings &amp; Auth</h1>
+              <p>Yash Honda CRM Connection</p>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="icon-btn btn-back-queue" title="Back to Queue">←</button>
+          </div>
+        </div>
+
+        <div id="toast-s5" class="toast"></div>
+
+        <div class="list-card">
+          <div class="list-head"><span>CRM Connection</span><span class="doc-badge ok">Locked</span></div>
+          <div class="input-group">
+            <div>
+              <div class="input-lbl">CRM Server (Production)</div>
+              <div style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#0f172a;font-size:12px;font-weight:600;">https://yhbs.swaniki.com</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button id="btn-settings-login" class="btn-outline" style="flex:1;">Open CRM Login ↗</button>
+              <button id="btn-save-settings" class="btn-primary" style="flex:1;">Test Connection</button>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="footer">
+        <span>BS Extn v3.3.8 · MV3 Assistant</span>
+        <span>Honda Red &amp; White</span>
+      </footer>
+    </section>
+
+    <!-- SCREEN 6: WHAT'S NEW / CHANGELOG -->
+    <section id="s6" class="screen">
+      <main class="content">
+        <div class="hero-bento" style="margin-bottom:10px;">
+          <div class="hero-left">
+            <button id="btn-s6-back" class="icon-btn" title="Back" style="background:rgba(255,255,255,.2);color:#fff;border:none;">←</button>
+            <div>
+              <h1>What's New</h1>
+              <p>Swaniki · PariVahan RTO Assistant</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ver-card latest">
+          <div class="ver-top">
+            <strong style="font-size:12.5px;color:#0f172a;">v3.3.8</strong>
+            <span class="ver-tag">Current</span>
+          </div>
+          <ul>
+            <li><strong>New YHBS Option 1 Icon &amp; BS Extn Name:</strong> Updated to the unified BigWing × RedWing stacked <code>YH / BS</code> mark with <code>EXT</code> badge.</li>
+            <li><strong>Auto Update Check on Login:</strong> Shares installed version with BS Desk so outdated browsers get a clean update prompt.</li>
+          </ul>
+        </div>
+
+        <details class="ver-card">
+          <summary><span>v3.3.6</span><span class="ver-tag gray">Fix</span></summary>
+          <ul>
+            <li><strong>DSC Token Badge Fix:</strong> Ticking <em>USB DSC Token plugged in &amp; PIN ready</em> now turns the orange <strong>Verify Token</strong> badge green (<strong>Ready (Confirmed ✓)</strong>).</li>
+          </ul>
+        </details>
+
+        <details class="ver-card">
+          <summary><span>v3.3.5</span><span class="ver-tag gray">Security</span></summary>
+          <ul>
+            <li><strong>CRM URL Locked to Production:</strong> Removed the editable URL box so it always points safely to <strong>https://yhbs.swaniki.com</strong> — no more broken <code>moz-extension://</code> login tabs.</li>
+            <li><strong>One-Click Connection Test:</strong> Settings now lets you test the live connection or open CRM Login directly.</li>
+          </ul>
+        </details>
+
+        <details class="ver-card" open>
+          <summary><span>v3.3.3</span><span class="ver-tag gray">Major Fixes</span></summary>
+          <ul>
+            <li><strong>Accurate Parivahan Page Detection:</strong> Reads <em>Sub Category</em> first so Disclaimer, Aadhaar, Rent Agreement, Light Bill, PAN, and Form 60 never get swapped.</li>
+            <li><strong>No More Blind Injects:</strong> Removed the blind fallback in <em>Inject All</em>; always re-scans the live Parivahan page first.</li>
+            <li><strong>Auto-Run All Fix:</strong> Fixed pre-flight / DSC scope bug and narrowed PIN autofill to pincode/postal fields only.</li>
+            <li><strong>Figtree Redesign &amp; Busy Bar:</strong> Updated to the new <code>Figtree</code> design system with a top shimmer bar and busy cursor during processing.</li>
+          </ul>
+        </details>
+
+        <details class="ver-card">
+          <summary><span>v3.2.1</span><span class="ver-tag gray">Update</span></summary>
+          <ul>
+            <li><strong>Default CRM URL:</strong> Now points directly to <strong>https://yhbs.swaniki.com</strong> by default (with Vercel URL kept as backup).</li>
+          </ul>
+        </details>
+
+        <details class="ver-card" open>
+          <summary><span>v3.2.0</span><span class="ver-tag gray">Feature</span></summary>
+          <ul>
+            <li><strong>In-App "What's New" Banner:</strong> Appears once after updating, with a <strong>Dismiss ×</strong> button so it stays hidden until the next version.</li>
+            <li><strong>Built-in "How to Use" Guide:</strong> Step-by-step walkthrough, quick fixes, and training video slot right inside the sidebar.</li>
+          </ul>
+        </details>
+
+        <details class="ver-card" open>
+          <summary><span>v3.1.2</span><span class="ver-tag gray">Feature</span></summary>
+          <ul>
+            <li><strong>Smart Auto-Dropdown Selection:</strong> Picks Electricity Bill, Rent Agreement, Passport, Voter ID, Aadhaar, PAN, Form 60, or Disclaimer before injecting the PDF.</li>
+          </ul>
+        </details>
+
+        <details class="ver-card">
+          <summary><span>v3.1.1</span><span class="ver-tag gray">Bug Fixes</span></summary>
+          <ul>
+            <li>Fixed Auto-Run All (1–14) stopping on page 1.</li>
+            <li>Increased tab timeout from 6s to 15s for slow Parivahan pages.</li>
+            <li>Added Form 20 Slot 1 (Pg 3) &amp; Slot 10 (Pg 1) fallback matching.</li>
+            <li>Added Pre-Flight &amp; USB DSC safety gate before Auto-Run.</li>
+          </ul>
+        </details>
+
+        <details class="ver-card">
+          <summary><span>v3.1.0</span><span class="ver-tag gray">Feature</span></summary>
+          <ul>
+            <li>Added one-click <strong>▶ Auto-Run All (1–14)</strong> &amp; <strong>Stop</strong> runner.</li>
+            <li>Switched default CRM URL to <code>yash-honda-booking-system.vercel.app</code>.</li>
+            <li>Fixed live Refresh button cache clearing.</li>
+          </ul>
+        </details>
+
+        <details class="ver-card">
+          <summary><span>v3.0.1</span><span class="ver-tag gray">Security</span></summary>
+          <ul>
+            <li>Renamed to <strong>Swaniki · PariVahan RTO Assistant</strong> with new logo &amp; icons.</li>
+            <li>Strict 200 KB file-size blocker.</li>
+            <li>Zero Mozilla security warnings.</li>
+          </ul>
+        </details>
+      </main>
+      <footer class="help-footer">
+        <button id="btn-s6-howto" class="ftr-link-btn help">? How to use</button>
+        <button id="btn-s6-dismiss" class="wn-btn primary">Dismiss &amp; Back</button>
+      </footer>
+    </section>
+
+    <!-- SCREEN 7: HOW TO USE GUIDE -->
+    <section id="s7" class="screen">
+      <main class="content">
+        <div class="hero-bento" style="margin-bottom:10px;">
+          <div class="hero-left">
+            <button id="btn-s7-back" class="icon-btn" title="Back" style="background:rgba(255,255,255,.2);color:#fff;border:none;">←</button>
+            <div>
+              <h1>How to Use</h1>
+              <p>Quick step-by-step RTO guide</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="htu-video">
+          <div class="htu-play">▶</div>
+          <div style="font-size:12px;font-weight:800;">60-Second Walkthrough Video</div>
+          <div style="font-size:10px;color:#cbd5e1;margin-top:2px;">Training video link coming soon (YouTube / Loom ready)</div>
+        </div>
+
+        <div class="htu-step">
+          <div class="htu-num">1</div>
+          <div>
+            <div class="htu-step-t">Open Parivahan Upload Page</div>
+            <div class="htu-step-d">Log in to <strong>vahan.parivahan.gov.in</strong> and stop on the Document Upload screen (Document 1 of 14).</div>
+          </div>
+        </div>
+
+        <div class="htu-step">
+          <div class="htu-num">2</div>
+          <div>
+            <div class="htu-step-t">Pick a Ready Customer</div>
+            <div class="htu-step-d">Search by name, phone, or booking number. Green <strong>READY</strong> means Accounts approved and docs are uploaded.</div>
+          </div>
+        </div>
+
+        <div class="htu-step">
+          <div class="htu-num">3</div>
+          <div>
+            <div class="htu-step-t">Check Pre-Flight &amp; USB DSC</div>
+            <div class="htu-step-d">Plug in your USB DSC token and tick <strong>DSC Ready</strong>. Files over 200 KB show red and are blocked safely.</div>
+          </div>
+        </div>
+
+        <div class="htu-step">
+          <div class="htu-num">4</div>
+          <div>
+            <div class="htu-step-t">Click ▶ Auto-Run All (1–14)</div>
+            <div class="htu-step-d">Selects the dropdown, injects the PDF, clicks Upload, checks for errors, and moves to Next page automatically.</div>
+          </div>
+        </div>
+
+        <div class="htu-step">
+          <div class="htu-num">5</div>
+          <div>
+            <div class="htu-step-t">Save Passing Number</div>
+            <div class="htu-step-d">Once Parivahan approves, enter the Passing Number in Step 4 to update the Yash Honda CRM immediately.</div>
+          </div>
+        </div>
+
+        <div class="htu-faq">
+          <div style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:4px;">Quick Fixes</div>
+          <details>
+            <summary>Why is a document red (&gt; 200 KB)?</summary>
+            <p>Parivahan rejects files over 200 KB. Re-scan it in Phone Assist using <strong>B&amp;W Doc</strong> mode so it shrinks under 190 KB.</p>
+          </details>
+          <details>
+            <summary>Why is Auto-Run blocked?</summary>
+            <p>Make sure Accounts Approval is green in the CRM and the <strong>USB DSC</strong> checkbox is ticked.</p>
+          </details>
+          <details>
+            <summary>Customer not showing up?</summary>
+            <p>Click <strong>↻ Refresh</strong> at the top of the list to clear cache and fetch the latest bookings.</p>
+          </details>
+        </div>
+      </main>
+      <footer class="help-footer">
+        <button id="btn-s7-whatsnew" class="ftr-link-btn"><span class="ftr-dot"></span> v3.3.8 · What's new</button>
+        <button id="btn-s7-done" class="wn-btn primary" style="background:#15803d;border-color:#15803d;">Back to Assistant</button>
+      </footer>
+    </section>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Extension · Mock 1 — Ready Queue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="ext-tokens.css" />
+</head>
+<body>
+  <nav class="mock-nav">
+    <a class="active" href="1-ready-queue.html">1. Ready Queue</a>
+    <a href="2-preflight-and-autorun.html">2. Pre-Flight, Auto-Run &amp; Manual</a>
+    <a href="3-whats-new-and-howto.html">3. What's New &amp; Guide</a>
+    <a href="4-complete-and-settings.html">4. Complete &amp; Settings</a>
+  </nav>
+
+  <div class="panel">
+    <header class="hdr">
+      <div>
+        <h1>Swaniki · PariVahan</h1>
+        <p>yhbs.swaniki.com · Connected</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="live-pill"><span class="dot-g"></span> Live</span>
+        <a class="hdr-btn" href="4-complete-and-settings.html" title="Settings">⚙</a>
+      </div>
+    </header>
+
+    <main class="body">
+      <div class="card" id="wnBox" style="background:var(--info-bg);border-color:var(--info-border);">
+        <div class="card-hd" style="color:#1e3a8a;">
+          <span>What's New in v3.2.1</span>
+          <button class="btn sm" style="background:rgba(30,58,138,.08);color:#1e3a8a;border-color:transparent;" onclick="document.getElementById('wnBox').style.display='none'">Dismiss ×</button>
+        </div>
+        <ul style="margin:0;padding-left:16px;font-size:var(--fs-xs);color:var(--ink-2);line-height:1.5;">
+          <li>Points directly to <strong>yhbs.swaniki.com</strong> by default.</li>
+          <li>Auto-picks Parivahan Sub-Category dropdowns.</li>
+          <li>Manual <strong>Individual Inject</strong> failsafe always available.</li>
+        </ul>
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm info" style="flex:1;" onclick="document.getElementById('wnBox').style.display='none'">Got it</button>
+          <a class="btn sm" style="flex:1;" href="3-whats-new-and-howto.html">Full notes</a>
+          <a class="btn sm" style="flex:1;" href="3-whats-new-and-howto.html#howto">Guide</a>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-v" style="color:var(--brand);">12</div><div class="kpi-l">Bookings</div></div>
+        <div class="kpi"><div class="kpi-v" style="color:var(--ok);">14</div><div class="kpi-l">Vahan Slots</div></div>
+        <div class="kpi"><div class="kpi-v">OK</div><div class="kpi-l">Vahan Tab</div></div>
+      </div>
+
+      <div class="field">
+        <input type="search" placeholder="Search name, phone, booking or #chassis…" />
+      </div>
+
+      <div class="card flush">
+        <div class="card-hd">
+          <span>Select Booking</span>
+          <span style="color:var(--brand);cursor:pointer;">↻ Refresh</span>
+        </div>
+        <a class="row" href="2-preflight-and-autorun.html">
+          <div><div class="row-t">Ankur Jaiswal</div><div class="row-s">DEC-0014-JAISWAL · Activa 125 · #8891</div></div>
+          <span class="pill ok">Ready</span>
+        </a>
+        <a class="row" href="2-preflight-and-autorun.html">
+          <div><div class="row-t">Meera Kulkarni</div><div class="row-s">DEC-0419-KULK · Activa 110 · #3102</div></div>
+          <span class="pill ok">Ready</span>
+        </a>
+        <a class="row" href="2-preflight-and-autorun.html">
+          <div><div class="row-t">Nikhil Gore</div><div class="row-s">DEC-0596-GORE · CB350C · #4418</div></div>
+          <span class="pill wait">Accounts</span>
+        </a>
+      </div>
+    </main>
+
+    <footer class="ftr">
+      <a class="ftr-link" href="3-whats-new-and-howto.html"><span class="dot-b"></span> v3.2.1 · What's new</a>
+      <a class="ftr-link help" href="3-whats-new-and-howto.html#howto">? How to use</a>
+    </footer>
+  </div>
+</body>
+</html>

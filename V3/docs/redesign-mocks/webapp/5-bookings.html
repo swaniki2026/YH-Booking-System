@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Webapp · Mock 5 — All Bookings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="web-tokens.css" />
+  <style>
+    .fbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .fsel {
+      height: 34px; border: 1px solid var(--border); border-radius: 9px; padding: 0 11px;
+      background: #fff; font-family: var(--font); font-size: calc(12px * var(--scale)); color: var(--ink-2);
+    }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover td { background: #fde8ec; }
+    .c-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:middle; border:1px solid rgba(0,0,0,.15); }
+    .age-pill { display:inline-flex; align-items:center; justify-content:center; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:600; }
+    .age-warn { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
+    .age-ok { color:var(--ink-2); }
+  </style>
+</head>
+<body class="fs-m">
+  <div class="app-shell">
+    <aside class="rail">
+      <div class="rail-brand"><span>YASH</span>HONDA</div>
+      <a class="rail-link" href="1-home.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        Home
+      </a>
+      <a class="rail-link" href="2-cockpit.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Cockpit
+      </a>
+      <a class="rail-link" href="4-work-queue.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Queue
+      </a>
+      <a class="rail-link active" href="5-bookings.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Bookings
+      </a>
+      <a class="rail-link" href="6-reports.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        Reports
+      </a>
+      <a class="rail-link" href="7-admin.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Admin
+      </a>
+      <div class="rail-bottom">
+        <a class="rail-link ext-cta" href="https://yhbs.swaniki.com/downloads/swaniki-rto.xpi" title="Install Extension">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Install<br/>Ext.
+        </a>
+        <a class="rail-link" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>
+          Switch
+        </a>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <h1 class="page-title">All Bookings</h1>
+        <div class="tb-right">
+          <div class="search-box" onclick="document.getElementById('globalSearch').focus()">
+            <input id="globalSearch" type="text" placeholder="Search name, phone or #chassis…" style="border:none;outline:none;background:transparent;font-family:inherit;font-size:calc(14.5px * var(--scale));color:var(--ink);width:100%;" />
+            <span class="kbd" style="white-space:nowrap;">Ctrl + K</span>
+          </div>
+          <a class="btn brand cta-lg" href="3-new-booking.html">+ New booking</a>
+          <span class="ext-pill"><span class="dot-g"></span> Vahan ext. connected</span>
+          <div class="fs-toggle" title="Text Size">
+            <button class="active" onclick="setFS('m', this)">S</button>
+            <button onclick="setFS('l', this)">M</button>
+            <button onclick="setFS('xl', this)">L</button>
+          </div>
+          <div class="avatar">RD</div>
+        </div>
+      </header>
+
+      <main class="content" style="gap:12px;">
+        <div class="fbar">
+          <select class="fsel"><option>All Branches</option><option>Hadapsar RW</option><option>Wakad Main</option><option>Kothrud</option></select>
+          <select class="fsel"><option>All Stages</option><option>KYC &amp; Receipts</option><option>Accounts OK Pending</option><option>Tax &amp; Vahan</option><option>HSRP &amp; Delivery</option></select>
+          <select class="fsel"><option>All Types</option><option>Normal</option><option>CSD</option><option>Corporate</option><option>BH Series</option></select>
+          <select class="fsel"><option>Sort: Newest first</option><option>Oldest first (Ageing)</option><option>Highest balance</option></select>
+          <span style="margin-left:auto;font-size:12px;color:var(--muted);">Showing <strong>12</strong> bookings</span>
+        </div>
+
+        <section class="card" style="padding:0;overflow:hidden;">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Booking</th>
+                <th>Customer</th>
+                <th>Model &amp; Chassis</th>
+                <th>Stage</th>
+                <th>Branch</th>
+                <th style="text-align:right;">Paid / Due</th>
+                <th style="text-align:center;">AGEING</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr onclick="location.href='2-cockpit.html'">
+                <td><strong>DEC-0014-JAISWAL</strong><div style="font-size:10.5px;color:var(--muted);">17-12-2026</div></td>
+                <td><div style="font-weight:600;">Ankur Jaiswal</div><div style="font-size:11px;color:var(--muted);">96866 63717</div></td>
+                <td><div style="font-weight:500;">Activa 125 Smart</div><div style="font-size:11px;color:var(--muted);"><span class="c-dot" style="background:#64748b;"></span>Grey · #8891</div></td>
+                <td><span class="pill warn">Tax &amp; Vahan</span></td>
+                <td>Hadapsar RW</td>
+                <td style="text-align:right;"><strong>₹45,000</strong><div style="font-size:11px;color:#b91c1c;">Due ₹77,036</div></td>
+                <td style="text-align:center;"><span class="age-pill age-warn">9d</span></td>
+              </tr>
+              <tr onclick="location.href='2-cockpit.html'">
+                <td><strong>DEC-0419-KULK</strong><div style="font-size:10.5px;color:var(--muted);">22-12-2026</div></td>
+                <td><div style="font-weight:600;">Meera Kulkarni</div><div style="font-size:11px;color:var(--muted);">98225 60190</div></td>
+                <td><div style="font-weight:500;">Activa 110 DLX</div><div style="font-size:11px;color:var(--muted);"><span class="c-dot" style="background:#f1f5f9;"></span>White · #3102</div></td>
+                <td><span class="pill ok">Vahan Ready</span></td>
+                <td>Hadapsar RW</td>
+                <td style="text-align:right;"><strong>₹98,200</strong><div style="font-size:11px;color:var(--ok);">Paid in full</div></td>
+                <td style="text-align:center;"><span class="age-pill age-ok">4d</span></td>
+              </tr>
+              <tr onclick="location.href='2-cockpit.html'">
+                <td><strong>DEC-0596-GORE</strong><div style="font-size:10.5px;color:var(--muted);">24-12-2026</div></td>
+                <td><div style="font-weight:600;">Nikhil Gore</div><div style="font-size:11px;color:var(--muted);">98220 11204</div></td>
+                <td><div style="font-weight:500;">CB350C Special</div><div style="font-size:11px;color:var(--muted);"><span class="c-dot" style="background:#111827;"></span>Black · #4418</div></td>
+                <td><span class="pill warn">Accounts Pending</span></td>
+                <td>Wakad Main</td>
+                <td style="text-align:right;"><strong>₹2,35,300</strong><div style="font-size:11px;color:#b91c1c;">Due ₹18,500</div></td>
+                <td style="text-align:center;"><span class="age-pill age-ok">2d</span></td>
+              </tr>
+              <tr onclick="location.href='2-cockpit.html'">
+                <td><strong>DEC-0602-NAIK</strong><div style="font-size:10.5px;color:var(--muted);">24-12-2026</div></td>
+                <td><div style="font-weight:600;">Sneha Naik</div><div style="font-size:11px;color:var(--muted);">97640 88211</div></td>
+                <td><div style="font-weight:500;">SP 125 Disc</div><div style="font-size:11px;color:var(--muted);"><span class="c-dot" style="background:#2563eb;"></span>Blue · #2209</div></td>
+                <td><span class="pill warn">KYC &amp; Receipts</span></td>
+                <td>Hadapsar RW</td>
+                <td style="text-align:right;"><strong>₹20,000</strong><div style="font-size:11px;color:#b91c1c;">Due ₹90,810</div></td>
+                <td style="text-align:center;"><span class="age-pill age-ok">2d</span></td>
+              </tr>
+              <tr onclick="location.href='2-cockpit.html'">
+                <td><strong>DEC-0610-JADHAV</strong><div style="font-size:10.5px;color:var(--muted);">25-12-2026</div></td>
+                <td><div style="font-weight:600;">Rakesh Jadhav</div><div style="font-size:11px;color:var(--muted);">98501 44019</div></td>
+                <td><div style="font-weight:500;">Shine 100</div><div style="font-size:11px;color:var(--muted);"><span class="c-dot" style="background:#111827;"></span>Black · #7741</div></td>
+                <td><span class="pill ok">HSRP Ready</span></td>
+                <td>Kothrud</td>
+                <td style="text-align:right;"><strong>₹76,500</strong><div style="font-size:11px;color:var(--ok);">Paid in full</div></td>
+                <td style="text-align:center;"><span class="age-pill age-ok">1d</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    function setFS(s, el) {
+      document.body.className = 'fs-' + s;
+      document.querySelectorAll('.fs-toggle button').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (!typing && e.key === '/')) {
+        e.preventDefault();
+        const inp = document.getElementById('globalSearch');
+        if (inp) { inp.focus(); inp.select(); }
+      }
+    });
+  </script>
+</body>
+</html>

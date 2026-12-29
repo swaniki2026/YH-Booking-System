@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "Yash Honda · Vahan RTO Assistant V2",
+  "version": "2.0.0",
+  "description": "V2 Side Panel assistant for Yash Honda CRM: Green/Red pre-flight checklist, Accounts hard-gate check, DSC readiness, field auto-fill, and 1-click DataTransfer document injection into Parivahan Vahan.",
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://yash-honda-booking-v3.vercel.app/*",
+    "https://yash-honda-booking-v2.vercel.app/*",
+    "https://*.parivahan.gov.in/*",
+    "http://localhost:7193/*",
+    "http://127.0.0.1:7193/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "action": {
+    "default_title": "Open Yash Honda Vahan Assistant",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.parivahan.gov.in/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

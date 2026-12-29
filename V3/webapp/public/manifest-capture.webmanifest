@@ -1,0 +1,30 @@
+{
+  "name": "BS Mobile — Yash Honda Staff Assist",
+  "short_name": "BS Mobile",
+  "description": "Employee mobile tool for Yash Honda sales reps to create bookings, scan KYC documents, and send Customer KYC links.",
+  "start_url": "/capture",
+  "scope": "/capture",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#c80025",
+  "icons": [
+    {
+      "src": "/icons/bs-mob-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/yh-assist-300.png",
+      "sizes": "300x300",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/bs-mob-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { V2PageShell } from "@/components/V2Nav";
+import type { UserRole } from "@/lib/types";
+import { useV2Store } from "@/lib/v2-store";
+
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = window.atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+export default function ProfilePage() {
+  const { role, setRole } = useV2Store();
+  const [perm, setPerm] = useState<"checking" | "unsupported" | "default" | "granted" | "denied">("checking");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  function refreshStatus() {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setPerm("unsupported");
+      return;
+    }
+    setPerm(Notification.permission);
+  }
+
+  useEffect(() => {
+    refreshStatus();
+  }, []);
+
+  async function enableAndSync() {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setPerm("unsupported");
+      return;
+    }
+    setBusy(true);
+    setMsg("");
+    try {
+      const next = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+      setPerm(next);
+      if (next !== "granted") {
+        setMsg(
+          next === "denied"
+            ? "Notifications are blocked in your browser settings. Follow the steps below to allow them."
+            : "Permission dismissed. Click Enable Notifications anytime to turn alerts on."
+        );
+        return;
+      }
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.register("/sw.js");
+        const cfgRes = await fetch("/api/v2/push/subscribe", { cache: "no-store" });
+        const cfg = (await cfgRes.json()) as { vapidPublicKey?: string };
+        if (cfg.vapidPublicKey && reg.pushManager) {
+          let sub = await reg.pushManager.getSubscription();
+          if (!sub) {
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(cfg.vapidPublicKey),
+            });
+          }
+          const user = (() => {
+            try {
+              return window.localStorage.getItem("yh_v2_logged_in_user_v1") || role;
+            } catch {
+              return role;
+            }
+          })();
+          await fetch("/api/v2/push/subscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user, role, subscription: sub.toJSON() }),
+          });
+        }
+      }
+      setMsg("Notifications are ON and synced for this device!");
+    } catch {
+      setMsg("Could not sync notification subscription. Please refresh and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const badge =
+    perm === "granted"
+      ? { text: "Enabled ✓", bg: "#dcfce7", fg: "#166534", bd: "#86efac" }
+      : perm === "denied"
+        ? { text: "Blocked", bg: "#fee2e2", fg: "#dc2626", bd: "#fca5a5" }
+        : perm === "unsupported"
+          ? { text: "Not Supported", bg: "#f1f5f9", fg: "#475569", bd: "#cbd5e1" }
+          : { text: perm === "checking" ? "Checking…" : "Not Enabled", bg: "#fef3c7", fg: "#92400e", bd: "#fcd34d" };
+
+  return (
+    <V2PageShell title="Staff Profile & Role Session" subtitle="Switch active dealership role and manage device notifications.">
+      <div style={{ display: "grid", gap: 14, maxWidth: 620 }}>
+        <div className="v2-card" style={{ display: "grid", gap: 12 }}>
+          <div className="form-field">
+            <label className="form-label">Active Dealership Role</label>
+            <select className="form-input" value={role} onChange={(e) => setRole(e.target.value as UserRole)}>
+              <option value="Manager">Manager (Can override missing docs, cannot skip Accounts Gate)</option>
+              <option value="Accounts">Accounts (Approves mandatory OK for Passing)</option>
+              <option value="Admin">Admin (Full access across Master & Cockpit)</option>
+              <option value="Staff">Staff (Bookings & Document Uploads)</option>
+            </select>
+          </div>
+          <div className="form-field">
+            <label className="form-label">Primary Branch</label>
+            <input className="form-input" value="Wakad Main · Pune (MH-12)" disabled />
+          </div>
+        </div>
+
+        <div className="v2-card" style={{ display: "grid", gap: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <div>
+              <strong style={{ fontSize: 15 }}>Notifications Status</strong>
+              <div style={{ fontSize: 12.5, color: "#64748b", marginTop: 2 }}>
+                Receive alerts for your bookings (New Booking, Accounts OK, HSRP Received, KYC Upload &amp; AI Flags).
+              </div>
+            </div>
+            <span
+              style={{
+                padding: "4px 10px",
+                borderRadius: 99,
+                fontSize: 12,
+                fontWeight: 700,
+                background: badge.bg,
+                color: badge.fg,
+                border: `1px solid ${badge.bd}`,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {badge.text}
+            </span>
+          </div>
+
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {perm !== "unsupported" && perm !== "denied" && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void enableAndSync()}
+                style={{
+                  height: 36,
+                  padding: "0 14px",
+                  borderRadius: 9,
+                  border: "none",
+                  background: perm === "granted" ? "#166534" : "var(--yh-brand)",
+                  color: "#fff",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  opacity: busy ? 0.7 : 1,
+                }}
+              >
+                {busy ? "Syncing…" : perm === "granted" ? "↻ Re-sync This Device" : "🔔 Enable Notifications"}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={refreshStatus}
+              style={{
+                height: 36,
+                padding: "0 14px",
+                borderRadius: 9,
+                border: "1px solid var(--yh-border)",
+                background: "#fff",
+                color: "#334155",
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Check Again
+            </button>
+          </div>
+
+          {msg && (
+            <div style={{ fontSize: 12.5, fontWeight: 600, color: perm === "granted" ? "#166534" : "#b91c1c" }}>
+              {msg}
+            </div>
+          )}
+
+          {perm === "denied" && (
+            <div
+              style={{
+                background: "#fef2f2",
+                border: "1px solid #fecaca",
+                borderRadius: 10,
+                padding: "10px 12px",
+                fontSize: 12.5,
+                color: "#7f1d1d",
+                lineHeight: 1.55,
+              }}
+            >
+              <strong>Notifications are blocked in this browser. How to re-enable:</strong>
+              <ol style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                <li><strong>Chrome / Edge (PC):</strong> Click the lock/tune icon next to the address bar → set <strong>Notifications → Allow</strong> → refresh.</li>
+                <li><strong>Firefox (PC):</strong> Click the shield/lock icon → click <strong>×</strong> next to Blocked Notifications → refresh.</li>
+                <li><strong>Android (BS Mobile):</strong> Long-press the app icon → <strong>App info → Notifications → ON</strong>.</li>
+                <li><strong>iPhone (BS Mobile):</strong> Open <strong>Settings → Notifications → BS Mobile → Allow</strong>.</li>
+              </ol>
+            </div>
+          )}
+        </div>
+      </div>
+    </V2PageShell>
+  );
+}

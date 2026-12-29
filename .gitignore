@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Next.js build output
+.next/
+**/.next/
+out/
+**/out/
+
+# Vercel local links
+.vercel/
+**/.vercel/
+
+# Secrets & Environment files (NEVER commit)
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+!.env.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+
+# Temp / scratch / generated zips
+*.tmp
+~$*
+
+# Large audio/video recordings (exceed GitHub 100 MB limit)
+*.mp3
+*.mp4
+*.wav
+*.mov
+*.mkv

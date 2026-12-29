@@ -1,0 +1,1500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Yash Honda · Screen Designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#CC0000;--brand-2:#A30000;--brand-subtle:#FDECEC;
+  --bg:#F4F5F7;--surface:#FFF;--sunken:#F2F3F5;
+  --line:#E4E6EA;--line-2:#EEF0F2;
+  --heading:#111827;--body:#374151;--muted:#6B7280;
+  --green:#16A34A;--green-bg:#EAF8EF;--amber:#D97706;--amber-bg:#FEF3C7;
+  --radius:10px;--radius-lg:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--body);font-size:14px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.ic-sm{width:16px;height:16px}
+.app{min-height:100vh}
+.main{min-height:100vh;padding-bottom:132px}
+.content{padding:16px;max-width:1440px;margin:0 auto}
+.content>*{margin-bottom:12px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;height:56px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px}
+.topbar:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--brand)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--heading);letter-spacing:-.02em;font-size:14px}
+.logo{height:24px;width:auto;display:block}
+.screen-title{display:none;color:var(--muted);font-size:13px}
+.screen-title b{color:var(--heading)}
+.spacer{flex:1}
+.iconbtn{border:0;background:none;padding:7px;border-radius:8px;display:inline-flex;cursor:pointer;color:var(--muted);position:relative}
+.iconbtn:hover{background:var(--sunken)}
+.bell i{position:absolute;top:6px;right:7px;width:7px;height:7px;background:var(--brand);border-radius:50%;border:2px solid var(--surface)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+
+/* sidebar */
+.sidebar{display:none}
+@media(min-width:960px){
+  .sidebar{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:232px;background:var(--brand);color:#fff;padding:22px 14px;z-index:40}
+  .side-brand{display:flex;align-items:center;gap:10px;padding:0 10px;font-weight:700;font-size:16px;letter-spacing:-.02em}
+  .logo-side{height:30px;width:auto;display:block}
+  .side-sub{padding:3px 10px 24px;font-size:11px;color:rgba(255,255,255,.72)}
+  .side-nav{display:flex;flex-direction:column;gap:4px;margin-top:24px}
+  .side-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--radius);color:rgba(255,255,255,.82);font-weight:600;font-size:13px;cursor:pointer}
+  .side-item:hover{background:rgba(255,255,255,.10)}
+  .side-item.active{background:#fff;color:var(--brand)}
+  .pill{margin-left:auto;background:rgba(255,255,255,.20);border-radius:999px;font-size:10px;padding:2px 7px}
+  .side-item.active .pill{background:var(--brand-subtle);color:var(--brand)}
+  .side-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.22);padding:14px 10px 0;font-size:11px;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:8px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#7CE0A0}
+  .main{margin-left:232px;padding-bottom:40px}
+  .screen-title{display:block}
+  .content{padding:24px 32px 40px}
+}
+
+/* picker */
+.picker{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.picker .lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--body);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.chip:hover{background:var(--sunken)}
+.chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* shared */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px}
+.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.eyebrow.red{color:var(--brand)}
+.eyebrow.green{color:var(--green)}
+h1{font-size:20px;margin:0 0 4px;color:var(--heading);letter-spacing:-.02em}
+h2{font-size:16px;margin:0 0 10px;color:var(--heading)}
+h3{font-size:13px;margin:0 0 8px;color:var(--heading)}
+.sub{color:var(--muted);font-size:12px;margin:0 0 14px}
+.btn{border:1px solid transparent;border-radius:var(--radius);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;background:var(--surface);color:var(--heading)}
+.btn:hover{background:var(--sunken)}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-2)}
+.btn.ghost{border-color:var(--line)}
+.btn.sm{height:36px;padding:0 13px;font-size:13px}
+.btn.block{width:100%}
+.btn.ok{background:var(--green);color:#fff}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.red{background:var(--brand-subtle);color:var(--brand)}
+.badge.green{background:var(--green-bg);color:var(--green)}
+.badge.amber{background:var(--amber-bg);color:var(--amber)}
+.badge.grey{background:var(--sunken);color:var(--muted)}
+.tick{width:18px;height:18px;border-radius:50%;background:var(--green-bg);color:var(--green);display:inline-grid;place-items:center;font-size:10px;font-weight:800;flex:0 0 18px}
+.tick.wait{background:var(--amber-bg);color:var(--amber)}
+.tick.pending{background:var(--sunken);color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wrap{flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:11px;color:var(--muted)}
+.strong{font-weight:700;color:var(--heading)}
+hr{border:0;border-top:1px solid var(--line-2);margin:12px 0}
+
+/* sign in */
+.signin{min-height:70vh;display:grid;place-items:center;padding:24px}
+.signin .panel{width:100%;max-width:400px}
+.signin .mark{display:flex;justify-content:center;margin-bottom:14px}
+.signin .mark img{height:44px;width:auto}
+.signin .ttl{text-align:center;font-size:22px;font-weight:700;color:var(--heading);letter-spacing:-.02em}
+.signin .st{text-align:center;color:var(--muted);font-size:12px;margin:4px 0 22px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:var(--radius);padding:11px 12px;background:var(--surface);font-size:14px;min-height:44px}
+.field textarea{min-height:70px;resize:vertical}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fg3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:960px){.fg3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rangeBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px}
+.rangeBar .lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+.rangeBar input[type=date]{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;background:var(--surface)}
+.modeRow{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.modeRow::-webkit-scrollbar{display:none}
+.modeRow .kpi{flex:1 0 130px;border-radius:0;border-right:1px solid var(--line)}
+.modeRow .kpi:first-child{border-radius:10px 0 0 10px}
+.modeRow .kpi:last-child{border-right:0;border-radius:0 10px 10px 0}
+
+/* kpi + lists */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:960px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px}
+.kpi .n{font-size:26px;font-weight:700;color:var(--heading);letter-spacing:-.03em}
+.kpi .l{font-size:11px;color:var(--muted);font-weight:600}
+.kpi.red .n{color:var(--brand)}
+.kpi.green .n{color:var(--green)}
+.amberbox{background:var(--amber-bg);border:1px solid #F3DCA6;border-radius:var(--radius);padding:10px 12px;color:var(--amber);font-size:12px;font-weight:650}
+.greenbox{background:var(--green-bg);border:1px solid #CDEDD9;border-radius:var(--radius);padding:12px;color:var(--green);font-size:12px;font-weight:650}
+.redbox{background:var(--brand-subtle);border:1px solid #F4CFD2;border-radius:var(--radius);padding:12px;color:var(--brand);font-size:12px;font-weight:650}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.item:last-child{border-bottom:0}
+.item .id{font-weight:700;color:var(--heading);font-size:13px}
+.item .meta{font-size:11px;color:var(--muted);margin-top:2px}
+.item .right{margin-left:auto;text-align:right}
+.age{font-size:11px;color:var(--amber);font-weight:700}
+.search{border:1px solid var(--line);border-radius:var(--radius);padding:11px 12px;background:var(--surface);width:100%}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:0}
+.row-ok{background:#F4FBF7}
+.row-warn{background:#FFFDF4}
+.row-breach{background:#FDECEC}
+.row-done{background:#F7F8FA}
+.row-warn td:first-child{border-left:3px solid var(--amber)}
+.row-breach td:first-child{border-left:3px solid var(--brand)}
+.row-done td:first-child{border-left:3px solid var(--green)}
+.row-ok td:first-child{border-left:3px solid var(--green)}
+.uploadOpts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.uploadBtn{border:1px solid var(--line);border-radius:8px;padding:10px 4px;text-align:center;cursor:pointer;background:var(--surface);font-size:11px;font-weight:600;color:var(--body)}
+.uploadBtn:hover{background:var(--brand-subtle);color:var(--brand)}
+.fileName{margin-top:6px}
+th{text-align:left;padding:10px 12px;background:var(--sunken);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td{padding:11px 12px;border-top:1px solid var(--line-2);white-space:nowrap}
+td b{color:var(--heading)}
+.pay-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden}
+@media(min-width:960px){.pay-strip{grid-template-columns:repeat(5,1fr)}}
+.pay-cell{background:var(--surface);padding:12px 14px}
+.pay-label{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.pay-val{font-size:17px;font-weight:700;color:var(--heading);margin-top:3px}
+.pay-val.ok{color:var(--green)}
+.docgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:960px){.docgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:8px}
+.doc .thumb{width:38px;height:38px;border-radius:8px;background:var(--brand-subtle);color:var(--brand);display:grid;place-items:center}
+.upload{border:1.5px dashed var(--line);border-radius:var(--radius);padding:18px;text-align:center;color:var(--muted);font-size:12px;background:var(--sunken);cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:8px 13px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--brand);color:#fff}
+.bar{height:8px;border-radius:99px;background:var(--line-2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+
+/* sticky + bottom nav */
+.sticky{position:fixed;left:0;right:0;bottom:64px;z-index:25;padding:10px 16px 14px;background:linear-gradient(to top,var(--bg) 72%,transparent);display:flex;gap:10px}
+.sticky .primary{flex:1}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:26}
+.nav{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:10px;font-weight:600;cursor:pointer}
+.nav.active{color:var(--brand)}
+@media(min-width:960px){.sticky,.bottom-nav{display:none}}
+
+.step.stat .dot{border-color:var(--brand);background:var(--surface);color:var(--brand)}
+.stat-n{font-size:18px;font-weight:700;color:var(--heading);margin-top:6px;letter-spacing:-.02em}
+.stat-p{font-size:11px;font-weight:700;color:var(--brand);margin-top:1px}
+.step.stat:hover .stat-n{color:var(--brand)}
+
+.switch{width:38px;height:22px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;flex:0 0 auto;transition:background .15s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on{background:var(--brand)}
+.switch.on:after{left:19px}
+.switch:disabled{opacity:.45;cursor:not-allowed}
+.masked{color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.bidlink{cursor:pointer;color:var(--brand)}
+.bidlink:hover{text-decoration:underline}
+.detailmeta{display:flex;gap:0;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.detailmeta::-webkit-scrollbar{display:none}
+.detailmeta>div{flex:1 0 118px;padding:0 10px;border-right:1px solid var(--line-2);min-width:0;text-align:center}
+.detailmeta>div:first-child{padding-left:0}
+.detailmeta>div:last-child{border-right:0}
+.detailmeta .eyebrow{font-size:9px}
+.detailmeta .strong{font-size:14px;font-weight:700;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detailmeta .small{font-size:10px}
+.pay-cell{text-align:center}
+.pay-val{font-size:20px}
+.kpi{text-align:center}
+.stagecard{text-align:center}
+.step.stat{text-align:center}
+.doc{text-align:center}
+.doc .row{justify-content:center}
+
+/* clickable stage + drill-down */
+.step{cursor:pointer}
+.step:hover .dot{transform:scale(1.08)}
+.step.selected .dot{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 0 0 3px var(--brand-subtle)}
+.step.selected .st-label{color:var(--brand)}
+.clickable,.kpi,.stagecard{cursor:pointer}
+.clickable:hover,.kpi:hover,.stagecard:hover{background:var(--sunken)}
+.stagegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:960px){.stagegrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stagecard{border:1px solid var(--line);border-radius:var(--radius);padding:12px;background:var(--surface)}
+.stagecard .l{font-size:11px;color:var(--muted);font-weight:600}
+.stagecard .c{font-size:22px;font-weight:700;color:var(--heading);letter-spacing:-.02em}
+.stagecard .p{font-size:11px;color:var(--brand);font-weight:700}
+.drillOverlay{position:fixed;inset:0;background:rgba(17,24,39,.48);z-index:300;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:960px){.drillOverlay{align-items:center}}
+.drillPanel{background:var(--surface);width:100%;max-width:720px;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+@media(min-width:960px){.drillPanel{border-radius:16px;max-width:1040px}}
+.drillTable{min-width:0}
+.listTable{min-width:0}
+.adminStack{display:flex;flex-direction:column;gap:12px}
+.adminStack .card{padding:18px}
+.adminGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+@media(min-width:960px){.adminGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.adminGrid .field{margin:0}
+.logoPreview{height:48px;width:auto;max-width:160px;display:block;margin:0 auto 10px}
+.notifyTable{width:100%;border-collapse:collapse;font-size:12px}
+.notifyTable th,.notifyTable td{padding:10px 12px;border-bottom:1px solid var(--line-2);text-align:left}
+.notifyTable th{background:var(--sunken);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.notifyTable td:not(:first-child){text-align:center}
+.bellCount{position:absolute;top:2px;right:2px;min-width:15px;height:15px;padding:0 3px;border-radius:99px;background:var(--brand);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;border:2px solid var(--surface)}
+.bellCount.hide{display:none}
+.notifOverlay{position:fixed;inset:0;background:rgba(17,24,39,.4);z-index:310}
+.notifDrawer{position:fixed;top:0;right:0;bottom:0;width:100%;max-width:380px;background:var(--surface);z-index:311;box-shadow:-12px 0 40px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.notifHead{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--line)}
+.notifList{overflow:auto;padding:8px 16px;flex:1}
+.notifItem{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line-2);cursor:pointer}
+.notifItem:hover{background:var(--sunken)}
+.notifItem .ndot{width:8px;height:8px;border-radius:50%;background:var(--brand);margin-top:5px;flex:0 0 auto}
+.notifItem.read .ndot{background:var(--line)}
+.notifItem b{font-size:13px;color:var(--heading)}
+.notifItem .small{margin-top:2px}
+.liveBar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--green-bg);border:1px solid #CDEDD9;border-radius:var(--radius);color:var(--green);font-size:11px;font-weight:650;margin-bottom:12px}
+.liveDot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.5)}50%{box-shadow:0 0 0 5px rgba(22,163,74,0)}}
+.expBtn{min-width:40px;height:40px;border:1px solid var(--line);background:var(--surface);border-radius:8px;cursor:pointer;font-size:17px;font-weight:700;color:var(--brand);padding:0}
+.expBtn:hover{background:var(--brand-subtle)}
+.detailRow{display:none}
+.detailRow.open{display:table-row}
+.detailBox{background:var(--sunken);border:1px solid var(--line);border-radius:10px;padding:14px}
+.detailBox .fg3>div{min-width:0}
+.readyTable{min-width:0}
+.chk{display:flex;align-items:center;gap:9px;padding:8px 0;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line-2)}
+.chk:last-of-type{border-bottom:0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.flowmap{display:flex;overflow-x:auto;gap:0;padding:6px 0;scrollbar-width:none}
+.flowmap::-webkit-scrollbar{display:none}
+.flownode{flex:1 0 132px;min-width:132px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);position:relative;margin-right:18px}
+.flownode:last-child{margin-right:0}
+.flownode:after{content:"→";position:absolute;right:-15px;top:50%;transform:translateY(-50%);color:var(--brand);font-weight:700}
+.flownode:last-child:after{display:none}
+.flownode .eyebrow{font-size:9px}
+.flownode .strong{font-size:12px}
+.flownode .small{font-size:10px}
+.slaInput{width:64px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface)}
+.drillTable tbody tr{cursor:pointer}
+.drillTable tbody tr:hover{background:var(--sunken)}
+.drillHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.drillClose{border:0;background:var(--sunken);width:32px;height:32px;border-radius:8px;cursor:pointer;font-weight:700}
+.drillItem{padding:12px 0;border-bottom:1px solid var(--line-2);cursor:pointer}
+.drillItem:hover{background:var(--sunken)}
+.drillItem:last-child{border-bottom:0}
+
+/* booking detail stepper + tabs */
+.stepper{display:flex;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}
+.stepper::-webkit-scrollbar{display:none}
+.step{flex:1 0 84px;min-width:84px;display:flex;flex-direction:column;align-items:center;position:relative}
+.step:not(:last-child):after{content:"";position:absolute;top:10px;left:50%;right:-50%;height:2px;background:var(--line);z-index:0}
+.step.done:not(:last-child):after{background:var(--green)}
+.step .dot{position:relative;z-index:1;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--muted);flex:0 0 auto}
+.step.done .dot{background:var(--green);border-color:var(--green);color:#fff}
+.step.current .dot{border-color:var(--brand);background:var(--brand-subtle);color:var(--brand);box-shadow:0 0 0 3px var(--brand-subtle)}
+.st-label{font-size:10px;font-weight:700;color:var(--muted);margin-top:7px;text-align:center;line-height:1.2}
+.st-date{font-size:10px;color:var(--muted);margin-top:2px;text-align:center;white-space:nowrap}
+.step.done .st-label{color:var(--heading)}
+.step.current .st-label,.step.current .st-date{color:var(--brand)}
+.step.current .st-date{font-weight:700}
+.step-caption{display:flex;gap:7px;align-items:center;margin-top:12px;font-size:12px;color:var(--muted)}
+.step-caption strong{color:var(--heading)}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:0;background:none;padding:11px 0;font-weight:600;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;cursor:pointer}
+.tab.active{color:var(--brand);border-color:var(--brand)}
+.tabpane{display:none}
+.tabpane.active{display:block}
+
+h1,h2,h3,h4,.eyebrow,th,td{text-align:center}
+.card,.detailBox,.fg,.fg3,.adminGrid>div,.item,.check,.log,.doc,.kpi,.stagecard,.flownode,.detailmeta>div,.notifItem,.drillItem,.liveBar{text-align:center}
+
+/* hover context tooltips */
+[data-tip]{position:relative}
+[data-tip]:hover:after,[data-tip]:focus:after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);background:#111827;color:#fff;padding:8px 11px;border-radius:8px;font-size:11px;font-weight:500;line-height:1.4;white-space:normal;width:max-content;max-width:260px;text-align:left;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.22);pointer-events:none}
+[data-tip]:hover:before,[data-tip]:focus:before{content:"";position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);border:5px solid transparent;border-top-color:#111827;z-index:200;pointer-events:none}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M3 13l3-7h12l3 7v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></symbol>
+  <symbol id="i-report" viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-6M2 19h20"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-brand"><img src="honda-logo-white.svg" alt="Honda" class="logo-side"><span>YASH HONDA</span></div>
+    <nav class="side-nav" id="sideNav">
+      <div class="side-item" data-nav="home"><svg class="ic"><use href="#i-home"/></svg>Home</div>
+      <div class="side-item active" data-nav="list"><svg class="ic"><use href="#i-book"/></svg>Bookings<span class="pill">24</span></div>
+      <div class="side-item" data-nav="receipts"><svg class="ic"><use href="#i-queue"/></svg>My Queue<span class="pill">7</span></div>
+      <div class="side-item" data-nav="reports"><svg class="ic"><use href="#i-report"/></svg>Reports</div>
+      <div class="side-item" data-nav="settings"><svg class="ic"><use href="#i-more"/></svg>More</div>
+    </nav>
+    <div class="side-foot"><span class="dot"></span>Online · Hadapsar RedWing</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="iconbtn" aria-label="Search"><svg class="ic"><use href="#i-search"/></svg></button>
+      <div class="brand"><img src="honda-logo.svg" alt="Honda" class="logo"><span>YASH HONDA</span></div>
+      <div class="screen-title" id="screenTitle">Bookings</div>
+      <div class="spacer"></div>
+      <button class="iconbtn bell" onclick="openNotifications()" aria-label="Notifications"><svg class="ic"><use href="#i-bell"/></svg><span class="bellCount" id="bellCount">7</span></button>
+      <div class="avatar">RS</div>
+    </header>
+
+    <main class="content">
+      <div class="picker card" id="picker"></div>
+      <div id="page"></div>
+    </main>
+
+    <div class="sticky" id="sticky"></div>
+    <nav class="bottom-nav">
+      <div class="nav" data-nav="home"><svg class="ic"><use href="#i-home"/></svg>Home</div>
+      <div class="nav active" data-nav="list"><svg class="ic"><use href="#i-book"/></svg>Bookings</div>
+      <div class="nav" data-nav="receipts"><svg class="ic"><use href="#i-queue"/></svg>My Queue</div>
+      <div class="nav" data-nav="reports"><svg class="ic"><use href="#i-report"/></svg>Reports</div>
+      <div class="nav" data-nav="settings"><svg class="ic"><use href="#i-more"/></svg>More</div>
+    </nav>
+  </div>
+</div>
+
+<script>
+const S = {};
+
+S.signin = `
+<div class="signin">
+  <div class="panel card">
+    <div class="mark"><img src="honda-logo.svg" alt="Honda"></div>
+    <div class="ttl">Yash Honda</div>
+    <div class="st">Booking &amp; Delivery · Staff sign in</div>
+    <div class="field"><label>Mobile number</label><input value="9767724244" inputmode="numeric" maxlength="10"></div>
+    <div class="field"><label>Password</label><input type="password" value="9767724244"></div>
+    <button class="btn primary block">Sign in</button>
+    <div class="redbox" style="margin-top:14px">First password is your mobile number. You will be asked to set a new password after signing in.</div>
+    <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+      <div class="eyebrow" style="margin-bottom:8px">Demo logins · click to sign in</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+        <button class="btn ghost sm" onclick="demoLogin('9767724244','Sales Executive')">Sales Executive</button>
+        <button class="btn ghost sm" onclick="demoLogin('9767724248','Manager / GM')">Manager / GM</button>
+        <button class="btn ghost sm" onclick="demoLogin('9876543210','Accounts')">Accounts</button>
+        <button class="btn ghost sm" onclick="demoLogin('9767724249','Invoice Dept')">Invoice Dept</button>
+        <button class="btn ghost sm" onclick="demoLogin('9767724251','Store Keeper')">Store Keeper</button>
+        <button class="btn ghost sm" onclick="demoLogin('9767724252','RTO')">RTO</button>
+        <button class="btn ghost sm" onclick="demoLogin('9767724250','Billing')">Billing</button>
+        <button class="btn ghost sm" onclick="demoLogin('9767724245','Admin')">Admin</button>
+        <button class="btn ghost sm" onclick="demoLogin('9000000001','CEO')">CEO</button>
+        <button class="btn ghost sm" onclick="demoLogin('9000000002','Owner')">Owner</button>
+      </div>
+      <div class="small" style="margin-top:8px">Demo accounts only — remove before production.</div>
+    </div>
+  </div>
+</div>`;
+
+S.home = `
+<div class="between wrap"><div><h1>Good morning, R. Shetty</h1><p class="sub">Hadapsar RedWing · Thu, 20 Nov 2026</p></div><span class="badge red"><i></i>Hadapsar RedWing</span></div>
+<div class="kpis">
+  <div class="kpi red" onclick="openDrill('My tasks',DRILL.tasks)" data-tip="Drill down into your 7 pending tasks"><div class="n">7</div><div class="l">My tasks</div></div>
+  <div class="kpi" onclick="render('receipts')" data-tip="Open your group queue screen"><div class="n">12</div><div class="l">Group queue</div></div>
+  <div class="kpi" onclick="openDrill('Returned to me',DRILL.returned)" data-tip="Drill down into 2 returned bookings"><div class="n">2</div><div class="l">Returned to me</div></div>
+  <div class="kpi green" onclick="openDrill('Ready today',DRILL.ready)" data-tip="Drill down into 3 bookings ready today"><div class="n">3</div><div class="l">Ready today</div></div>
+</div>
+<div class="card"><div class="between"><h2 style="margin:0">My tasks</h2><span class="small">Sorted by age</span></div><hr>
+  <div class="item"><div><div class="id">YH-BK-2611-0007</div><div class="meta">S. Pawar · Activa 6G</div></div><div class="right"><div><span class="badge amber"><i></i>Accounts approval</span></div><div class="age">3d</div></div></div>
+  <div class="item"><div><div class="id">YH-BK-2611-0011</div><div class="meta">M. Kulkarni · Dio</div></div><div class="right"><div><span class="badge red"><i></i>Returned</span></div><div class="age">2d</div></div></div>
+  <div class="item"><div><div class="id">YH-BK-2611-0018</div><div class="meta">A. Jadhav · Unicorn</div></div><div class="right"><div><span class="badge green"><i></i>PDI Ready</span></div><div class="age">1d</div></div></div>
+</div>
+`;
+
+S.list = `
+<div class="between wrap"><div><h1>Bookings</h1><p class="sub">24 active · 3 ready for delivery</p></div><button class="btn primary sm">+ New booking</button></div>
+<input class="search" placeholder="Search booking no, customer, mobile, receipt…">
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">
+  <button class="chip active">All</button><button class="chip">Awaiting Accounts</button><button class="chip">Data Entry</button><button class="chip">RTO</button><button class="chip">PDI</button><button class="chip">Ready</button>
+</div>
+<div class="card"><div class="tablewrap"><table class="listTable"><thead><tr>
+  <th>Booking ID</th><th>Customer</th><th>Model</th><th>Branch</th><th>Stage</th><th>Ageing</th><th>Total due</th><th></th>
+</tr></thead><tbody>
+  <tr class="row-warn"><td><span class="bidlink">YH-BK-2611-0001</span></td><td><b>R. Deshmukh</b><div class="small"><span data-contact="phone">98765 43210</span></div></td><td>Activa 6G</td><td>Hadapsar RedWing</td><td><span class="badge amber"><i></i>Accounts approval</span></td><td class="age">6d</td><td class="num">₹2,14,800</td><td><button class="btn sm primary" onclick="render('detail')">View</button></td></tr>
+  <tr class="row-warn"><td><span class="bidlink">YH-BK-2611-0007</span></td><td><b>S. Pawar</b><div class="small"><span data-contact="phone">98765 43118</span></div></td><td>Activa 6G</td><td>Phursungi</td><td><span class="badge amber"><i></i>Accounts approval</span></td><td class="age">3d</td><td class="num">₹1,96,400</td><td><button class="btn sm primary" onclick="render('detail')">View</button></td></tr>
+  <tr class="row-breach"><td><span class="bidlink">YH-BK-2611-0011</span></td><td><b>M. Kulkarni</b><div class="small"><span data-contact="phone">98765 43042</span></div></td><td>Dio</td><td>BigWing Sales</td><td><span class="badge red"><i></i>Returned</span></td><td class="age">2d</td><td class="num">₹1,42,000</td><td><button class="btn sm primary" onclick="render('detail')">View</button></td></tr>
+  <tr class="row-done"><td><span class="bidlink">YH-BK-2611-0018</span></td><td><b>A. Jadhav</b><div class="small"><span data-contact="phone">98765 43907</span></div></td><td>Unicorn</td><td>Service RedWing</td><td><span class="badge green"><i></i>PDI Ready</span></td><td class="age">1d</td><td class="num">₹1,84,500</td><td><button class="btn sm primary" onclick="render('detail')">View</button></td></tr>
+  <tr class="row-done"><td><span class="bidlink">YH-BK-2610-0094</span></td><td><b>K. Rao</b><div class="small"><span data-contact="phone">98765 43655</span></div></td><td>Shine</td><td>Hadapsar RedWing</td><td><span class="badge green"><i></i>Ready for Delivery</span></td><td class="age">2d</td><td class="num">₹1,12,300</td><td><button class="btn sm primary" onclick="render('detail')">View</button></td></tr>
+</tbody></table></div></div>`;
+
+S.detail = `
+<div class="card">
+  <div class="between wrap"><div><div class="strong" style="font-size:20px">YH-BK-2611-0001</div><div class="small">Hadapsar RedWing · RedWing · Created 14 Nov 2026</div></div><button class="btn primary sm">Record RTO Passing</button></div>
+  <div class="row wrap" style="margin-top:10px"><span class="badge green"><i></i>Manager approved</span><span class="badge amber"><i></i>Accounts approval</span></div>
+  <hr>
+  <div class="detailmeta">
+    <div><div class="eyebrow">Customer</div><div class="strong">R. Deshmukh</div><div class="small" data-contact="phone">98765 43210</div><div class="small" data-contact="email">r.deshmukh@example.com</div></div>
+    <div><div class="eyebrow">Booking date</div><div class="strong">14 Nov 2026</div><div class="small">10:24 IST</div></div>
+    <div><div class="eyebrow">Ageing</div><div class="strong" style="color:var(--amber)">6 days</div><div class="small">since booking</div></div>
+    <div><div class="eyebrow">Vehicle</div><div class="strong">Activa 6G</div><div class="small">Pearl White</div></div>
+    <div><div class="eyebrow">Sales exec</div><div class="strong">A. Patil</div><div class="small">Owned</div></div>
+    <div><div class="eyebrow">Pending with</div><div class="strong">Back Office</div><div class="small">RTO passing</div></div>
+  </div>
+</div>
+<div class="pay-strip" style="margin-top:12px">
+  <div class="pay-cell"><div class="pay-label">Total due</div><div class="pay-val num">₹2,14,800</div></div>
+  <div class="pay-cell"><div class="pay-label">Verified</div><div class="pay-val num" style="color:var(--green)">₹2,14,800</div></div>
+  <div class="pay-cell"><div class="pay-label">Outstanding</div><div class="pay-val num">₹0</div></div>
+  <div class="pay-cell"><div class="pay-label">Recorded</div><div class="pay-val num">₹2,14,800</div></div>
+  <div class="pay-cell"><div class="pay-label">Excess</div><div class="pay-val num">₹0</div></div>
+</div>
+<div class="greenbox" style="margin-top:12px">✓ Fully paid — Accounts confirmed · 16 Nov 2026, 14:06</div>
+<div class="card" style="margin-top:12px">
+  <div class="stepper">
+    <div class="step done" data-n="1" onclick="showStage(1)"><span class="dot">✓</span><span class="st-label">Booking</span><span class="st-date">14 Nov · 10:24</span></div>
+    <div class="step done" data-n="2" onclick="showStage(2)"><span class="dot">✓</span><span class="st-label">Manager</span><span class="st-date">16 Nov · 09:20</span></div>
+    <div class="step current" data-n="3" onclick="showStage(3)"><span class="dot">3</span><span class="st-label">Accounts</span><span class="st-date">Pending</span></div>
+    <div class="step" data-n="4" onclick="showStage(4)"><span class="dot">4</span><span class="st-label">Invoice</span><span class="st-date">—</span></div>
+    <div class="step" data-n="5" onclick="showStage(5)"><span class="dot">5</span><span class="st-label">PDI</span><span class="st-date">—</span></div>
+    <div class="step" data-n="6" onclick="showStage(6)"><span class="dot">6</span><span class="st-label">RTO</span><span class="st-date">—</span></div>
+    <div class="step" data-n="7" onclick="showStage(7)"><span class="dot">7</span><span class="st-label">Tax</span><span class="st-date">—</span></div>
+    <div class="step" data-n="8" onclick="showStage(8)"><span class="dot">8</span><span class="st-label">Tax rcpt</span><span class="st-date">—</span></div>
+    <div class="step" data-n="9" onclick="showStage(9)"><span class="dot">9</span><span class="st-label">HSRP</span><span class="st-date">—</span></div>
+    <div class="step" data-n="10" onclick="showStage(10)"><span class="dot">10</span><span class="st-label">Ready</span><span class="st-date">—</span></div>
+    <div class="step" data-n="11" onclick="showStage(11)"><span class="dot">11</span><span class="st-label">Delivered</span><span class="st-date">—</span></div>
+  </div>
+  <div class="step-caption"><strong>Step 3 of 11</strong><span>·</span><span>Accounts approval · 6 days in progress · click any stage for details</span></div>
+</div>
+<div id="stageDetail"></div>
+<div id="handoffPanel"></div>
+<div class="tabs" style="margin-top:12px">
+  <button class="tab active" onclick="switchDetailTab('overview')">Overview</button>
+  <button class="tab" onclick="switchDetailTab('payments')">Payments</button>
+  <button class="tab" onclick="switchDetailTab('documents')">Documents</button>
+  <button class="tab" onclick="switchDetailTab('workflow')">Workflow</button>
+  <button class="tab" onclick="switchDetailTab('activity')">Activity</button>
+</div>
+<div class="tabpane active" id="tabpane-overview" style="margin-top:12px">
+  <div class="card"><div class="eyebrow red">Next action</div><h2 style="margin-top:6px">Record RTO passing</h2><div class="small" style="margin-bottom:12px">Passing number + Passing Over PDF</div><button class="btn primary block">Record RTO Passing</button></div>
+  <div class="card"><div class="eyebrow green">Accounts clearance</div><div class="item"><span class="tick">✓</span><div><div class="strong">Cleared for invoicing</div><div class="small">S. Kulkarni · 16 Nov 2026, 09:20</div></div></div><div class="item"><span class="tick">✓</span><div><div class="strong">Fully paid confirmed</div><div class="small">S. Kulkarni · 16 Nov 2026, 14:06</div></div></div></div>
+  <div class="card"><div class="eyebrow">Documents</div><div class="item"><span class="tick">✓</span><span class="strong">Sales invoice</span><span class="right small">PDF</span></div><div class="item"><span class="tick">✓</span><span class="strong">Insurance</span><span class="right small">PDF</span></div><div class="item"><span class="tick">✓</span><span class="strong">Form 21</span><span class="right small">PDF</span></div><div class="item"><span class="tick">✓</span><span class="strong">Accessories invoice</span><span class="right small">PDF</span></div><div class="item"><span class="tick wait">!</span><span class="strong">Passing Over</span><span class="right small">Required</span></div></div>
+  <div class="card"><div class="eyebrow">Key dates</div><div class="between small" style="padding:6px 0"><span>Booked</span><b class="strong">14 Nov 2026</b></div><div class="between small" style="padding:6px 0"><span>Accounts cleared</span><b class="strong">16 Nov 2026</b></div><div class="between small" style="padding:6px 0"><span>Fully paid</span><b class="strong">16 Nov 2026</b></div><div class="between small" style="padding:6px 0"><span>HSRP</span><b class="strong">Not received</b></div></div>
+</div>
+<div class="tabpane" id="tabpane-payments" style="margin-top:12px">
+  <div class="card"><div class="eyebrow">Receipt ledger · recorded externally</div><div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Receipt ref</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+    <tr><td><b>RCP-88231</b></td><td>14 Nov 2026</td><td>₹50,000</td><td><span class="badge green"><i></i>Verified</span></td></tr>
+    <tr><td><b>RCP-88410</b></td><td>15 Nov 2026</td><td>₹1,20,000</td><td><span class="badge green"><i></i>Verified</span></td></tr>
+    <tr><td><b>RCP-88522</b></td><td>16 Nov 2026</td><td>₹44,800</td><td><span class="badge green"><i></i>Verified</span></td></tr>
+  </tbody></table></div></div>
+</div>
+<div class="tabpane" id="tabpane-documents" style="margin-top:12px">
+  <div class="docgrid">
+    <div class="doc"><div class="row"><span class="thumb"><svg class="ic ic-sm"><use href="#i-file"/></svg></span><b>Sales invoice</b></div><div class="small">234 KB · PDF</div><span class="badge green"><i></i>Uploaded</span></div>
+    <div class="doc"><div class="row"><span class="thumb"><svg class="ic ic-sm"><use href="#i-file"/></svg></span><b>Insurance</b></div><div class="small">186 KB · PDF</div><span class="badge green"><i></i>Uploaded</span></div>
+    <div class="doc"><div class="row"><span class="thumb"><svg class="ic ic-sm"><use href="#i-file"/></svg></span><b>Form 21</b></div><div class="small">142 KB · PDF</div><span class="badge green"><i></i>Uploaded</span></div>
+    <div class="doc"><div class="row"><span class="thumb"><svg class="ic ic-sm"><use href="#i-file"/></svg></span><b>Accessories invoice</b></div><div class="small">98 KB · PDF</div><span class="badge green"><i></i>Uploaded</span></div>
+    <div class="doc"><div class="row"><span class="thumb"><svg class="ic ic-sm"><use href="#i-file"/></svg></span><b>Passing Over</b></div><div class="small">Required · RTO order</div><span class="badge amber"><i></i>Pending</span></div>
+  </div>
+</div>
+<div class="tabpane" id="tabpane-workflow" style="margin-top:12px">
+  <div class="card">
+    <div class="item"><span class="tick">✓</span><div><div class="strong">Booking created</div><div class="small">14 Nov 2026 · A. Patil</div></div></div>
+    <div class="item"><span class="tick">✓</span><div><div class="strong">Manager approval</div><div class="small">16 Nov 2026 · Sales Manager / GM · CHASSIS 4821</div></div></div>
+    <div class="item"><span class="tick wait">3</span><div><div class="strong">Accounts approval</div><div class="small">Current · awaiting OK for invoice</div></div></div>
+    <div class="item"><span class="tick pending">4</span><div><div class="strong">Invoice &amp; Insurance</div><div class="small">Pending · Invoice Dept</div></div></div>
+    <div class="item"><span class="tick pending">5</span><div><div class="strong">PDI &amp; Accessory issue</div><div class="small">Pending · Store Keeper</div></div></div>
+    <div class="item"><span class="tick pending">6</span><div><div class="strong">RTO passing</div><div class="small">Pending · RTO</div></div></div>
+    <div class="item"><span class="tick pending">7</span><div><div class="strong">RTO tax payment</div><div class="small">Pending · Accounts</div></div></div>
+    <div class="item"><span class="tick pending">8</span><div><div class="strong">Tax receipt</div><div class="small">Pending · Billing</div></div></div>
+    <div class="item"><span class="tick pending">9</span><div><div class="strong">HSRP order &amp; receipt</div><div class="small">Pending · RTO</div></div></div>
+    <div class="item"><span class="tick pending">10</span><div><div class="strong">Ready for Delivery</div><div class="small">Pending · System</div></div></div>
+    <div class="item"><span class="tick pending">11</span><div><div class="strong">Delivered</div><div class="small">Pending · Sales</div></div></div>
+  </div>
+</div>
+<div class="tabpane" id="tabpane-activity" style="margin-top:12px">
+  <div class="card"><div class="item"><span class="tick">✓</span><div><div class="strong">Fully paid confirmed</div><div class="small">S. Kulkarni · Accounts</div></div><div class="right small">16 Nov · 14:06</div></div><div class="item"><span class="tick">✓</span><div><div class="strong">Data Entry documents completed</div><div class="small">P. More · 4 files</div></div><div class="right small">16 Nov · 12:31</div></div><div class="item"><span class="tick">✓</span><div><div class="strong">Cleared for invoicing</div><div class="small">S. Kulkarni · Accounts</div></div><div class="right small">16 Nov · 09:20</div></div><div class="item"><span class="tick">✓</span><div><div class="strong">Booking created</div><div class="small">A. Patil · Sales</div></div><div class="right small">14 Nov · 10:24</div></div></div>
+</div>`;
+
+S.newbooking = `
+<div><h1>New booking</h1><p class="sub">Client process · mobile search, cash/finance, item-level accessories, live preview</p></div>
+<div class="card"><div class="eyebrow red">Mobile search · existing quotes</div><hr>
+  <div class="row wrap"><input class="input" style="max-width:260px" placeholder="Search 10-digit mobile"><button class="btn sm">Search</button></div>
+  <div class="small" style="margin-top:8px">Existing quotes for this mobile can be retrieved, reactivated and converted to a sale.</div>
+</div>
+<div class="card"><div class="eyebrow red">1 · Booking identity</div><hr>
+  <div class="fg3"><div class="field"><label>Booking no.</label><input value="YH-BK-2611-0019" disabled></div><div class="field"><label>Booking date</label><input value="20 Nov 2026"></div><div class="field"><label>Branch</label><select><option>Hadapsar RedWing</option><option>Phursungi</option></select></div></div>
+  <div class="fg"><div class="field"><label>Business line</label><select><option>RedWing</option><option>BigWing</option></select></div><div class="field"><label>Delivery committed date</label><input type="date"></div></div>
+</div>
+<div class="card"><div class="eyebrow red">2 · Customer</div><hr><div class="fg3">
+  <div class="field"><label>Mobile</label><input placeholder="10-digit mobile"></div>
+  <div class="field"><label>First name</label><input placeholder="First name"></div>
+  <div class="field"><label>Surname</label><input placeholder="Surname"></div>
+  <div class="field"><label>Father's name</label><input placeholder="Father's name"></div>
+  <div class="field"><label>Age</label><input type="number" placeholder="Age"></div>
+  <div class="field"><label>City</label><input placeholder="City"></div>
+  <div class="field"><label>PIN code</label><input placeholder="PIN code"></div>
+  <div class="field"><label>Address</label><input placeholder="Address"></div>
+</div></div>
+<div class="card"><div class="eyebrow red">3 · Payment mode &amp; vehicle</div><hr>
+  <div class="seg" style="margin-bottom:10px"><button class="chip active">Cash</button><button class="chip">Finance</button></div>
+  <div class="fg3"><div class="field"><label>Model</label><select><option>Activa 6G</option><option>Dio</option><option>Unicorn</option><option>Shine</option></select></div><div class="field"><label>Colour</label><select><option>Pearl White</option><option>Metallic Grey</option></select></div><div class="field"><label>Financier (if finance)</label><select><option>HDFC Bank</option><option>Bajaj Finance</option></select></div></div>
+  <div class="small" style="margin-top:8px">Finance adds ₹500 to HP charges automatically and remains editable.</div>
+</div>
+<div class="card"><div class="eyebrow red">4 · Financial components</div><hr>
+  <div class="fg3">
+    <div class="field"><label>Ex-showroom price</label><input placeholder="0"></div>
+    <div class="field"><label>Insurance</label><input placeholder="0"></div>
+    <div class="field"><label>STD accessories</label><input placeholder="0"></div>
+    <div class="field"><label>RSA</label><input placeholder="0"></div>
+    <div class="field"><label>Extended warranty</label><input placeholder="0"></div>
+    <div class="field"><label>Helmets</label><input placeholder="0"></div>
+    <div class="field"><label>HP charges</label><input placeholder="0"></div>
+    <div class="field"><label>Total due (live)</label><input value="₹2,14,800" disabled></div>
+  </div>
+  <div class="greenbox" style="margin-top:12px">Values prefill from the model master and remain editable.</div>
+</div>
+<div class="card"><div class="eyebrow red">5 · Optional accessories (FOC)</div><hr>
+  <div class="fg3"><div class="field"><label>Item</label><input placeholder="Type or select from master"></div><div class="field"><label>Price</label><input placeholder="0"></div><label class="chk"><input type="checkbox"> FOC (free of cost)</label></div>
+  <button class="btn sm" style="margin-top:8px">+ Add item</button><div class="small">FOC items stay on the list but are removed from the amount.</div>
+</div>
+<div class="card"><div class="eyebrow red">6 · Identity documents &amp; consent</div><hr>
+  <div class="fg"><div class="upload">Aadhaar / identity proof</div><div class="upload">Address proof</div></div>
+  <label class="chk" style="margin-top:10px"><input type="checkbox"> Customer informed that identity documents are stored privately for registration; required consent and sign-off obtained.</label>
+  <div class="small">Client obtains the end customer's signed consent and legal sign-off.</div>
+</div>
+<div class="card"><div class="eyebrow green">Live booking preview</div><div class="fg3" style="margin-top:8px"><div><div class="eyebrow">Customer</div><div class="strong">As entered</div></div><div><div class="eyebrow">Mode</div><div class="strong">Cash / Finance</div></div><div><div class="eyebrow">Total</div><div class="strong num">₹2,14,800</div></div></div></div>
+<div class="card"><button class="btn primary block">Create booking</button><div class="row wrap" style="margin-top:8px"><button class="btn ghost" disabled title="Available after initial release">Print</button><button class="btn ghost" disabled title="Available after initial release">Email</button><button class="btn ghost" disabled title="Available after initial release">WhatsApp</button></div></div>`;
+
+S.receipts = `
+<div><h1>Receipt verification</h1><p class="sub">Accounts · Queue A · external receipt references · tap + to see how each payment was received</p></div>
+<div class="pay-strip">
+  <div class="pay-cell"><div class="pay-label">Total due</div><div class="pay-val num">₹1,96,400</div></div>
+  <div class="pay-cell"><div class="pay-label">Recorded</div><div class="pay-val num">₹1,96,400</div></div>
+  <div class="pay-cell"><div class="pay-label">Pending verification</div><div class="pay-val num">₹44,800</div></div>
+  <div class="pay-cell"><div class="pay-label">Verified</div><div class="pay-val num" style="color:var(--green)">₹1,51,600</div></div>
+  <div class="pay-cell"><div class="pay-label">Outstanding</div><div class="pay-val num">₹44,800</div></div>
+</div>
+<div class="amberbox" style="margin-top:12px">Outstanding ₹44,800 — RTO cannot be initiated until fully verified and confirmed.</div>
+<div class="card" style="margin-top:12px"><div class="between"><h2 style="margin:0">Payment mode breakdown</h2><span class="small">For tally · tap a mode to filter</span></div><hr>
+  <div class="modeRow" style="margin-top:10px">
+    <div class="kpi" onclick="openDrill('Cash receipts',[makeRow(0,'Cash verified','14 Nov')])"><div class="n num">₹50,000</div><div class="l">Cash</div></div>
+    <div class="kpi" onclick="openDrill('UPI receipts',[makeRow(1,'UPI verified','15 Nov')])"><div class="n num">₹1,01,600</div><div class="l">UPI</div></div>
+    <div class="kpi" onclick="openDrill('Bank transfers',[makeRow(2,'Bank transfer pending','19 Nov')])"><div class="n num">₹44,800</div><div class="l">Bank transfer</div></div>
+    <div class="kpi"><div class="n num">₹0</div><div class="l">Other</div></div>
+  </div>
+</div>
+<div class="card" style="margin-top:12px"><h2>YH-BK-2611-0007 · S. Pawar</h2>
+  <div class="tablewrap"><table><thead><tr><th></th><th>Receipt</th><th>Date</th><th>Amount</th><th>Payment mode</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    <tr class="row-done"><td><button class="expBtn" onclick="toggleRow('rcpt1',this)" aria-label="Show payment details">+</button></td><td><b>RCP-88231</b></td><td>14 Nov</td><td class="num">₹50,000</td><td><span class="badge grey"><i></i>Cash</span></td><td><span class="badge green"><i></i>Verified</span></td><td><button class="btn sm ghost">View proof</button></td></tr>
+    <tr class="detailRow" id="rcpt1"><td colspan="7"><div class="detailBox"><div class="fg3"><div><div class="eyebrow">Mode</div><div class="strong">Cash</div></div><div><div class="eyebrow">Counter / location</div><div class="strong">Hadapsar RedWing</div></div><div><div class="eyebrow">Received by</div><div class="strong">A. Patil</div></div><div><div class="eyebrow">Proof</div><div class="strong">cash_receipt.jpg · 180 KB</div></div><div><div class="eyebrow">Verified by</div><div class="strong">S. Kulkarni · 16 Nov 09:18</div></div><div><div class="eyebrow">Remarks</div><div class="strong">Cash deposited at counter</div></div></div></div></td></tr>
+    <tr class="row-done"><td><button class="expBtn" onclick="toggleRow('rcpt2',this)" aria-label="Show payment details">+</button></td><td><b>RCP-88410</b></td><td>15 Nov</td><td class="num">₹1,01,600</td><td><span class="badge grey"><i></i>UPI</span></td><td><span class="badge green"><i></i>Verified</span></td><td><button class="btn sm ghost">View proof</button></td></tr>
+    <tr class="detailRow" id="rcpt2"><td colspan="7"><div class="detailBox"><div class="fg3"><div><div class="eyebrow">Mode</div><div class="strong">UPI</div></div><div><div class="eyebrow">UPI ID</div><div class="strong">s.pawar@upi</div></div><div><div class="eyebrow">Transaction ref</div><div class="strong">UPI/2211/88410</div></div><div><div class="eyebrow">Proof</div><div class="strong">upi_screenshot.jpg · 142 KB</div></div><div><div class="eyebrow">Verified by</div><div class="strong">S. Kulkarni · 16 Nov 09:19</div></div><div><div class="eyebrow">Remarks</div><div class="strong">UPI credited to account</div></div></div></div></td></tr>
+    <tr class="row-warn"><td><button class="expBtn" onclick="toggleRow('rcpt3',this)" aria-label="Show payment details">+</button></td><td><b>RCP-88522</b></td><td>19 Nov</td><td class="num">₹44,800</td><td><span class="badge grey"><i></i>Bank transfer</span></td><td><span class="badge amber"><i></i>Pending</span></td><td><button class="btn sm primary">Verify</button> <button class="btn sm ghost">Reject</button></td></tr>
+    <tr class="detailRow" id="rcpt3"><td colspan="7"><div class="detailBox"><div class="fg3"><div><div class="eyebrow">Mode</div><div class="strong">Bank transfer</div></div><div><div class="eyebrow">Bank</div><div class="strong">HDFC Bank</div></div><div><div class="eyebrow">NEFT reference</div><div class="strong">NEFT/2211/552281</div></div><div><div class="eyebrow">Proof</div><div class="strong">bank_advice.pdf · 210 KB</div></div><div><div class="eyebrow">Entered by</div><div class="strong">A. Patil · 19 Nov 16:40</div></div><div><div class="eyebrow">Remarks</div><div class="strong">Awaiting accounts verification</div></div></div></div></td></tr>
+  </tbody></table></div>
+</div>`;
+
+S.manager = `
+<div><h1>Sales Manager / GM approval</h1><p class="sub">YH-BK-2611-0007 · S. Pawar · OK to process before Accounts</p></div>
+<div class="card"><div class="between"><div><div class="strong">Activa 6G · Pearl White</div><div class="small">Created by A. Patil · 17 Nov 2026</div></div><span class="badge amber"><i></i>Awaiting approval</span></div><hr>
+  <div class="fg3"><div><div class="eyebrow">Customer</div><div class="strong">S. Pawar</div></div><div><div class="eyebrow">Total due</div><div class="strong num">₹1,96,400</div></div><div><div class="eyebrow">Delivery committed</div><div class="strong">28 Nov 2026</div></div></div>
+</div>
+<div class="card"><div class="eyebrow red">Approval</div><div class="fg" style="margin-top:8px"><div class="field"><label>Last 4 digits of chassis number</label><input placeholder="0000" maxlength="4"></div><div class="field"><label>Remarks (optional)</label><input placeholder="Remarks"></div></div><button class="btn primary block" style="margin-top:10px">OK to process</button></div>`;
+
+S.invoice = `
+<div><h1>Invoice &amp; Insurance</h1><p class="sub">YH-BK-2611-0001 · R. Deshmukh · forms 19/20 downloaded manually from Honda billing system</p></div>
+<div class="greenbox">✓ Accounts approved for invoice · S. Kulkarni · 16 Nov 2026, 09:20</div>
+<div class="card" style="margin-top:12px"><h2>Documents to upload</h2><div class="docgrid">
+  <div class="doc"><div class="row"><span class="thumb"><svg class="ic ic-sm"><use href="#i-file"/></svg></span><b>Sales invoice</b></div>${uploadOpts()}<span class="badge green"><i></i>Uploaded</span></div>
+  <div class="doc"><div class="row"><span class="thumb"><svg class="ic ic-sm"><use href="#i-file"/></svg></span><b>Insurance</b></div>${uploadOpts()}<span class="badge green"><i></i>Uploaded</span></div>
+  <div class="doc"><div class="row"><span class="thumb"><svg class="ic ic-sm"><use href="#i-file"/></svg></span><b>Form 21</b></div>${uploadOpts()}<span class="badge green"><i></i>Uploaded</span></div>
+  <div class="doc"><div class="row"><span class="thumb"><svg class="ic ic-sm"><use href="#i-file"/></svg></span><b>Accessories invoice</b></div>${uploadOpts()}<span class="badge green"><i></i>Uploaded</span></div>
+  <div class="doc"><div class="row"><span class="thumb"><svg class="ic ic-sm"><use href="#i-file"/></svg></span><b>RSA</b></div>${uploadOpts()}<span class="badge grey"><i></i>If applicable</span></div>
+  <div class="doc"><div class="row"><span class="thumb"><svg class="ic ic-sm"><use href="#i-file"/></svg></span><b>Extended warranty</b></div>${uploadOpts()}<span class="badge grey"><i></i>If applicable</span></div>
+</div></div>
+<div class="card"><div class="eyebrow red">Approvals · both required</div><div class="row wrap" style="margin-top:8px"><button class="btn primary">OK for RTO</button><button class="btn primary">OK for PDI</button></div><div class="small" style="margin-top:8px">✓ RTO approved · ☐ PDI pending — booking moves on only when both are recorded.</div></div>`;
+
+S.rto = `
+<div><h1>RTO passing</h1><p class="sub">Back Office · YH-BK-2611-0001</p></div>
+<div class="greenbox">✓ Fully Paid — Accounts confirmed · Outstanding ₹0 · Ready for RTO</div>
+<div class="card" style="margin-top:12px"><h2>Document checklist</h2><div class="row" style="margin-top:6px"><span class="tick">✓</span><span>Sales invoice</span></div><div class="row" style="margin-top:6px"><span class="tick">✓</span><span>Insurance</span></div><div class="row" style="margin-top:6px"><span class="tick">✓</span><span>Form 21</span></div><div class="row" style="margin-top:6px"><span class="tick">✓</span><span>Customer proofs</span></div></div>
+<div class="card"><div class="field"><label>RTO passing number</label><input placeholder="Passing number"></div><div class="field"><label>Passing date</label><input value="20 Nov 2026"></div><div class="upload">Upload Passing Over (RTO order PDF)</div></div>
+<div class="card"><button class="btn primary block">Send to Accounts for Tax Payment</button></div>`;
+
+S.tax = `
+<div><h1>RTO tax payment</h1><p class="sub">Accounts · Queue B · YH-BK-2611-0001</p></div>
+<div class="card"><h2>Passing Over</h2><div class="row"><span class="thumb"><svg class="ic ic-sm"><use href="#i-file"/></svg></span><div><b class="strong">Passing Over.pdf</b><div class="small">Uploaded 20 Nov 2026</div></div></div><hr>
+  <div class="fg3"><div class="field"><label>Tax document no.</label><input placeholder="Reference"></div><div class="field"><label>Payment date</label><input value="20 Nov 2026"></div><div class="field"><label>Amount <span class="small">(optional)</span></label><input placeholder="0"></div></div>
+  <div class="upload">Upload payment evidence</div>
+</div>
+<div class="card"><button class="btn primary block">Mark Tax Payment Recorded</button><div class="small" style="margin-top:8px">Creates Back Office tax receipt task.</div></div>`;
+
+S.taxreceipt = `
+<div><h1>Tax receipt</h1><p class="sub">Back Office · YH-BK-2611-0001</p></div>
+<div class="card"><div class="eyebrow">Tax payment recorded</div><div class="between" style="margin-top:6px"><div><div class="strong">Ref: RTO-TAX-88213</div><div class="small">20 Nov 2026 · S. Kulkarni</div></div><span class="badge green"><i></i>Recorded</span></div><hr>
+  <div class="upload">Upload tax receipt (PDF / image)</div><div class="small" style="margin-top:8px">Previous versions are retained when replaced.</div>
+</div>
+<div class="card"><button class="btn primary block">Mark Tax Receipt Uploaded</button><div class="small" style="margin-top:8px">Enables PDI for this booking.</div></div>`;
+
+S.accessory = `
+<div><h1>PDI &amp; Accessory issue</h1><p class="sub">Store keeper · YH-BK-2611-0001 · R. Deshmukh</p></div>
+<div class="greenbox">✓ Invoice dept pressed OK for RTO and OK for PDI</div>
+<div class="card" style="margin-top:12px"><h2>Items to be issued</h2>
+  <div class="tablewrap"><table><thead><tr><th>Item</th><th>Expected</th><th>Issued</th></tr></thead><tbody>
+    <tr class="row-done"><td>Helmet</td><td>1</td><td>1</td></tr><tr class="row-done"><td>Seat cover</td><td>1</td><td>1</td></tr><tr class="row-done"><td>Foot rest</td><td>1</td><td>1</td></tr>
+  </tbody></table></div>
+</div>
+<div class="card"><div class="eyebrow red">Store keeper confirmation</div><div class="fg" style="margin-top:8px"><div class="field"><label>Technician name receiving parts</label><input placeholder="Technician name"></div><div class="field"><label>Remarks (optional)</label><input placeholder="Remarks"></div></div><button class="btn primary block" style="margin-top:10px">Accessories issued · PDI ready</button></div>`;
+
+S.hsrp = `
+<div><h1>HSRP order &amp; receipt</h1><p class="sub">RTO · YH-BK-2611-0001 · tax receipt uploaded by Billing</p></div>
+<div class="greenbox">✓ Tax receipt uploaded · HSRP order pending</div>
+<div class="card" style="margin-top:12px"><div class="eyebrow red">Step 1 · place order</div><div class="fg" style="margin-top:8px"><div class="field"><label>HSRP order number</label><input placeholder="Order number"></div><div class="field"><label>Order date</label><input type="date"></div></div><button class="btn primary block" style="margin-top:10px">HSRP order placed</button></div>
+<div class="card"><div class="between"><div><div class="strong">Number plate</div><div class="small">Status: Not received</div></div><span class="badge grey"><i></i>Not received</span></div><hr>
+  <div class="fg"><div class="upload">Front photo (optional)</div><div class="upload">Back photo (optional)</div></div>
+  <div class="field" style="margin-top:12px"><label>Comments (optional)</label><textarea placeholder="Comments"></textarea></div>
+</div>
+<div class="card"><button class="btn primary block">Mark plate received</button><div class="small" style="margin-top:8px">Photos and comments are optional. Ready for Delivery opens after receipt.</div></div>`;
+
+S.ready = `
+<div><h1>Ready for Delivery</h1><p class="sub">PDI + HSRP received · tap + to expand each booking · Delivered is the final state</p></div>
+<div class="greenbox">✓ PDI Ready · ✓ HSRP Received · Vehicle ready · Delivered button pending</div>
+<div class="card" style="margin-top:12px"><div class="tablewrap"><table class="readyTable"><thead><tr>
+  <th></th><th>Booking ID</th><th>Customer</th><th>Model</th><th>Branch</th><th>PDI</th><th>HSRP</th><th>Ready date</th><th></th>
+</tr></thead><tbody>
+  <tr class="row-done"><td><button class="expBtn" onclick="toggleRow('rdy1',this)" aria-label="Show booking details">+</button></td><td><span class="bidlink">YH-BK-2610-0094</span></td><td><b>K. Rao</b><div class="small"><span data-contact="phone">98765 43655</span></div></td><td>Shine</td><td>Hadapsar RedWing</td><td>✓ 18 Nov</td><td>✓ 20 Nov</td><td>20 Nov 2026</td><td><button class="btn sm primary" onclick="render('detail')">View</button></td></tr>
+  <tr class="detailRow" id="rdy1"><td colspan="9"><div class="detailBox"><div class="fg3"><div><div class="eyebrow">Booking date</div><div class="strong">12 Oct 2026</div></div><div><div class="eyebrow">Financier</div><div class="strong">HDFC Bank</div></div><div><div class="eyebrow">Accounts cleared</div><div class="strong">14 Oct 2026 · 10:20</div></div><div><div class="eyebrow">Fully paid confirmed</div><div class="strong">15 Oct 2026 · 12:15</div></div><div><div class="eyebrow">PDI confirmation</div><div class="strong">Accessories issued · 16 Oct 2026</div></div><div><div class="eyebrow">HSRP remarks</div><div class="strong">Plate received with front and back photos</div></div></div></div></td></tr>
+  <tr class="row-done"><td><button class="expBtn" onclick="toggleRow('rdy2',this)" aria-label="Show booking details">+</button></td><td><span class="bidlink">YH-BK-2610-0088</span></td><td><b>P. Shirke</b><div class="small"><span data-contact="phone">98765 43812</span></div></td><td>Activa 6G</td><td>Phursungi</td><td>✓ 17 Nov</td><td>✓ 19 Nov</td><td>19 Nov 2026</td><td><button class="btn sm primary" onclick="render('detail')">View</button></td></tr>
+  <tr class="detailRow" id="rdy2"><td colspan="9"><div class="detailBox"><div class="fg3"><div><div class="eyebrow">Booking date</div><div class="strong">09 Oct 2026</div></div><div><div class="eyebrow">Financier</div><div class="strong">— Cash —</div></div><div><div class="eyebrow">Accounts cleared</div><div class="strong">11 Oct 2026 · 11:05</div></div><div><div class="eyebrow">Fully paid confirmed</div><div class="strong">12 Oct 2026 · 09:40</div></div><div><div class="eyebrow">PDI confirmation</div><div class="strong">Accessories issued · 15 Oct 2026</div></div><div><div class="eyebrow">HSRP remarks</div><div class="strong">Plate received · photos not supplied (optional)</div></div></div></div></td></tr>
+  <tr class="row-done"><td><button class="expBtn" onclick="toggleRow('rdy3',this)" aria-label="Show booking details">+</button></td><td><span class="bidlink">YH-BK-2609-0071</span></td><td><b>D. More</b><div class="small"><span data-contact="phone">98765 43190</span></div></td><td>Dio</td><td>BigWing Sales</td><td>✓ 16 Nov</td><td>✓ 18 Nov</td><td>18 Nov 2026</td><td><button class="btn sm primary" onclick="render('detail')">View</button></td></tr>
+  <tr class="detailRow" id="rdy3"><td colspan="9"><div class="detailBox"><div class="fg3"><div><div class="eyebrow">Booking date</div><div class="strong">06 Sep 2026</div></div><div><div class="eyebrow">Financier</div><div class="strong">Bajaj Finance</div></div><div><div class="eyebrow">Accounts cleared</div><div class="strong">08 Sep 2026 · 15:10</div></div><div><div class="eyebrow">Fully paid confirmed</div><div class="strong">09 Sep 2026 · 10:25</div></div><div><div class="eyebrow">PDI confirmation</div><div class="strong">Accessories issued · 14 Nov 2026</div></div><div><div class="eyebrow">HSRP remarks</div><div class="strong">Plate received with front and back photos</div></div></div></div></td></tr>
+</tbody></table></div></div>
+<div class="card"><div class="small">No customer acknowledgement or handover checklist in this release.</div></div>`;
+
+S.delivered = `
+<div><h1>Delivered</h1><p class="sub">Final status · record delivery date after handover</p></div>
+<div class="card"><div class="between"><div><div class="strong">YH-BK-2610-0094 · K. Rao</div><div class="small">Shine · Hadapsar RedWing</div></div><span class="badge green"><i></i>Delivered</span></div><hr>
+  <div class="fg3"><div><div class="eyebrow">Customer</div><div class="strong">K. Rao</div></div><div><div class="eyebrow">Model</div><div class="strong">Shine</div></div><div><div class="eyebrow">Delivery date</div><input type="date" value="2026-11-20"></div></div>
+</div>
+<div class="card"><div class="greenbox">✓ Booking delivered on 20 Nov 2026. No customer handover checklist in this release.</div></div>`;
+
+S.quotes = `
+<div><h1>Quotes</h1><p class="sub">Old quotes within this tool · search by mobile, reactivate and convert to sale</p></div>
+<div class="card"><input class="search" placeholder="Search customer by mobile number"><div class="small" style="margin-top:8px">Mobile: 98765 43210 · 2 old quotes found</div></div>
+<div class="card"><div class="tablewrap"><table><thead><tr><th>Quote</th><th>Customer</th><th>Model</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
+  <tr class="row-warn"><td><b>QT-2610-0042</b></td><td>R. Deshmukh</td><td>Activa 6G</td><td class="num">₹1,12,800</td><td><span class="badge amber"><i></i>Open</span></td><td><button class="btn sm">Reactivate</button> <button class="btn sm primary">Convert to sale</button></td></tr>
+  <tr class="row-done"><td><b>QT-2609-0031</b></td><td>R. Deshmukh</td><td>Activa 6G</td><td class="num">₹1,08,400</td><td><span class="badge grey"><i></i>Expired</span></td><td><button class="btn sm">Reactivate</button> <button class="btn sm primary">Convert to sale</button></td></tr>
+</tbody></table></div></div>`;
+
+S.dashboard = `
+<div><h1>Management dashboard</h1><p class="sub">20 Nov 2026 · All branches</p></div>
+<div class="kpis">
+  <div class="kpi" onclick="openDrill('Active bookings',DRILL.tasks,'38 total')" data-tip="Drill down into active bookings"><div class="n">38</div><div class="l">Active bookings</div></div>
+  <div class="kpi" onclick="openDrill('New today',DRILL.newtoday)" data-tip="Drill down into 6 new bookings today"><div class="n">6</div><div class="l">New today</div></div>
+  <div class="kpi green" onclick="openDrill('Ready this month',DRILL.ready,'12 total')" data-tip="Drill down into bookings ready this month"><div class="n">12</div><div class="l">Ready this month</div></div>
+  <div class="kpi red" onclick="openDrill('Overdue',DRILL.overdue)" data-tip="Drill down into 4 overdue bookings"><div class="n">4</div><div class="l">Overdue</div></div>
+</div>
+<div id="dashPipeline"></div>
+<div class="card"><h2>Exceptions</h2><div class="amberbox">3 bookings unpaid near RTO · 2 long-pending receipt verifications · 1 missing Data Entry file</div></div>`;
+
+S.reports = `
+<div><h1>Reports</h1><p class="sub">Permission-scoped · filters, sorting, drill-down and export for authorised users</p></div>
+<div class="seg" id="segReport">
+  <button class="on" onclick="showReport('invoice','fin')">1 · Pending bookings for invoices</button>
+  <button onclick="showReport('tax')">2 · Pending RTO tax payments</button>
+  <button onclick="showReport('hsrp')">3 · Pending HSRP orders</button>
+</div>
+<div id="reportBody" style="margin-top:12px"></div>`;
+
+S.admin = `
+<div><h1>Admin</h1><p class="sub">Configure the app for your dealership · only Owner, Admin and CEO can change settings</p></div>
+<div class="docgrid">
+  <div class="doc clickable" onclick="render('adminUsers')"><div class="thumb" style="font-weight:700">U</div><b>Users &amp; groups</b><small>Staff logins, group membership, branch scope</small></div>
+  <div class="doc clickable" onclick="render('adminRoles')"><div class="thumb" style="font-weight:700">P</div><b>Roles &amp; permissions</b><small>What each role can view, create, edit and approve</small></div>
+  <div class="doc clickable" onclick="render('adminBranches')"><div class="thumb" style="font-weight:700">B</div><b>Branches &amp; business lines</b><small>Locations and RedWing / BigWing support</small></div>
+  <div class="doc clickable" onclick="render('adminMasters')"><div class="thumb" style="font-weight:700">M</div><b>Masters &amp; catalogue</b><small>Models, colours, accessories, financiers</small></div>
+  <div class="doc clickable" onclick="render('adminWorkflow')"><div class="thumb" style="font-weight:700">W</div><b>Workflow builder</b><small>Stages, transitions, gates, versioning</small></div>
+  <div class="doc clickable" onclick="render('adminSLA')"><div class="thumb" style="font-weight:700">T</div><b>SLA &amp; breach policy</b><small>Editable thresholds, breach values, escalation chain</small></div>
+  <div class="doc clickable" onclick="render('adminDocs')"><div class="thumb" style="font-weight:700">D</div><b>Document rules</b><small>Formats, size limits, compression, exceptions</small></div>
+  <div class="doc clickable" onclick="render('adminSettings')"><div class="thumb" style="font-weight:700">S</div><b>Settings</b><small>Company profile, branding, bank details, defaults</small></div>
+  <div class="doc clickable" onclick="render('adminNotifications')"><div class="thumb" style="font-weight:700">N</div><b>Notifications</b><small>Event rules, channels, recipients, quiet hours</small></div>
+  <div class="doc clickable" onclick="render('adminPrivacy')"><div class="thumb" style="font-weight:700">C</div><b>Contact privacy</b><small>Mask phone numbers and email addresses</small></div>
+  <div class="doc clickable" onclick="render('adminAudit')"><div class="thumb" style="font-weight:700">A</div><b>Audit log</b><small>Searchable history of material actions</small></div>
+</div>`;
+
+S.adminUsers = `
+<div><h1>Users &amp; groups</h1><p class="sub">7 staff accounts · multi-group membership · branch scope · admin can edit any user</p></div>
+<div class="card"><div class="between"><h2 style="margin:0">Staff accounts</h2><button class="btn primary sm">+ Add user</button></div><hr>
+<div class="tablewrap"><table><thead><tr><th>Name</th><th>Mobile (login)</th><th>Role</th><th>Groups</th><th>Branches</th><th>Active</th><th></th></tr></thead><tbody>
+  <tr><td><b>A. Patil</b></td><td><span data-contact="phone">9767724244</span></td><td>Sales Executive</td><td>Sales</td><td>Hadapsar, Phursungi</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="btn sm">Edit</button> <button class="btn sm ghost">Reset password</button></td></tr>
+  <tr><td><b>S. Kulkarni</b></td><td><span data-contact="phone">9876543210</span></td><td>Accounts</td><td>Accounts</td><td>All</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="btn sm">Edit</button> <button class="btn sm ghost">Reset password</button></td></tr>
+  <tr><td><b>P. More</b></td><td><span data-contact="phone">9822334455</span></td><td>Data Entry</td><td>Data Entry</td><td>Hadapsar</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="btn sm">Edit</button> <button class="btn sm ghost">Reset password</button></td></tr>
+  <tr><td><b>R. Shetty</b></td><td><span data-contact="phone">9900112233</span></td><td>Branch Manager</td><td>Management, Sales</td><td>All</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="btn sm">Edit</button> <button class="btn sm ghost">Reset password</button></td></tr>
+  <tr><td><b>Admin User</b></td><td><span data-contact="phone">9767724244</span></td><td>Admin</td><td>Admin</td><td>All</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="btn sm">Edit</button></td></tr>
+  <tr><td><b>CEO</b></td><td><span data-contact="phone">9000000001</span></td><td>CEO</td><td>Management</td><td>All</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="btn sm">Edit</button></td></tr>
+  <tr><td><b>Owner</b></td><td><span data-contact="phone">9000000002</span></td><td>Owner</td><td>Management</td><td>All</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="btn sm">Edit</button></td></tr>
+</tbody></table></div></div>
+<div class="card"><h2>Groups</h2><div class="row wrap"><span class="badge grey"><i></i>Sales</span><span class="badge grey"><i></i>Back Office</span><span class="badge grey"><i></i>Accounts</span><span class="badge grey"><i></i>Data Entry</span><span class="badge grey"><i></i>PDI</span><span class="badge grey"><i></i>Management</span><span class="badge grey"><i></i>Admin</span></div><div class="small" style="margin-top:10px">A user may belong to more than one group. Permissions are the union of their groups.</div></div>`;
+
+S.adminRoles = `
+<div><h1>Roles &amp; permissions</h1><p class="sub">Tick what each role can do · super admin always has every permission</p></div>
+<div class="card"><div class="tablewrap"><table style="min-width:760px"><thead><tr><th>Module</th><th>View</th><th>Create</th><th>Edit</th><th>Approve</th></tr></thead><tbody>
+  <tr><td><b>Bookings</b></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td></tr>
+  <tr><td><b>Receipt verification</b></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox" checked></td></tr>
+  <tr><td><b>Accounts clearance</b></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox" checked></td></tr>
+  <tr><td><b>Data Entry documents</b></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td></tr>
+  <tr><td><b>RTO &amp; tax</b></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td></tr>
+  <tr><td><b>PDI &amp; HSRP</b></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td></tr>
+  <tr><td><b>Reports</b></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td></tr>
+  <tr><td><b>Admin &amp; workflow</b></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td></tr>
+</tbody></table></div></div>
+<div class="card"><button class="btn primary">Save permissions</button><div class="small" style="margin-top:8px">Changes apply immediately and are written to the audit log.</div></div>`;
+
+S.adminBranches = `
+<div><h1>Branches &amp; business lines</h1><p class="sub">7 locations · all locations support both RedWing and BigWing</p></div>
+<div class="card"><div class="between"><h2 style="margin:0">Locations</h2><button class="btn primary sm">+ Add location</button></div><hr>
+<div class="tablewrap"><table><thead><tr><th>Location</th><th>RedWing</th><th>BigWing</th><th>Booking prefix</th><th>Active</th></tr></thead><tbody>
+  <tr><td><b>Hadapsar RedWing</b></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td>YH-BK</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+  <tr><td><b>Service RedWing</b></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td>YH-BK</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+  <tr><td><b>Service BigWing</b></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td>YH-BK</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+  <tr><td><b>Izeil office</b></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td>YH-BK</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+  <tr><td><b>BigWing Sales</b></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td>YH-BK</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+  <tr><td><b>Phursungi</b></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td>YH-BK</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+  <tr><td><b>Wadki ESD Godown</b></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td>YH-BK</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+</tbody></table></div></div>
+<div class="card"><div class="small">Booking number format: <b>YH-BK-YYMM-NNNN</b> · calendar year and month · running sequence continues through the year.</div></div>`;
+
+S.adminMasters = `
+<div><h1>Masters &amp; catalogue</h1><p class="sub">Lists behind every dropdown · switch entries off with Active instead of deleting</p></div>
+<div class="seg"><button class="on">Models</button><button>Colours</button><button>Accessories</button><button>Financiers</button><button>Document types</button></div>
+<div class="card" style="margin-top:12px"><div class="between"><h2 style="margin:0">Vehicle models</h2><button class="btn primary sm">+ Add model</button></div><hr>
+<div class="tablewrap"><table><thead><tr><th>Code</th><th>Model</th><th>Group</th><th>Active</th><th></th></tr></thead><tbody>
+  <tr><td>ACTIVA</td><td><b>Activa 6G</b></td><td>Scooter</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="btn sm">Edit</button></td></tr>
+  <tr><td>DIO</td><td><b>Dio</b></td><td>Scooter</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="btn sm">Edit</button></td></tr>
+  <tr><td>UNICORN</td><td><b>Unicorn</b></td><td>Commuter</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="btn sm">Edit</button></td></tr>
+  <tr><td>SHINE</td><td><b>Shine</b></td><td>Commuter</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="btn sm">Edit</button></td></tr>
+</tbody></table></div></div>
+<div class="card"><div class="small">Financiers are used for the FIN WISE report grouping. Each financier can override model-wise EMI defaults.</div></div>`;
+
+S.adminWorkflow = `
+<div><h1>Workflow builder</h1><p class="sub">Stages, automatic handoffs, gates, owners and SLAs · changes are versioned</p></div>
+<div class="card"><div class="between"><div><div class="eyebrow">Active version</div><div class="strong">Baseline v1 · published 20 Nov 2026</div></div><button class="btn sm">Publish new version</button></div><div class="small" style="margin-top:8px">Existing bookings stay pinned to the version they started with. New versions take effect for new bookings only.</div></div>
+<div class="card"><div class="between"><h2 style="margin:0">Handoff map · automatic assignment</h2><span class="small">Completing a stage creates the next task automatically</span></div><hr>
+<div class="flowmap">
+  <div class="flownode"><div class="eyebrow">1 · Booking</div><div class="strong">Sales / Back Office</div><div class="small">Submit → Accounts · Queue A</div></div>
+  <div class="flownode"><div class="eyebrow">2 · Clearance</div><div class="strong">Accounts</div><div class="small">Approve → Data Entry</div></div>
+  <div class="flownode"><div class="eyebrow">3 · Data Entry</div><div class="strong">Data Entry</div><div class="small">Complete → Accounts (payment)</div></div>
+  <div class="flownode"><div class="eyebrow">4 · Fully paid</div><div class="strong">Accounts</div><div class="small">Confirm → Back Office</div></div>
+  <div class="flownode"><div class="eyebrow">5 · RTO passing</div><div class="strong">Back Office</div><div class="small">Complete → Accounts · Queue B</div></div>
+  <div class="flownode"><div class="eyebrow">6 · Tax payment</div><div class="strong">Accounts</div><div class="small">Record → Back Office</div></div>
+  <div class="flownode"><div class="eyebrow">7 · Tax receipt</div><div class="strong">Back Office</div><div class="small">Upload → PDI</div></div>
+  <div class="flownode"><div class="eyebrow">8 · PDI &amp; HSRP</div><div class="strong">PDI / Back Office</div><div class="small">Both done → Ready</div></div>
+  <div class="flownode"><div class="eyebrow">9 · Ready</div><div class="strong">System</div><div class="small">Final status</div></div>
+</div></div>
+<div class="card"><div class="between"><h2 style="margin:0">Stages · SLA is editable</h2><button class="btn primary sm">Save workflow</button></div><hr>
+<div class="tablewrap"><table style="min-width:1000px"><thead><tr><th>#</th><th>Stage</th><th>Owner group</th><th>Required checks</th><th>Return allowed</th><th>SLA (hours)</th><th>On breach</th></tr></thead><tbody>
+  <tr><td>1</td><td><b>Booking</b></td><td>Sales</td><td>Customer identity, cash/finance, documents</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><input class="slaInput" type="number" value="24"></td><td><select class="slaInput" style="width:130px"><option>Notify owner → manager</option></select></td></tr>
+  <tr><td>2</td><td><b>Manager approval</b></td><td>Sales Manager / GM</td><td>OK to process + chassis last 4</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><input class="slaInput" type="number" value="24"></td><td><select class="slaInput" style="width:130px"><option>Notify owner → manager</option></select></td></tr>
+  <tr><td>3</td><td><b>Accounts approval</b></td><td>Accounts</td><td>Receipt scans, OK for invoice</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><input class="slaInput" type="number" value="24"></td><td><select class="slaInput" style="width:130px"><option>Notify owner → manager</option></select></td></tr>
+  <tr><td>4</td><td><b>Invoice &amp; Insurance</b></td><td>Invoice Dept</td><td>Invoice, insurance, RSA, warranty + OK RTO/PDI</td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><input class="slaInput" type="number" value="48"></td><td><select class="slaInput" style="width:130px"><option>Notify owner → manager</option></select></td></tr>
+  <tr><td>5</td><td><b>PDI &amp; Accessory issue</b></td><td>Store Keeper</td><td>Technician name, accessories issued</td><td><button class="switch" onclick="toggleSwitch(this)"></button></td><td><input class="slaInput" type="number" value="24"></td><td><select class="slaInput" style="width:130px"><option>Notify owner → manager</option></select></td></tr>
+  <tr><td>6</td><td><b>RTO passing</b></td><td>RTO</td><td>Passing number, RTO done document</td><td><button class="switch" onclick="toggleSwitch(this)"></button></td><td><input class="slaInput" type="number" value="48"></td><td><select class="slaInput" style="width:130px"><option>Notify owner → manager</option></select></td></tr>
+  <tr><td>7</td><td><b>RTO tax payment</b></td><td>Accounts</td><td>Tax reference, evidence</td><td><button class="switch" onclick="toggleSwitch(this)"></button></td><td><input class="slaInput" type="number" value="24"></td><td><select class="slaInput" style="width:130px"><option>Notify owner → manager</option></select></td></tr>
+  <tr><td>8</td><td><b>Tax receipt</b></td><td>Billing</td><td>Tax receipt upload</td><td><button class="switch" onclick="toggleSwitch(this)"></button></td><td><input class="slaInput" type="number" value="24"></td><td><select class="slaInput" style="width:130px"><option>Notify owner → manager</option></select></td></tr>
+  <tr><td>9</td><td><b>HSRP order &amp; receipt</b></td><td>RTO</td><td>Order number, plate photo, received</td><td><button class="switch" onclick="toggleSwitch(this)"></button></td><td><input class="slaInput" type="number" value="48"></td><td><select class="slaInput" style="width:130px"><option>Notify owner → manager</option></select></td></tr>
+  <tr><td>10</td><td><b>Ready for Delivery</b></td><td>System</td><td>PDI + HSRP complete</td><td><button class="switch" onclick="toggleSwitch(this)"></button></td><td><input class="slaInput" type="number" value="0"></td><td><select class="slaInput" style="width:130px"><option>No escalation</option></select></td></tr>
+  <tr><td>11</td><td><b>Delivered</b></td><td>Sales</td><td>Delivery date</td><td><button class="switch" onclick="toggleSwitch(this)"></button></td><td><input class="slaInput" type="number" value="0"></td><td><select class="slaInput" style="width:130px"><option>No escalation</option></select></td></tr>
+</tbody></table></div></div>
+<div class="card"><div class="between wrap"><div><div class="eyebrow">SLA &amp; escalation thresholds</div><div class="strong" style="margin-top:4px">Admin-defined · edit the values below</div><div class="small">These percentages are not fixed — change them and save.</div></div><button class="btn sm" onclick="render('adminSLA')">Full SLA policy →</button></div><hr>
+  <div class="adminGrid">
+    <div><div class="eyebrow">Reminder at</div><div class="row" style="margin-top:6px"><input class="slaInput" type="number" value="75"> <span class="strong">% of SLA elapsed</span></div><select class="slaInput" style="width:140px;margin-top:8px"><option>Assigned owner</option><option>Owner group</option></select></div>
+    <div><div class="eyebrow">Breach at</div><div class="row" style="margin-top:6px"><input class="slaInput" type="number" value="100"> <span class="strong">% of SLA elapsed</span></div><select class="slaInput" style="width:140px;margin-top:8px"><option>Manager</option><option>Admin</option></select></div>
+    <div><div class="eyebrow">Escalate at</div><div class="row" style="margin-top:6px"><input class="slaInput" type="number" value="125"> <span class="strong">% of SLA elapsed</span></div><select class="slaInput" style="width:140px;margin-top:8px"><option>CEO / Admin</option><option>Management</option></select></div>
+  </div>
+  <div class="row wrap" style="margin-top:12px"><button class="btn primary sm">Save thresholds</button><span class="small">Applies to the active workflow version after publish.</span></div>
+</div>
+<div class="card"><div class="small">Server-enforced gates: manager approval + chassis digits before Accounts, OK for invoice before Invoice dept, OK for RTO and OK for PDI before Store keeper, accessories issued before RTO, RTO done before tax, tax paid before Billing tax receipt, tax receipt before HSRP, HSRP received before Ready, delivery date before Delivered. Transitions cannot be bypassed by a UI action or direct API call.</div></div>`;
+
+S.adminDocs = `
+<div><h1>Document rules</h1><p class="sub">Formats, size limits, compression and exception handling</p></div>
+<div class="card"><div class="tablewrap"><table style="min-width:780px"><thead><tr><th>Document type</th><th>Formats</th><th>Size limit</th><th>Compress</th><th>Mandatory</th></tr></thead><tbody>
+  <tr><td><b>Aadhaar / identity proof</b></td><td>PDF, JPG, PNG</td><td><select class="slaInput" style="width:88px"><option selected>200 KB</option><option>250 KB</option></select></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+  <tr><td><b>Address proof</b></td><td>PDF, JPG, PNG</td><td><select class="slaInput" style="width:88px"><option selected>200 KB</option><option>250 KB</option></select></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+  <tr><td><b>Receipt scan</b></td><td>PDF, JPG, PNG</td><td><select class="slaInput" style="width:88px"><option selected>200 KB</option><option>250 KB</option></select></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="switch" onclick="toggleSwitch(this)"></button></td></tr>
+  <tr><td><b>Sales invoice</b></td><td>PDF</td><td><select class="slaInput" style="width:88px"><option>200 KB</option><option selected>250 KB</option></select></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+  <tr><td><b>Passing Over</b></td><td>PDF</td><td><select class="slaInput" style="width:88px"><option>200 KB</option><option selected>250 KB</option></select></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+  <tr><td><b>HSRP front / back photo</b></td><td>JPG, PNG</td><td><select class="slaInput" style="width:88px"><option selected>200 KB</option><option>250 KB</option></select></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><button class="switch" onclick="toggleSwitch(this)"></button></td></tr>
+</tbody></table></div><button class="btn primary" style="margin-top:10px">Save document rules</button></div>
+<div class="card"><div class="eyebrow">Oversized PDF exception</div><div class="row" style="margin-top:8px"><span class="strong">Any authorised user may accept with a mandatory reason</span></div><div class="small" style="margin-top:6px">Compressed working copy only; originals are not retained.</div></div>
+<div class="card"><div class="eyebrow">Planned · later phase</div><div class="strong" style="margin-top:4px">Automatic document edge detection</div><div class="small" style="margin-top:6px">Adobe Scan-style corner detection is deferred. Accuracy cannot be guaranteed with poor lighting, glare or cluttered backgrounds. When built, it will auto-detect corners, require user confirmation/adjustment, and fall back to a plain photo. Current release: Camera / Gallery / Files upload only.</div></div>
+<div class="card"><div class="eyebrow">Parked · post-Phase 5 enrichment</div><div class="strong" style="margin-top:4px">OCR (optical character recognition)</div><div class="small" style="margin-top:6px">Out of scope for Phases 1–5 by client decision. To be revisited after Phase 5 during the webapp enrichment review for compression legibility checks and field-prefill suggestions, always with human confirmation.</div></div>`;
+
+S.adminSettings = `
+<div><h1>Settings</h1><p class="sub">Company profile, branding and system defaults · uniform spacing throughout</p></div>
+<div class="adminStack">
+  <div class="card"><div class="eyebrow">Company profile</div><h2 style="margin:4px 0 14px">Identity &amp; branding</h2>
+    <div class="adminGrid">
+      <div class="field"><label>Company name</label><input value="Yash Honda"></div>
+      <div class="field"><label>GST number</label><input placeholder="GSTIN"></div>
+      <div class="field"><label>Contact number</label><input value="020 0000 0000"></div>
+      <div class="field"><label>Email address</label><input placeholder="admin@yashhonda.example"></div>
+      <div class="field"><label>Website</label><input placeholder="https://"></div>
+      <div class="field"><label>Brand colour</label><input type="color" value="#CC0000" style="padding:4px;height:44px"></div>
+    </div>
+    <div class="field" style="margin-top:14px"><label>Registered address</label><textarea placeholder="Registered address"></textarea></div>
+    <div class="adminGrid" style="margin-top:14px">
+      <div><div class="eyebrow">Logo (used on quotes &amp; email)</div><img class="logoPreview" src="honda-logo.svg" alt="Honda"><div class="upload">Upload logo · PNG / JPG / SVG</div></div>
+      <div><div class="eyebrow">Quotation terms (footer)</div><textarea placeholder="Terms printed on the quotation PDF" style="min-height:98px"></textarea></div>
+      <div><div class="eyebrow">UPI QR code</div><div class="upload" style="min-height:94px;display:grid;place-items:center">Upload QR image</div></div>
+    </div>
+  </div>
+  <div class="card"><div class="eyebrow">Bank details</div><h2 style="margin:4px 0 14px">Shown on quotations for payment</h2>
+    <div class="adminGrid">
+      <div class="field"><label>Bank name</label><input placeholder="Bank name"></div>
+      <div class="field"><label>Account number</label><input placeholder="Account number"></div>
+      <div class="field"><label>IFSC</label><input placeholder="IFSC"></div>
+      <div class="field"><label>UPI ID</label><input placeholder="UPI ID"></div>
+    </div>
+  </div>
+  <div class="card"><div class="eyebrow">System defaults</div><h2 style="margin:4px 0 14px">Platform behaviour</h2>
+    <div class="adminGrid">
+      <div class="field"><label>Currency</label><input value="INR" disabled></div>
+      <div class="field"><label>Time zone</label><input value="Asia/Kolkata" disabled></div>
+      <div class="field"><label>Booking number format</label><input value="YH-BK-YYMM-NNNN" disabled></div>
+      <div class="field"><label>Maximum upload size</label><input value="250 KB"></div>
+      <div><div class="eyebrow">Contact masking</div><div class="strong">Enabled · manage in Contact privacy</div></div>
+      <div><div class="eyebrow">Manager overrides</div><div class="strong">Disabled</div></div>
+    </div>
+  </div>
+  <div class="card"><div class="row wrap"><button class="btn primary">Save settings</button><button class="btn ghost" onclick="render('adminNotifications')">Manage notifications →</button></div></div>
+</div>`;
+
+S.adminNotifications = `
+<div><h1>Notifications</h1><p class="sub">In-app notifications only · delivered live to the webapp and the header bell with an unread counter</p></div>
+<div class="card"><div class="between wrap"><div><div class="eyebrow">Channel</div><h2 style="margin-top:4px">In-app notifications</h2><div class="small">New task assignments and stage updates appear immediately in the app and on the bell in the top header.</div></div><button class="btn sm primary" onclick="openNotifications()">Send test notification</button></div></div>
+<div class="card"><div class="between"><h2 style="margin:0">Event rules</h2><span class="small">Toggle per event · recipients configurable</span></div><hr>
+  <div class="tablewrap"><table class="notifyTable"><thead><tr><th>Event</th><th>In-app</th><th>Recipients</th></tr></thead><tbody>
+    <tr><td><b>Task assigned</b></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><select class="slaInput" style="width:140px"><option>Assigned user</option><option>Owner group</option></select></td></tr>
+    <tr><td><b>Submitted to Accounts</b></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><select class="slaInput" style="width:140px"><option>Accounts</option><option>Management</option></select></td></tr>
+    <tr><td><b>Returned / clarification requested</b></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><select class="slaInput" style="width:140px"><option>Booking creator</option></select></td></tr>
+    <tr><td><b>Accounts clearance approved</b></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><select class="slaInput" style="width:140px"><option>Data Entry</option></select></td></tr>
+    <tr><td><b>Data Entry documents completed</b></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><select class="slaInput" style="width:140px"><option>Accounts</option></select></td></tr>
+    <tr><td><b>RTO / tax task created</b></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><select class="slaInput" style="width:140px"><option>Task owner</option></select></td></tr>
+    <tr><td><b>Tax receipt pending / uploaded</b></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><select class="slaInput" style="width:140px"><option>Back Office</option></select></td></tr>
+    <tr><td><b>PDI eligible / failed / ready</b></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><select class="slaInput" style="width:140px"><option>PDI team</option></select></td></tr>
+    <tr><td><b>HSRP request / plate received</b></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><select class="slaInput" style="width:140px"><option>Back Office</option></select></td></tr>
+    <tr><td><b>Booking Ready for Delivery</b></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><select class="slaInput" style="width:140px"><option>Management</option></select></td></tr>
+    <tr><td><b>SLA reminder / breach / escalation</b></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td><td><select class="slaInput" style="width:140px"><option>Owner → Manager</option><option>CEO</option></select></td></tr>
+  </tbody></table></div>
+</div>
+<div class="card"><div class="eyebrow">Quiet hours</div><hr>
+  <div class="fg">
+    <div class="field"><label>Quiet hours start</label><input type="time" value="21:00"></div>
+    <div class="field"><label>Quiet hours end</label><input type="time" value="08:00"></div>
+  </div>
+  <div class="amberbox" style="margin-top:14px">Notifications never include customer documents or full personal details. Sensitive stage actions require an online, authenticated user. There is no daily cap on alerts.</div>
+</div>
+<div class="card"><button class="btn primary">Save notification settings</button></div>`;
+
+S.adminAudit = `
+<div><h1>Audit log</h1><p class="sub">Immutable history of material actions · append-only for normal users</p></div>
+<input class="search" placeholder="Search actor, action, booking or date…">
+<div class="card" style="margin-top:12px"><div class="tablewrap"><table style="min-width:820px"><thead><tr><th>Actor</th><th>Action</th><th>Entity</th><th>Source</th><th>Timestamp</th></tr></thead><tbody>
+  <tr><td><b>S. Kulkarni</b></td><td>Fully paid confirmed</td><td>YH-BK-2611-0001</td><td>Online</td><td>16 Nov 2026 · 14:06</td></tr>
+  <tr><td><b>P. More</b></td><td>Documents completed</td><td>YH-BK-2611-0001</td><td>Online</td><td>16 Nov 2026 · 12:31</td></tr>
+  <tr><td><b>S. Kulkarni</b></td><td>Cleared for invoicing</td><td>YH-BK-2611-0001</td><td>Online</td><td>16 Nov 2026 · 09:20</td></tr>
+  <tr><td><b>Admin User</b></td><td>Permission changed</td><td>Role: Accounts</td><td>Online</td><td>15 Nov 2026 · 17:42</td></tr>
+  <tr><td><b>A. Patil</b></td><td>Booking created</td><td>YH-BK-2611-0001</td><td>Offline sync</td><td>14 Nov 2026 · 10:24</td></tr>
+</tbody></table></div></div>`;
+
+S.adminSLA = `
+<div><h1>SLA policy</h1><p class="sub">All thresholds, breach values and escalation levels are managed here by the Admin</p></div>
+<div class="adminStack">
+  <div class="card"><div class="eyebrow">Measurement</div><h2 style="margin:4px 0 14px">How the SLA clock works</h2>
+    <div class="adminGrid">
+      <div class="field"><label>Clock starts when</label><select class="in" style="border:1px solid var(--line);border-radius:10px;padding:11px;height:44px"><option>Task is assigned</option><option>Stage is entered</option></select></div>
+      <div class="field"><label>Clock pauses</label><select class="in" style="border:1px solid var(--line);border-radius:10px;padding:11px;height:44px"><option>Outside office hours</option><option>Never</option></select></div>
+      <div class="field"><label>Office hours</label><input value="09:30 – 18:30"></div>
+      <div class="field"><label>Working days</label><select class="in" style="border:1px solid var(--line);border-radius:10px;padding:11px;height:44px"><option>Monday – Saturday</option><option>Monday – Friday</option><option>All days</option></select></div>
+    </div>
+  </div>
+  <div class="card"><div class="between"><h2 style="margin:0">Escalation levels</h2><button class="btn sm">+ Add level</button></div><hr>
+    <div class="tablewrap"><table class="notifyTable"><thead><tr><th>Level</th><th>Trigger value (editable)</th><th>Notify</th><th>Message</th><th></th></tr></thead><tbody>
+      <tr><td><b>1 · Reminder</b></td><td><input class="slaInput" type="number" value="75"> % of SLA elapsed</td><td><select class="slaInput" style="width:130px"><option>Assigned owner</option><option>Owner group</option></select></td><td><input class="slaInput" style="width:180px" value="Stage nearing SLA"></td><td><button class="btn sm ghost">Remove</button></td></tr>
+      <tr><td><b>2 · Breach</b></td><td><input class="slaInput" type="number" value="100"> % of SLA elapsed</td><td><select class="slaInput" style="width:130px"><option>Manager</option><option>Admin</option></select></td><td><input class="slaInput" style="width:180px" value="Stage overdue"></td><td><button class="btn sm ghost">Remove</button></td></tr>
+      <tr><td><b>3 · Escalation</b></td><td><input class="slaInput" type="number" value="4"> hours after breach</td><td><select class="slaInput" style="width:130px"><option>CEO / Admin</option><option>Management</option></select></td><td><input class="slaInput" style="width:180px" value="SLA escalated"></td><td><button class="btn sm ghost">Remove</button></td></tr>
+    </tbody></table></div>
+    <div class="small" style="margin-top:10px">Every number above is editable. Add, remove or reorder levels; each level targets a role. Notifications are in-app only. These settings are versioned with the workflow.</div>
+  </div>
+  <div class="card"><div class="eyebrow">Breach behaviour</div><h2 style="margin:4px 0 14px">What happens when a level triggers</h2>
+    <div class="fg3">
+      <div><div class="row"><button class="switch on" onclick="toggleSwitch(this)"></button><span class="strong">Mark task overdue</span></div><div class="small">Shows red in queues and reports</div></div>
+      <div><div class="row"><button class="switch on" onclick="toggleSwitch(this)"></button><span class="strong">Allow reassignment</span></div><div class="small">Manager can reassign with a reason</div></div>
+      <div><div class="row"><button class="switch" onclick="toggleSwitch(this)"></button><span class="strong">Block next stage</span></div><div class="small">Optional; gates still apply regardless</div></div>
+      <div><div class="row"><button class="switch on" onclick="toggleSwitch(this)"></button><span class="strong">Notify on assignment</span></div><div class="small">New task owner gets an in-app alert</div></div>
+      <div><div class="row"><button class="switch on" onclick="toggleSwitch(this)"></button><span class="strong">Include in exceptions report</span></div><div class="small">Management dashboard exception panel</div></div>
+      <div><div class="row"><button class="switch" onclick="toggleSwitch(this)"></button><span class="strong">Auto-close breached task</span></div><div class="small">Off by default — no silent closure</div></div>
+    </div>
+    <div class="amberbox" style="margin-top:14px">Escalation creates visibility and accountability. It never silently skips a stage — the configured checks and gates still must pass before the next task is created.</div>
+  </div>
+  <div class="card"><div class="between"><div><div class="eyebrow">Per-stage durations</div><div class="strong">SLA hours for each workflow stage</div></div><button class="btn sm" onclick="render('adminWorkflow')">Edit stage owners in Workflow builder →</button></div><hr>
+    <div class="tablewrap"><table><thead><tr><th>Stage</th><th>SLA (hours)</th><th>Return allowed</th></tr></thead><tbody>
+      <tr><td><b>1 · Booking</b></td><td><input class="slaInput" type="number" value="24"></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+      <tr><td><b>2 · Manager approval</b></td><td><input class="slaInput" type="number" value="24"></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+      <tr><td><b>3 · Accounts approval</b></td><td><input class="slaInput" type="number" value="24"></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+      <tr><td><b>4 · Invoice &amp; Insurance</b></td><td><input class="slaInput" type="number" value="48"></td><td><button class="switch on" onclick="toggleSwitch(this)"></button></td></tr>
+      <tr><td><b>5 · PDI &amp; Accessory issue</b></td><td><input class="slaInput" type="number" value="24"></td><td><button class="switch" onclick="toggleSwitch(this)"></button></td></tr>
+      <tr><td><b>6 · RTO passing</b></td><td><input class="slaInput" type="number" value="48"></td><td><button class="switch" onclick="toggleSwitch(this)"></button></td></tr>
+      <tr><td><b>7 · RTO tax payment</b></td><td><input class="slaInput" type="number" value="24"></td><td><button class="switch" onclick="toggleSwitch(this)"></button></td></tr>
+      <tr><td><b>8 · Tax receipt</b></td><td><input class="slaInput" type="number" value="24"></td><td><button class="switch" onclick="toggleSwitch(this)"></button></td></tr>
+      <tr><td><b>9 · HSRP order &amp; receipt</b></td><td><input class="slaInput" type="number" value="48"></td><td><button class="switch" onclick="toggleSwitch(this)"></button></td></tr>
+      <tr><td><b>10 · Ready for Delivery</b></td><td><input class="slaInput" type="number" value="0"></td><td><button class="switch" onclick="toggleSwitch(this)"></button></td></tr>
+      <tr><td><b>11 · Delivered</b></td><td><input class="slaInput" type="number" value="0"></td><td><button class="switch" onclick="toggleSwitch(this)"></button></td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="card"><div class="row wrap"><button class="btn primary">Save SLA policy</button><button class="btn ghost" onclick="render('adminWorkflow')">Back to workflow</button></div></div>
+</div>`;
+
+S.adminPrivacy = `
+<div><h1>Admin · contact privacy</h1><p class="sub">Mask client phone numbers and email addresses across the app</p></div>
+<div class="card"><div class="between"><div><div class="eyebrow">Global setting</div><h2 style="margin-top:4px">Mask client contact details</h2><div class="small">Applies everywhere unless a user or group override is set.</div></div><button class="switch" id="swGlobal" onclick="toggleGlobalMask()"></button></div><div class="amberbox" style="margin-top:12px">Only Owner, Admin and CEO can change masking settings.</div></div>
+<div class="card"><div class="eyebrow">Preview as</div><h2 style="margin-top:4px">Viewer access</h2><div class="small" style="margin-bottom:8px">Switch the viewer to see exactly how contact details appear to each user.</div><select id="viewerSel" onchange="setViewer(this.value)" style="border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;background:var(--surface)"></select><div class="greenbox" style="margin-top:10px" id="viewerState"></div></div>
+<div class="card"><h2>Group overrides</h2><div class="tablewrap"><table><thead><tr><th>Group</th><th>Override</th><th>Effect</th></tr></thead><tbody id="groupRows"></tbody></table></div></div>
+<div class="card"><h2>User overrides</h2><div class="tablewrap"><table><thead><tr><th>User</th><th>Role / group</th><th>Override</th></tr></thead><tbody id="userRows"></tbody></table></div></div>
+<div class="card"><div class="small">Inherit follows the global setting and the role rule. "Always mask" and "Never mask" override it for that user or group. Owner, Admin and CEO always see full contact details.</div></div>`;
+
+const RPT = {
+  invoice: {
+    model: `
+      <div class="card"><div class="between"><h2 style="margin:0">Pending bookings for invoices · Model wise</h2><button class="btn sm ghost">Export CSV</button></div><hr>
+      <div class="tablewrap"><table><thead><tr><th>Model</th><th>Bookings</th><th>Total due</th><th>Verified</th><th>Outstanding</th><th>Oldest</th></tr></thead><tbody>
+        <tr><td><b>Activa 6G</b></td><td>9</td><td>₹19,24,200</td><td>₹17,84,200</td><td>₹1,40,000</td><td class="age">12d</td></tr>
+        <tr><td><b>Dio</b></td><td>6</td><td>₹8,52,000</td><td>₹7,12,000</td><td>₹1,40,000</td><td class="age">8d</td></tr>
+        <tr><td><b>Unicorn</b></td><td>4</td><td>₹7,38,000</td><td>₹7,38,000</td><td>₹0</td><td class="age">5d</td></tr>
+        <tr><td><b>Shine</b></td><td>3</td><td>₹3,39,900</td><td>₹2,21,600</td><td>₹1,18,300</td><td class="age">12d</td></tr>
+      </tbody></table></div></div>`,
+    sales: `
+      <div class="card"><div class="between"><h2 style="margin:0">Pending bookings for invoices · Sales executive wise</h2><button class="btn sm ghost">Export CSV</button></div><hr>
+      <div class="tablewrap"><table><thead><tr><th>Sales executive</th><th>Bookings</th><th>Total due</th><th>Verified</th><th>Outstanding</th><th>Oldest</th></tr></thead><tbody>
+        <tr><td><b>A. Patil</b></td><td>8</td><td>₹14,82,000</td><td>₹13,92,000</td><td>₹90,000</td><td class="age">9d</td></tr>
+        <tr><td><b>R. Shetty</b></td><td>7</td><td>₹11,64,600</td><td>₹10,44,600</td><td>₹1,20,000</td><td class="age">12d</td></tr>
+        <tr><td><b>P. More</b></td><td>5</td><td>₹8,16,500</td><td>₹7,66,500</td><td>₹50,000</td><td class="age">6d</td></tr>
+        <tr><td><b>S. Kulkarni</b></td><td>2</td><td>₹3,91,000</td><td>₹3,51,000</td><td>₹40,000</td><td class="age">3d</td></tr>
+      </tbody></table></div></div>`,
+    fin: `
+      <div class="card"><div class="between"><h2 style="margin:0">Pending bookings for invoices · Financier wise (FIN WISE)</h2><button class="btn sm ghost">Export CSV</button></div><hr>
+      <div class="tablewrap"><table><thead><tr><th>Financier</th><th>Bookings</th><th>Total due</th><th>Verified</th><th>Outstanding</th><th>Oldest</th></tr></thead><tbody>
+        <tr><td><b>HDFC Bank</b></td><td>11</td><td>₹18,42,000</td><td>₹17,22,000</td><td>₹1,20,000</td><td class="age">12d</td></tr>
+        <tr><td><b>Bajaj Finance</b></td><td>8</td><td>₹12,96,400</td><td>₹11,96,400</td><td>₹1,00,000</td><td class="age">8d</td></tr>
+        <tr><td><b>IDFC First Bank</b></td><td>4</td><td>₹6,24,000</td><td>₹6,24,000</td><td>₹0</td><td class="age">5d</td></tr>
+        <tr><td><b>— Cash / self —</b></td><td>3</td><td>₹3,91,700</td><td>₹3,31,400</td><td>₹60,300</td><td class="age">9d</td></tr>
+      </tbody></table></div></div>`
+  },
+  tax: `
+    <div class="card"><div class="between"><h2 style="margin:0">Pending RTO tax payments</h2><button class="btn sm ghost">Export CSV</button></div><hr>
+      <div class="tablewrap"><table><thead><tr><th>Booking</th><th>Customer</th><th>Model</th><th>Passing no.</th><th>Passing Over</th><th>Tax doc no.</th><th>Pending with</th><th>Age</th></tr></thead><tbody>
+        <tr><td><b>YH-BK-2611-0001</b></td><td>R. Deshmukh</td><td>Activa 6G</td><td>RT-88213</td><td>20 Nov</td><td>—</td><td>Accounts</td><td class="age">6d</td></tr>
+        <tr><td><b>YH-BK-2611-0007</b></td><td>S. Pawar</td><td>Activa 6G</td><td>RT-88231</td><td>19 Nov</td><td>—</td><td>Accounts</td><td class="age">3d</td></tr>
+        <tr><td><b>YH-BK-2611-0004</b></td><td>N. Rao</td><td>Dio</td><td>RT-88190</td><td>17 Nov</td><td>TAX-2291</td><td>Back Office</td><td class="age">5d</td></tr>
+      </tbody></table></div>
+      <div class="small" style="margin-top:8px">Rows with no tax document number await tax payment; rows with a number await tax receipt upload.</div>
+    </div>`,
+  hsrp: `
+    <div class="card"><div class="between"><h2 style="margin:0">Pending HSRP orders</h2><button class="btn sm ghost">Export CSV</button></div><hr>
+      <div class="tablewrap"><table><thead><tr><th>Booking</th><th>Customer</th><th>Model</th><th>PDI ready</th><th>HSRP status</th><th>Received</th><th>Photos</th><th>Age</th></tr></thead><tbody>
+        <tr><td><b>YH-BK-2611-0018</b></td><td>A. Jadhav</td><td>Unicorn</td><td>19 Nov</td><td><span class="badge amber"><i></i>Not received</span></td><td>—</td><td>—</td><td class="age">1d</td></tr>
+        <tr><td><b>YH-BK-2610-0094</b></td><td>K. Rao</td><td>Shine</td><td>18 Nov</td><td><span class="badge green"><i></i>Received</span></td><td>20 Nov</td><td>Front + back</td><td class="age">2d</td></tr>
+        <tr><td><b>YH-BK-2610-0088</b></td><td>P. Shirke</td><td>Activa 6G</td><td>17 Nov</td><td><span class="badge green"><i></i>Received</span></td><td>19 Nov</td><td>None (optional)</td><td class="age">3d</td></tr>
+      </tbody></table></div>
+      <div class="small" style="margin-top:8px">Photos are optional at plate receipt; their presence is shown as metadata only.</div>
+    </div>`
+};
+
+function showReport(type,group){
+  var body=document.getElementById('reportBody');
+  if(!body) return;
+  if(type==='invoice'){
+    group=group||'fin';
+    body.innerHTML='<div class="seg" id="segGroup">'+
+      '<button data-g="model" onclick="showReport(\'invoice\',\'model\')">Model wise</button>'+
+      '<button data-g="sales" onclick="showReport(\'invoice\',\'sales\')">Sales exec wise</button>'+
+      '<button data-g="fin" onclick="showReport(\'invoice\',\'fin\')">FIN wise</button></div>'+
+      RPT.invoice[group]+
+      '<div class="card"><h2>Booking detail</h2><div class="tablewrap"><table><thead><tr><th>Booking</th><th>Customer</th><th>Model</th><th>Sales exec</th><th>Financier</th><th>Due</th><th>Verified</th><th>Outstanding</th><th>Accounts</th><th>Data Entry</th><th>Pending with</th><th>Age</th></tr></thead><tbody>'+
+      '<tr><td><b>YH-BK-2611-0007</b></td><td>S. Pawar</td><td>Activa 6G</td><td>A. Patil</td><td>HDFC Bank</td><td>₹1,96,400</td><td>₹1,96,400</td><td>₹0</td><td>Cleared</td><td>Complete</td><td>Accounts</td><td class="age">3d</td></tr>'+
+      '<tr><td><b>YH-BK-2611-0011</b></td><td>M. Kulkarni</td><td>Dio</td><td>R. Shetty</td><td>Bajaj Finance</td><td>₹1,42,000</td><td>₹92,000</td><td>₹50,000</td><td>Pending</td><td>—</td><td>Accounts</td><td class="age">2d</td></tr>'+
+      '<tr><td><b>YH-BK-2609-0055</b></td><td>R. Jadhav</td><td>Shine</td><td>P. More</td><td>—</td><td>₹1,18,000</td><td>₹0</td><td>₹1,18,000</td><td>Awaiting submission</td><td>—</td><td>Sales</td><td class="age">12d</td></tr>'+
+      '</tbody></table></div></div>';
+    document.querySelectorAll('#segReport button').forEach(function(b){b.classList.toggle('on',b.textContent.indexOf('invoices')>-1);});
+    document.querySelectorAll('#segGroup button').forEach(function(b){b.classList.toggle('on',b.dataset.g===group);});
+  } else {
+    body.innerHTML=RPT[type]||'';
+    document.querySelectorAll('#segReport button').forEach(function(b,i){b.classList.toggle('on',(type==='tax'&&i===1)||(type==='hsrp'&&i===2));});
+  }
+  applyTips(body);
+}
+
+const STAGES=[
+ {n:1,label:'Booking',time:'14 Nov · 10:24',owner:'Sales · A. Patil',docs:'Customer identity, cash/finance, components, documents',status:'Completed',badge:'green',remarks:'Booking created with live preview and customer consent.'},
+ {n:2,label:'Manager approval',time:'16 Nov · 09:20',owner:'Sales Manager / GM',docs:'OK to process + last 4 chassis digits',status:'Completed',badge:'green',remarks:'Manager approved; chassis digits recorded.'},
+ {n:3,label:'Accounts approval',time:'Pending',owner:'Accounts · S. Kulkarni',docs:'Receipt scans, uploaded documents',status:'Current',badge:'amber',remarks:'Awaiting OK for invoice.'},
+ {n:4,label:'Invoice & Insurance',time:'—',owner:'Invoice Dept',docs:'Invoice, insurance, RSA, warranty, accessories invoice',status:'Not started',badge:'grey',remarks:'OK for RTO and OK for PDI both required.'},
+ {n:5,label:'PDI & Accessory issue',time:'—',owner:'Store Keeper',docs:'Technician name, accessories issued',status:'Not started',badge:'grey',remarks:'Store keeper confirms issue before RTO.'},
+ {n:6,label:'RTO passing',time:'—',owner:'RTO',docs:'Passing number + RTO done document',status:'Not started',badge:'grey',remarks:'RTO team takes over after invoice OK.'},
+ {n:7,label:'RTO tax payment',time:'—',owner:'Accounts',docs:'Tax reference, payment evidence',status:'Not started',badge:'grey',remarks:'Accounts queue created after RTO.'},
+ {n:8,label:'Tax receipt',time:'—',owner:'Billing',docs:'Tax receipt upload',status:'Not started',badge:'grey',remarks:'Billing uploads after tax paid.'},
+ {n:9,label:'HSRP order & receipt',time:'—',owner:'RTO',docs:'Order number, plate photo, received flag',status:'Not started',badge:'grey',remarks:'Order placed then plate received.'},
+ {n:10,label:'Ready for Delivery',time:'—',owner:'System',docs:'PDI + HSRP complete',status:'Not started',badge:'grey',remarks:'Vehicle ready after HSRP.'},
+ {n:11,label:'Delivered',time:'—',owner:'Sales',docs:'Delivery date',status:'Not started',badge:'grey',remarks:'Final status after handover.'}
+];
+const STAGE_SHORT=['Booking','Manager','Accounts','Invoice','PDI','RTO','Tax','Tax rcpt','HSRP','Ready','Delivered'];
+const STAGE_COUNT=[3,5,8,6,4,3,4,3,5,2,1];
+const STAGE_PCT=[7,10,17,13,8,6,8,6,10,4,2];
+const DRILL_COLS=[
+ ['id','Booking ID'],['customer','Customer'],['model','Model'],['branch','Branch'],['age','Ageing'],['status','Status']
+];
+const NAMES=['R. Deshmukh','S. Pawar','M. Kulkarni','A. Jadhav','K. Rao','P. Shirke','N. Rane','D. More','S. Jadhav','V. Kulkarni','A. Patil','R. Shetty'];
+const MODELS=['Activa 6G','Dio','Unicorn','Shine','Activa 5G','Hornet 2.0'];
+const BRANCHES=['Hadapsar RedWing','Service RedWing','Service BigWing','Izeil office','BigWing Sales','Phursungi','Wadki ESD Godown'];
+const EXECS=['A. Patil','R. Shetty','P. More','S. Kulkarni'];
+const FINS=['HDFC Bank','Bajaj Finance','IDFC First Bank','— Cash —'];
+function makeRow(i,status,age){
+  var due=[196400,142000,184500,112300,214800,156700][i%6];
+  var verified=i%3===0?0:(i%3===1?due:Math.round(due*0.6));
+  var badge=/Ready|Cleared|Paid|Verified|Complete/.test(status)?'green':(/Overdue|Returned|Rejected/.test(status)?'red':(/Draft|Not started/.test(status)?'grey':'amber'));
+  return {
+    id:'YH-BK-2611-'+String(7+i*4).padStart(4,'0'),
+    customer:NAMES[i%NAMES.length],
+    mobile:'98'+String(76540000+i*137).slice(-8),
+    model:MODELS[i%MODELS.length],
+    branch:BRANCHES[i%BRANCHES.length],
+    line:i%2?'RedWing':'BigWing',
+    exec:EXECS[i%EXECS.length],
+    financier:FINS[i%FINS.length],
+    due:'₹'+due.toLocaleString('en-IN'),
+    verified:'₹'+verified.toLocaleString('en-IN'),
+    outstanding:'₹'+(due-verified).toLocaleString('en-IN'),
+    age:age||((i%9)+1)+'d',
+    status:status,
+    badge:badge
+  };
+}
+const DRILL={
+ tasks:[makeRow(0,'Accounts approval','3d'),makeRow(1,'Returned','2d'),makeRow(2,'PDI Ready','1d')],
+ returned:[makeRow(1,'Returned','2d'),makeRow(3,'Returned','4d')],
+ ready:[makeRow(4,'Ready for Delivery','2d'),makeRow(5,'Ready for Delivery','1d'),makeRow(6,'Ready for Delivery','1d')],
+ newtoday:[makeRow(7,'Draft','today'),makeRow(8,'Draft','today')],
+ overdue:[makeRow(9,'Overdue','12d'),makeRow(10,'Overdue','9d')]
+};
+function compactStepper(active){
+  var h='<div class="card" style="margin-bottom:12px"><div class="stepper">';
+  for(var i=1;i<=STAGES.length;i++){
+    h+='<div class="step '+(i<active?'done':(i===active?'current':''))+'" data-n="'+i+'" onclick="goStage('+i+')"><span class="dot">'+(i<active?'✓':i)+'</span><span class="st-label">'+STAGE_SHORT[i-1]+'</span></div>';
+  }
+  return h+'</div><div class="step-caption"><strong>Stage '+active+' of 9</strong><span>·</span><span>'+STAGES[active-1].label+' · click a stage to open the booking</span></div></div>';
+}
+function stageGrid(){
+  var h='<div class="card"><div class="between"><h2 style="margin:0">Stage pipeline · vehicle counts</h2><span class="small">Click a stage to drill down</span></div><hr><div class="stagegrid">';
+  for(var i=1;i<=STAGES.length;i++){
+    h+='<div class="stagecard" onclick="drillStage('+i+')"><div class="l">'+i+' · '+STAGES[i-1].label+'</div><div class="c num">'+STAGE_COUNT[i-1]+' <span class="p">'+STAGE_PCT[i-1]+'%</span></div><div class="bar"><i style="width:'+STAGE_PCT[i-1]+'%"></i></div></div>';
+  }
+  return h+'</div></div>';
+}
+function stagePipeline(){
+  var h='<div class="card"><div class="between"><h2 style="margin:0">Stage pipeline · vehicles by stage</h2><span class="small">Click any stage to drill down</span></div><hr><div class="stepper">';
+  for(var i=1;i<=STAGES.length;i++){
+    h+='<div class="step stat" onclick="drillStage('+i+')"><span class="dot">'+i+'</span><span class="st-label">'+STAGE_SHORT[i-1]+'</span><span class="stat-n num">'+STAGE_COUNT[i-1]+'</span><span class="stat-p">'+STAGE_PCT[i-1]+'%</span></div>';
+  }
+  return h+'</div><div class="step-caption"><strong>'+STAGE_COUNT.reduce(function(a,b){return a+b;},0)+' vehicles</strong><span>·</span><span>across 11 stages · click a stage for its bookings</span></div></div>';
+}
+function showStage(n){
+  var s=STAGES[n-1], el=document.getElementById('stageDetail'); if(!el) return;
+  document.querySelectorAll('#page .step').forEach(function(d){d.classList.toggle('selected',d.getAttribute('data-n')===String(n));});
+  el.innerHTML='<div class="card" style="margin-top:12px"><div class="between"><div><div class="eyebrow">Stage '+n+' of 9</div><h2 style="margin-top:4px">'+s.label+'</h2></div><span class="badge '+s.badge+'"><i></i>'+s.status+'</span></div><hr>'+
+    '<div class="fg3"><div><div class="eyebrow">Timestamp</div><div class="strong">'+s.time+'</div></div><div><div class="eyebrow">Owner</div><div class="strong">'+s.owner+'</div></div><div><div class="eyebrow">Status</div><div class="strong">'+s.status+'</div></div></div>'+
+    '<div class="eyebrow" style="margin-top:12px">Requirements</div><div class="small">'+s.docs+'</div><div class="eyebrow" style="margin-top:10px">Remarks</div><div class="small">'+s.remarks+'</div>'+
+    '<button class="btn primary sm" style="margin-top:12px" onclick="render(\'detail\')">Open '+s.label+' details</button></div>';
+  applyTips(el);
+  renderHandoff(n);
+}
+function renderHandoff(n){
+  var el=document.getElementById('handoffPanel');if(!el)return;
+  if(n!==3){el.innerHTML='';return;}
+  el.innerHTML='<div class="card" style="margin-top:12px"><div class="eyebrow red">Stage completion &amp; handoff</div><h2 style="margin-top:4px">Accounts approval to invoice</h2><div class="small">The submitting user confirms every check. The tool blocks handover until all checks pass, then creates the next task automatically.</div><hr>'+
+    '<label class="chk"><input type="checkbox" onchange="checkHandoff()"> All receipt scans reviewed and verified</label>'+
+    '<label class="chk"><input type="checkbox" onchange="checkHandoff()"> Aadhaar / address proof visible for review</label>'+
+    '<label class="chk"><input type="checkbox" onchange="checkHandoff()"> Customer consent recorded</label>'+
+    '<label class="chk"><input type="checkbox" onchange="checkHandoff()"> Chassis last 4 digits confirmed by manager</label>'+
+    '<button class="btn primary block" id="handoffBtn" disabled style="margin-top:12px" onclick="completeStage()">OK for invoice &amp; assign to Invoice Dept</button>'+
+    '<div class="small" style="margin-top:8px">Next owner: Invoice Dept · SLA 48h · auto-notification on assignment</div>'+
+    '<div id="handoffResult"></div></div>';
+}
+function checkHandoff(){
+  var boxes=document.querySelectorAll('#handoffPanel input[type=checkbox]');
+  var ok=boxes.length>0&&Array.prototype.every.call(boxes,function(b){return b.checked;});
+  var btn=document.getElementById('handoffBtn');if(btn)btn.disabled=!ok;
+}
+function completeStage(){
+  var r=document.getElementById('handoffResult');if(!r)return;
+  r.innerHTML='<div class="greenbox" style="margin-top:12px">✓ Stage 3 completed. Task <b>T-4821</b> created automatically and assigned to Invoice Dept. SLA of 48h started; owner notified.</div>';
+}
+function goStage(n){render('detail');showStage(n);}
+function closeDrill(){var o=document.getElementById('drillOverlay');if(o)o.remove();}
+function openDrill(title,rows,note){
+  closeDrill();
+  var o=document.createElement('div');o.id='drillOverlay';o.className='drillOverlay';
+  var h='<div class="drillPanel"><div class="drillHead"><div><h2 style="margin:0">'+title+'</h2><div class="small">'+rows.length+' booking'+(rows.length===1?'':'s')+(note?' · '+note:'')+'</div></div><button class="drillClose" onclick="closeDrill()">×</button></div>';
+  h+='<div class="tablewrap"><table class="drillTable"><thead><tr>';
+  DRILL_COLS.forEach(function(c){h+='<th>'+c[1]+'</th>';});
+  h+='</tr></thead><tbody>';
+  rows.forEach(function(r){
+    var rc=/Overdue|Returned|Breach|Rejected/.test(r.status)?'row-breach':(/Ready|Cleared|Paid|Verified|Complete/.test(r.status)?'row-done':'row-warn');
+    h+='<tr class="'+rc+'" onclick="closeDrill();render(\'detail\')">';
+    DRILL_COLS.forEach(function(c,k){
+      var v=r[c[0]]||'—';
+      if(c[0]==='mobile'&&!canSeeContacts()) v=maskPhone(v);
+      if(k===0) h+='<td><span class="bidlink">'+v+'</span></td>';
+      else if(c[0]==='status') h+='<td><span class="badge '+r.badge+'"><i></i>'+v+'</span></td>';
+      else h+='<td>'+v+'</td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table></div><div class="small" style="margin-top:12px">Click any row or booking ID to open the full booking detail.</div></div>';
+  o.innerHTML=h;
+  o.querySelector('.drillPanel').onclick=function(e){e.stopPropagation();};
+  o.onclick=closeDrill;document.body.appendChild(o);
+}
+function drillStage(n){
+  var s=STAGES[n-1], rows=[];
+  for(var i=0;i<STAGE_COUNT[n-1];i++){
+    rows.push(makeRow(i,s.status,((i%9)+1)+'d'));
+  }
+  openDrill('Stage '+n+' · '+s.label, rows, s.owner+' · '+rows.length+' vehicles');
+}
+
+function demoLogin(mobile,role){
+  document.querySelectorAll('.signin input')[0].value=mobile;
+  document.querySelectorAll('.signin input')[1].value=mobile;
+  render('home');
+  var t=document.createElement('div');
+  t.className='greenbox';
+  t.style.cssText='position:fixed;top:70px;right:16px;z-index:400;max-width:280px';
+  t.textContent='Signed in as '+role+' · '+mobile;
+  document.body.appendChild(t);
+  setTimeout(function(){t.remove();},3500);
+}
+var DATE_RANGE='Today';
+function setDateRange(v){
+  DATE_RANGE=v;
+  document.querySelectorAll('.rangeBar .chip').forEach(function(c){c.classList.toggle('active',c.dataset.range===v);});
+  var custom=document.getElementById('customRange');
+  if(custom)custom.style.display=v==='Custom'?'flex':'none';
+}
+function dateRangeBar(){
+  return '<div class="rangeBar"><span class="lbl">Date range</span>'+
+    ['Today','Week','MTD','YTD','Custom'].map(function(v){return '<button class="chip'+(DATE_RANGE===v?' active':'')+'" data-range="'+v+'" onclick="setDateRange(\''+v+'\')">'+v+'</button>';}).join('')+
+    '<span id="customRange" style="display:'+(DATE_RANGE==='Custom'?'flex':'none')+';gap:6px;align-items:center"><input type="date" value="2026-11-01"> <span class="muted">to</span> <input type="date" value="2026-11-21"></span>'+
+    '<span class="small" style="margin-left:auto">Filtered view · all figures below reflect this range</span></div>';
+}
+function toggleRow(id,btn){
+  var e=document.getElementById(id);if(!e)return;
+  var open=e.classList.toggle('open');
+  if(btn)btn.textContent=open?'−':'+';
+}
+function toggleSwitch(btn){if(btn)btn.classList.toggle('on');}
+function uploadOpts(){
+  return '<div class="uploadOpts">'+
+    '<button class="uploadBtn" onclick="this.nextElementSibling.click()">Files</button><input type="file" hidden onchange="fileChosen(this)">'+
+    '<button class="uploadBtn" onclick="this.nextElementSibling.click()">Camera</button><input type="file" accept="image/*" capture="environment" hidden onchange="fileChosen(this)">'+
+    '<button class="uploadBtn" onclick="this.nextElementSibling.click()">Gallery</button><input type="file" accept="image/*" hidden onchange="fileChosen(this)">'+
+    '</div><div class="small fileName">No file selected</div>';
+}
+function fileChosen(input){
+  var box=input.closest('.uploadOpts');
+  var n=box&&box.parentElement?box.parentElement.querySelector('.fileName'):null;
+  if(n)n.textContent=(input.files&&input.files[0])?input.files[0].name:'No file selected';
+}
+var NOTIFS=[
+ {title:'New task assigned',body:'YH-BK-2611-0007 · RTO tax payment assigned to Accounts · Queue B',time:'Just now',read:false},
+ {title:'Booking submitted to Accounts',body:'YH-BK-2611-0011 · S. Pawar awaiting invoicing clearance',time:'12 min ago',read:false},
+ {title:'Receipt verification required',body:'RCP-88522 · ₹44,800 · Bank transfer',time:'35 min ago',read:false},
+ {title:'SLA reminder',body:'YH-BK-2611-0001 · RTO passing nearing its 48h target',time:'1 h ago',read:false},
+ {title:'Booking returned',body:'YH-BK-2611-0011 · correction requested by Accounts',time:'2 h ago',read:true},
+ {title:'Data Entry completed',body:'YH-BK-2611-0001 · all four documents uploaded',time:'3 h ago',read:true},
+ {title:'Booking Ready for Delivery',body:'YH-BK-2610-0094 · K. Rao · Shine',time:'Yesterday',read:true}
+];
+function updateBell(){
+  var c=document.getElementById('bellCount');if(!c)return;
+  var n=NOTIFS.filter(function(x){return !x.read;}).length;
+  c.textContent=n;c.classList.toggle('hide',n===0);
+}
+function renderNotifList(){
+  var l=document.getElementById('notifList');if(!l)return;
+  l.innerHTML=NOTIFS.map(function(x,i){return '<div class="notifItem'+(x.read?' read':'')+'" onclick="openNotification('+i+')"><span class="ndot"></span><div><b>'+x.title+'</b><div class="small">'+x.body+'</div><div class="small muted">'+x.time+'</div></div></div>';}).join('');
+}
+function openNotifications(){
+  closeNotifs();
+  var o=document.createElement('div');o.id='notifOverlay';o.className='notifOverlay';o.onclick=closeNotifs;
+  var d=document.createElement('div');d.className='notifDrawer';
+  d.innerHTML='<div class="notifHead"><div><h2 style="margin:0">Notifications</h2><div class="small">Live · in-app only</div></div><button class="drillClose" onclick="closeNotifs()">×</button></div><div class="notifList" id="notifList"></div><div style="padding:12px 16px;border-top:1px solid var(--line)"><button class="btn ghost block" onclick="markAllRead()">Mark all as read</button></div>';
+  d.onclick=function(e){e.stopPropagation();};
+  o.appendChild(d);document.body.appendChild(o);renderNotifList();
+}
+function closeNotifs(){var o=document.getElementById('notifOverlay');if(o)o.remove();}
+function openNotification(i){NOTIFS[i].read=true;renderNotifList();updateBell();closeNotifs();render('detail');}
+function markAllRead(){NOTIFS.forEach(function(x){x.read=true;});renderNotifList();updateBell();}
+setInterval(function(){
+  NOTIFS.unshift({title:'Queue updated',body:'A booking in your group queue moved to the next stage',time:'Just now',read:false});
+  if(NOTIFS.length>12)NOTIFS.pop();
+  updateBell();
+  var lm=document.getElementById('liveTime');if(lm)lm.textContent='just now';
+},30000);
+
+var MASK={
+  enabled:true,
+  privileged:['Owner','Admin','CEO'],
+  currentUser:'A. Patil',
+  currentRole:'Sales Executive',
+  groups:[
+    {name:'Sales',override:'inherit'},{name:'Accounts',override:'inherit'},
+    {name:'Data Entry',override:'inherit'},{name:'Back Office',override:'inherit'},
+    {name:'PDI',override:'inherit'},{name:'Management',override:'inherit'},
+    {name:'Admin',override:'unmask'}
+  ],
+  users:[
+    {name:'A. Patil',role:'Sales Executive',group:'Sales',override:'inherit'},
+    {name:'S. Kulkarni',role:'Accounts',group:'Accounts',override:'inherit'},
+    {name:'P. More',role:'Data Entry',group:'Data Entry',override:'inherit'},
+    {name:'R. Shetty',role:'Branch Manager',group:'Management',override:'inherit'},
+    {name:'Admin User',role:'Admin',group:'Admin',override:'inherit'},
+    {name:'CEO',role:'CEO',group:'Management',override:'inherit'},
+    {name:'Owner',role:'Owner',group:'Management',override:'inherit'}
+  ]
+};
+function isPrivileged(){return MASK.privileged.indexOf(MASK.currentRole)>-1;}
+function canSeeContacts(){
+  if(!MASK.enabled) return true;
+  if(isPrivileged()) return true;
+  var u=MASK.users.filter(function(x){return x.name===MASK.currentUser;})[0];
+  if(u&&u.override==='unmask') return true;
+  if(u&&u.override==='mask') return false;
+  if(u){
+    var g=MASK.groups.filter(function(x){return x.name===u.group;})[0];
+    if(g&&g.override==='unmask') return true;
+    if(g&&g.override==='mask') return false;
+  }
+  return false;
+}
+function maskPhone(s){
+  if(!s) return s;
+  var d=String(s).replace(/\D/g,'');
+  return d.length>4?d.slice(0,2)+'••••'+d.slice(-4):'••••';
+}
+function maskEmail(s){
+  if(!s||s.indexOf('@')<0) return s;
+  var p=s.split('@'), n=p[0];
+  return (n.length>2?n.charAt(0)+'•••'+n.charAt(n.length-1):n.charAt(0)+'••')+'@'+p[1];
+}
+function applyMasking(root){
+  root=root||document;
+  root.querySelectorAll('[data-contact]').forEach(function(e){
+    var v=e.getAttribute('data-value')||e.textContent.trim();
+    e.setAttribute('data-value',v);
+    if(canSeeContacts()){
+      e.textContent=v;e.classList.remove('masked');e.removeAttribute('title');
+    }else{
+      e.textContent=e.getAttribute('data-contact')==='email'?maskEmail(v):maskPhone(v);
+      e.classList.add('masked');e.title='Contact details masked for your access level';
+    }
+  });
+}
+function toggleGlobalMask(){if(!isPrivileged())return;MASK.enabled=!MASK.enabled;render('admin');}
+function setOverride(kind,name,val){
+  if(!isPrivileged())return;
+  var arr=kind==='user'?MASK.users:MASK.groups;
+  var x=arr.filter(function(a){return a.name===name;})[0];
+  if(x)x.override=val;
+  render('admin');
+}
+function setViewer(v){
+  var parts=v.split('|');
+  MASK.currentUser=parts[0];MASK.currentRole=parts[1];
+  render(current);
+}
+function overrideButtons(kind,x){
+  return ['inherit','mask','unmask'].map(function(v){
+    var lbl=v==='inherit'?'Inherit':(v==='mask'?'Always mask':'Never mask');
+    return '<button class="btn sm '+(x.override===v?'primary':'ghost')+'" '+(isPrivileged()?'':'disabled')+' onclick="setOverride(\''+kind+'\',\''+x.name+'\',\''+v+'\')">'+lbl+'</button>';
+  }).join(' ');
+}
+function populateAdmin(){
+  var sw=document.getElementById('swGlobal');
+  if(sw){sw.className='switch'+(MASK.enabled?' on':'');sw.disabled=!isPrivileged();}
+  var sel=document.getElementById('viewerSel');
+  if(sel){sel.innerHTML=MASK.users.map(function(u){return '<option value="'+u.name+'|'+u.role+'"'+(u.name===MASK.currentUser?' selected':'')+'>'+u.name+' · '+u.role+'</option>';}).join('');}
+  var vs=document.getElementById('viewerState');
+  if(vs)vs.textContent=MASK.currentUser+' · '+MASK.currentRole+' — contact details are '+(canSeeContacts()?'VISIBLE':'MASKED');
+  var gr=document.getElementById('groupRows');
+  if(gr)gr.innerHTML=MASK.groups.map(function(g){return '<tr><td><b>'+g.name+'</b></td><td>'+overrideButtons('group',g)+'</td><td class="small">'+(g.override==='inherit'?'Follows global + role':(g.override==='mask'?'Always masked':'Never masked'))+'</td></tr>';}).join('');
+  var ur=document.getElementById('userRows');
+  if(ur)ur.innerHTML=MASK.users.map(function(u){return '<tr><td><b>'+u.name+'</b></td><td>'+u.role+' · '+u.group+'</td><td>'+overrideButtons('user',u)+'</td></tr>';}).join('');
+}
+
+var TIPS={
+  'Sign in':'Sign in with your mobile number and password',
+  'New booking':'Create a new booking',
+  '+ New booking':'Create a new booking',
+  '+ Add receipt reference':'Record a receipt already generated in the external system',
+  '+ Add item':'Add an accessory from the catalogue',
+  'Verify':'Mark this receipt as verified — only verified amounts count toward payment',
+  'Reject':'Reject this receipt with a reason',
+  'Verify selected':'Verify the selected receipts',
+  'Approve for Invoicing':'Approve after checking receipts and documents; creates the Data Entry task',
+  'Return for Correction':'Return to the creator with a mandatory reason',
+  'Request Clarification':'Ask the creator for clarification on this booking',
+  'Mark Data Entry Complete':'Requires sales invoice, insurance, Form 21 and accessories invoice',
+  'Send to Accounts for Tax Payment':'Creates the Accounts tax-payment task',
+  'Send to Tax Payment':'Creates the Accounts tax-payment task',
+  'Mark Tax Payment Recorded':'Records tax details and creates the Back Office tax-receipt task',
+  'Mark Tax Receipt Uploaded':'Uploads the tax receipt and enables PDI',
+  'Mark PDI Ready':'Confirm PDI complete; accessory issue is a single confirmation',
+  'Confirm Received':'Mark the HSRP plate as received; photos and comments are optional',
+  'Submit to Accounts':'Submit this booking for Accounts invoicing clearance',
+  'Export CSV':'Download the current report as CSV',
+  '1 · Pending bookings for invoices':'Report 1 — bookings pending across Accounts and Data Entry',
+  '2 · Pending RTO tax payments':'Report 2 — Passing Over uploaded and tax receipt ageing',
+  '3 · Pending HSRP orders':'Report 3 — PDI-ready and HSRP plate-receipt ageing',
+  'Model wise':'Group pending invoices by vehicle model',
+  'Sales exec wise':'Group pending invoices by sales executive',
+  'FIN wise':'Group pending invoices by financier',
+  'Home':'Go to your personal task dashboard',
+  'Bookings':'Go to booking search and list',
+  'My Queue':'Go to your group task queue',
+  'Reports':'Go to management reports',
+  'More':'Profile, notifications and admin settings'
+};
+function applyTips(root){
+  root=root||document;
+  root.querySelectorAll('button').forEach(function(b){
+    var t=(b.textContent||'').trim();
+    if(TIPS[t]) b.dataset.tip=TIPS[t];
+    else if(t) b.dataset.tip=t+' — click to continue';
+    b.title=b.dataset.tip||'';
+  });
+  root.querySelectorAll('[data-key]').forEach(function(c){
+    c.dataset.tip='Show screen: '+c.textContent.trim();
+    c.title=c.dataset.tip;
+  });
+  root.querySelectorAll('.nav,.side-item').forEach(function(e){
+    var t=(e.textContent||'').trim();
+    e.dataset.tip='Go to '+t;
+    e.title=e.dataset.tip;
+  });
+  root.querySelectorAll('.card').forEach(function(c){
+    if(c.dataset.tip) return;
+    var h=c.querySelector('h2,h3,.eyebrow');
+    if(h){c.dataset.tip=h.textContent.trim();c.title=c.dataset.tip;}
+  });
+  root.querySelectorAll('.item,.doc,.kpi').forEach(function(e){
+    if(e.dataset.tip) return;
+    var h=e.querySelector('.id,b,.l');
+    if(h){e.dataset.tip='View details: '+h.textContent.trim();e.title=e.dataset.tip;}
+  });
+  root.querySelectorAll('input,select,textarea').forEach(function(i){
+    var f=i.parentNode, lab=f&&f.querySelector?f.querySelector('label'):null;
+    if(lab){i.dataset.tip=lab.textContent.trim();i.title=i.dataset.tip;}
+  });
+  root.querySelectorAll('*').forEach(function(e){
+    if(e.children.length) return;
+    var t=(e.textContent||'').trim();
+    if(/^YH-BK-\d{4}-\d{4}$/.test(t)){
+      e.classList.add('bidlink');
+      e.dataset.tip='Open booking '+t;
+      e.title=e.dataset.tip;
+    }
+  });
+}
+document.addEventListener('click',function(e){
+  var el=e.target;
+  while(el&&el!==document){
+    if(el.classList&&el.classList.contains('bidlink')){render('detail');return;}
+    el=el.parentNode;
+  }
+});
+
+const order = [
+  ['signin','Sign in'],['home','Home / My tasks'],['list','Booking list'],['detail','Booking detail'],['newbooking','New booking'],['quotes','Quotes / lead search'],
+  ['manager','Manager approval'],['receipts','Accounts approval'],['invoice','Invoice & Insurance'],['accessory','PDI / accessory issue'],
+  ['rto','RTO passing'],['tax','RTO tax payment'],['taxreceipt','Tax receipt (Billing)'],
+  ['hsrp','HSRP order & receipt'],['ready','Ready for Delivery'],['delivered','Delivered'],
+  ['dashboard','Management dashboard'],['reports','Reports'],
+  ['admin','Admin hub'],['adminUsers','Admin · users & groups'],['adminRoles','Admin · permissions'],
+  ['adminBranches','Admin · branches'],['adminMasters','Admin · masters'],['adminWorkflow','Admin · workflow'],['adminSLA','Admin · SLA policy'],
+  ['adminDocs','Admin · document rules'],['adminSettings','Admin · settings'],['adminNotifications','Admin · notifications'],['adminPrivacy','Admin · contact masking'],
+  ['adminAudit','Admin · audit log']
+];
+const navMap = {home:'home',list:'list',receipts:'receipts',reports:'reports',settings:'admin'};
+const stickyMap = {
+  list:'<button class="btn primary">+ New booking</button>',
+  detail:'<button class="btn primary">Record RTO Passing</button><button class="btn">Add remark</button>',
+  receipts:'<button class="btn primary">Verify selected</button><button class="btn">Add remark</button>',
+  manager:'<button class="btn primary">OK to process</button>',
+  invoice:'<button class="btn primary">OK for RTO &amp; PDI</button>',
+  accessory:'<button class="btn primary">Accessories issued</button>',
+  rto:'<button class="btn primary">Send to Tax Payment</button>',
+  tax:'<button class="btn primary">Mark Tax Payment Recorded</button>',
+  taxreceipt:'<button class="btn primary">Mark Tax Receipt Uploaded</button>',
+  hsrp:'<button class="btn primary">Place order / Mark received</button>',
+  ready:'<button class="btn primary">Mark Delivered</button>',
+  hsrp:'<button class="btn primary">Confirm Received</button>',
+  newbooking:'<button class="btn primary">Submit to Accounts</button>'
+};
+let current='list';
+function switchDetailTab(name){
+  document.querySelectorAll('#page .tab').forEach(function(b){b.classList.toggle('active',(b.textContent||'').trim().toLowerCase()===name);});
+  document.querySelectorAll('#page .tabpane').forEach(function(p){p.classList.toggle('active',p.id==='tabpane-'+name);});
+  applyTips(document.getElementById('page'));
+}
+function render(key){
+  current=key;
+  var page=document.getElementById('page');
+  page.innerHTML=S[key]||'';
+  if(['manager','receipts','invoice','accessory','rto','tax','taxreceipt','hsrp'].indexOf(key)>-1) page.insertAdjacentHTML('afterbegin','<div class="liveBar"><span class="liveDot"></span>Live queue · updated <span id="liveTime">just now</span> · changes appear automatically</div>');
+  var stepMap={newbooking:1,manager:2,receipts:3,invoice:4,accessory:5,rto:6,tax:7,taxreceipt:8,hsrp:9,ready:10,delivered:11};
+  if(stepMap[key]) page.insertAdjacentHTML('afterbegin',compactStepper(stepMap[key]));
+  if(key==='home'||key==='list'||key==='reports') page.insertAdjacentHTML('afterbegin',stagePipeline());
+  if(key==='dashboard'){var dp=page.querySelector('#dashPipeline');if(dp)dp.innerHTML=stagePipeline();}
+  if(['home','list','queue','reports','dashboard','adminAudit'].indexOf(key)>-1) page.insertAdjacentHTML('afterbegin',dateRangeBar());
+  if(key==='reports') showReport('invoice','fin');
+  if(key==='detail') showStage(3);
+  if(key==='adminPrivacy') populateAdmin();
+  applyMasking(page);
+  applyTips(page);
+  const st=document.getElementById('sticky');
+  st.innerHTML=stickyMap[key]||'';
+  st.style.display=(stickyMap[key]&&window.innerWidth<960)?'flex':'none';
+  const names=Object.fromEntries(order);
+  document.getElementById('screenTitle').innerHTML='<b>'+names[key]+'</b>';
+  document.querySelectorAll('#picker .chip').forEach(c=>c.classList.toggle('active',c.dataset.key===key));
+  const nk=navMap[key];
+  document.querySelectorAll('[data-nav]').forEach(e=>e.classList.toggle('active',e.dataset.nav===nk));
+  window.scrollTo(0,0);
+}
+document.getElementById('picker').innerHTML='<span class="lbl">Screens</span>'+order.map(o=>'<button class="chip" data-key="'+o[0]+'">'+o[1]+'</button>').join('');
+applyTips(document.getElementById('picker'));
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>render(c.dataset.key)));
+document.querySelectorAll('[data-nav]').forEach(e=>e.addEventListener('click',()=>{if(navMap[e.dataset.nav])render(navMap[e.dataset.nav]);}));
+window.addEventListener('resize',()=>{const st=document.getElementById('sticky');st.style.display=(stickyMap[current]&&window.innerWidth<960)?'flex':'none';});
+render('list');
+updateBell();
+</script>
+</body>
+</html>

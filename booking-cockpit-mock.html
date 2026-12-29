@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Booking · Yash Honda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#CC0000;--brand-soft:#FDECEC;--bg:#F4F5F7;--surface:#FFF;--line:#E4E6EA;--soft:#EEF0F2;--ink:#111827;--body:#374151;--muted:#6B7280;--ok:#16A34A;--ok-soft:#EAF8EF;--amber:#D97706}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:12px/1.3 Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--body);overflow:hidden}
+button{font:inherit;cursor:pointer}
+.app{height:100vh;max-width:1500px;margin:0 auto;background:var(--surface);display:flex;flex-direction:column}
+
+header{height:62px;flex:0 0 62px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);position:relative}
+header:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--brand)}
+.logo{height:34px;width:auto}
+.id{font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.meta{font-size:12px;color:var(--muted)}
+.spacer{flex:1}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 9px;font-size:10px;font-weight:700}
+.badge i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.badge.red{background:var(--brand-soft);color:var(--brand)}
+.badge.green{background:var(--ok-soft);color:var(--ok)}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}
+.fsbtn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:2px 6px;font-size:10px;font-weight:700}
+.fsbtn:hover{background:var(--brand);color:#fff}
+
+.lower{flex:0 0 auto;display:flex;flex-direction:column;transform-origin:top left;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:0 0 60px;padding:8px 10px;background:var(--surface);border-top:1px solid var(--line)}
+.tabbtn{border:0;border-radius:7px;background:var(--soft);font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;padding:8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabbtn:hover,.tabbtn.sel{background:var(--brand);color:#fff}
+.app{overflow:hidden}
+.top{flex:0 0 auto;padding:7px 12px 6px;border-bottom:1px solid var(--line);background:var(--surface)}
+.snap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.sc{border:1px solid var(--line);border-radius:8px;padding:5px 8px;text-align:center;background:#FCFCFD;cursor:pointer;transition:.16s}
+.sc:hover{border-color:var(--brand);background:var(--brand-soft);transform:translateY(-1px)}
+.pc{cursor:pointer;transition:.16s}
+.pc:hover{background:var(--brand-soft);color:var(--brand)}
+.sc .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.sc .v{font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .d{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc.hot .v{color:var(--amber)}
+.pay{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:6px}
+.pc{background:var(--surface);padding:4px;text-align:center}
+.pc .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.pc .v{font-size:18px;font-weight:700;color:var(--ink)}
+
+.phases{flex:0 0 auto;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:7px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.phase{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 5px 4px;text-align:center;cursor:pointer;transition:.18s;min-width:0}
+.phase:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(17,24,39,.07)}
+.phase .num{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;margin:0 auto 3px;font-size:9px;font-weight:800;background:var(--soft);color:var(--muted)}
+.phase .name{font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phase .hint{font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phase.done{border-color:#CFEADB;background:#F7FCF9}
+.phase.done .num{background:var(--ok);color:#fff}.phase.done .hint{color:var(--ok)}
+.phase.active{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px rgba(204,0,0,.07)}
+.phase.active .num{background:var(--brand);color:#fff}.phase.active .name,.phase.active .hint{color:var(--brand)}
+.phase.pending{background:var(--surface)}
+.phase.sel{outline:2px solid var(--brand);outline-offset:1px}
+.phase .tag{position:absolute;top:3px;right:4px;width:5px;height:5px;border-radius:50%}
+.phase.done .tag{background:var(--ok)}.phase.active .tag{background:var(--brand)}.phase.pending .tag{background:#C6CBD2}
+
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:8px;padding:8px 12px}
+.left,.right{min-height:0;display:flex;flex-direction:column;gap:6px}
+.strip{flex:0 0 auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 9px;display:flex;align-items:center;gap:10px}
+.strip h1{margin:0;font-size:14px;color:var(--ink)}
+.strip .sub{font-size:11px;color:var(--muted)}
+.kv{font-size:11px;color:var(--muted)}.kv b{color:var(--ink)}
+.gate{flex:0 0 auto;display:flex;align-items:center;gap:9px;background:var(--brand-soft);border:1px solid #F4CFD2;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:700;color:var(--brand)}
+.gate.ok{background:var(--ok-soft);border-color:#CDEDD9;color:var(--ok)}
+.gate .bar{height:5px;width:90px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden}
+.gate .bar i{display:block;height:100%;background:currentColor}
+.gate .go{margin-left:auto;border:0;border-radius:6px;padding:4px 9px;font-size:9px;font-weight:800;background:var(--brand);color:#fff}
+.gate.ok .go{background:var(--ok)}
+.gate .go:disabled{opacity:.4;cursor:not-allowed}
+.gridwrap{flex:1;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.gridhead{flex:0 0 auto;padding:5px 9px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.gridhead b{font-size:11px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{background:var(--soft);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:6px 4px;text-align:center}
+td{border-top:1px solid var(--soft);padding:7px 4px;text-align:center;font-size:12px;vertical-align:middle}
+td.doc{text-align:left;padding-left:8px}
+.b{color:var(--ink);font-weight:700;font-size:12px}.s{font-size:10px;color:var(--muted)}
+.mini{border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:5px 7px;font-size:11px;font-weight:700;color:var(--body);transition:.15s}
+.mini:hover{background:var(--brand);border-color:var(--brand);color:#fff;transform:translateY(-1px)}
+.mini.ico{width:32px;height:32px;padding:0;font-size:16px;line-height:1;display:inline-grid;place-items:center}
+.mini.ico.ok{color:var(--ok);border-color:#CFEADB}
+.mini.ico.del{color:#C62828;border-color:#F4CFD2}
+.acts{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
+.mini.ico svg{display:block}
+.mini.ok:hover{background:var(--ok);border-color:var(--ok)}
+.dotok{color:var(--ok);font-weight:800}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 9px;min-height:0;display:flex;flex-direction:column}
+.panel h2{margin:0 0 5px;font-size:11px;color:var(--ink)}
+.scroll{overflow:auto;min-height:0;flex:1;padding-right:3px}
+.update{border-left:2px solid var(--brand);padding:3px 0 4px 7px;margin-bottom:5px}
+.update b{font-size:12px;color:var(--ink)}.update span{display:block;font-size:10px;color:var(--muted)}
+.comment{border-bottom:1px solid var(--soft);padding:4px 0;font-size:12px}
+.comment .row{display:flex;align-items:center;gap:4px}.comment .row b{flex:1}.comment span{display:block;color:var(--muted);font-size:9px}
+.cbtn{border:0;background:var(--soft);border-radius:4px;padding:1px 5px;font-size:8px}.cbtn:hover{background:var(--brand);color:#fff}
+.hintline{font-size:8px;color:var(--muted);margin:-2px 0 5px}
+input.note{width:100%;border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:10px;min-height:26px}
+.add{margin-top:4px;width:100%;padding:5px;background:var(--brand);border:0;border-radius:6px;color:#fff;font-size:10px;font-weight:700}
+.toast{position:fixed;right:14px;bottom:14px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:7px;font-size:10px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:translateY(0)}
+.app.fs-1 .top{padding:5px 9px}.app.fs-1 .main{padding:6px 9px}
+.app.fs-2 .top{padding:3px 7px}.app.fs-2 .sc{padding:3px 4px}
+.app.fs-2 .phases{padding:4px 7px}.app.fs-2 .phase{padding:3px}
+.app.fs-2 .main{padding:5px 7px;gap:5px}.app.fs-2 td{padding:4px 3px}.app.fs-2 th{padding:4px 3px}
+.app.fs-2 .pay{margin-top:3px}
+.app.fs-3 .top{padding:2px 6px}.app.fs-3 .sc{padding:2px 3px}.app.fs-3 .sc .d{display:none}
+.app.fs-3 .pay{margin-top:2px}.app.fs-3 .phases{padding:2px 6px}.app.fs-3 .phase{padding:2px}
+.app.fs-3 .phase .hint{display:none}.app.fs-3 .main{padding:3px 6px;gap:4px}
+.app.fs-3 td{padding:3px 2px}.app.fs-3 th{padding:3px 2px}.app.fs-3 .strip{padding:3px 6px}
+.app.fs-4 .top{padding:1px 5px}.app.fs-4 .sc{padding:1px 2px}.app.fs-4 .sc .d{display:none}
+.app.fs-4 .pay{margin-top:1px}.app.fs-4 .pc{padding:1px}.app.fs-4 .phases{padding:1px 5px}
+.app.fs-4 .phase{padding:1px}.app.fs-4 .phase .hint{display:none}
+.app.fs-4 .main{padding:2px 5px;gap:3px}.app.fs-4 td{padding:2px 1px}.app.fs-4 th{padding:2px 1px}
+.app.fs-4 .strip{padding:2px 5px}.app.fs-4 .panel{padding:3px 4px}.app.fs-4 .hintline{display:none}
+.app.xxl .main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:4px;padding:3px 5px}
+.app.xxl .right{flex-direction:row;gap:5px}
+.app.xxl .right>.panel{flex:1 1 50%;min-height:70px}
+.app.xxl .right .hintline{display:none}
+.app.xxl .sc .d{display:none}.app.xxl .sc{padding:2px 3px}
+.app.xxl .phases{padding:2px 5px}.app.xxl .phase{padding:2px}.app.xxl .phase .hint{display:none}
+.app.xxl .pay{margin-top:2px}.app.xxl .pc{padding:1px}.app.xxl .pc .l{display:none}
+.app.xxl .strip{padding:2px 5px}.app.xxl .strip .kv{display:none}
+.app.xxl td{padding:3px 2px}.app.xxl th{padding:3px 2px}
+.app.xxl .s{display:none}
+.modal{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.sheet{width:100%;max-width:620px;max-height:82vh;background:var(--surface);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.24);display:flex;flex-direction:column;animation:pop .18s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.sheet header{height:auto;flex:none;padding:12px 14px;border-bottom:1px solid var(--line)}
+.sheet h2{margin:0;font-size:14px;color:var(--ink)}
+.sheet .body{padding:12px 14px;overflow:auto;min-height:0}
+.sheet .close{background:var(--brand);color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:11px;font-weight:700}
+.mrow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--soft);font-size:11px}
+.mrow span{color:var(--muted)}.mrow b{color:var(--ink);text-align:right}
+.mcard{border:1px solid var(--line);border-radius:8px;padding:9px;margin-bottom:8px;background:#FCFCFD}
+.mcard h3{margin:0 0 5px;font-size:11px;color:var(--ink)}
+.btnx{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:9px 11px;margin-bottom:7px;font-size:12px;font-weight:700;color:var(--ink)}
+.btnx:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+@media(max-width:1050px){body{overflow:auto}.app{height:auto;min-height:100vh}.snap{grid-template-columns:repeat(3,1fr)}.phases{grid-template-columns:repeat(4,1fr)}.main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header>
+  <img class="logo" src="honda-logo.svg" alt="Honda">
+  <div><div class="id">YH-BK-2611-0001</div><div class="meta">Hadapsar RedWing · RedWing</div></div>
+  <span class="badge green"><i></i>Manager approved</span><span class="badge red"><i></i>Cleared for invoice</span>
+  <div class="spacer"></div>
+  <span style="font-size:9px">● <span style="color:var(--ok)">done</span> ● <span style="color:var(--brand)">active</span> ● <span style="color:#9AA0A8">pending</span></span>
+  <button class="fsbtn" style="font-size:10px" title="Default size" onclick="setSize('default')">A</button><button class="fsbtn" style="font-size:18px" title="Large size" onclick="setSize('large')">A+</button>
+  <span class="avatar">RS</span>
+ </header>
+
+ <div class="lower" id="lower">
+ <div class="top">
+   <div class="snap">
+    <div class="sc" onclick="showCustomer()"><div class="l">Customer</div><div class="v">R. Deshmukh</div><div class="d">98765 43210</div></div>
+    <div class="sc" onclick="showBooking()"><div class="l">Booking date</div><div class="v">14 Nov 2026</div><div class="d">10:24 IST</div></div>
+    <div class="sc hot" onclick="showAgeing()"><div class="l">Ageing</div><div class="v">6 days</div><div class="d">since booking</div></div>
+    <div class="sc" onclick="showVehicle()"><div class="l">Vehicle</div><div class="v">Activa 6G</div><div class="d">Pearl White</div></div>
+    <div class="sc" onclick="showSales()"><div class="l">Sales exec</div><div class="v">A. Patil</div><div class="d">Owned</div></div>
+    <div class="sc" onclick="showPending()"><div class="l">Pending with</div><div class="v">Back Office</div><div class="d">RTO passing</div></div>
+   </div>
+   <div class="pay">
+    <div class="pc" onclick="showPrice()"><div class="l">Total due</div><div class="v">₹2,14,800</div></div>
+    <div class="pc" onclick="showVerified()"><div class="l">Verified</div><div class="v">₹2,14,800</div></div>
+    <div class="pc" onclick="showOutstanding()"><div class="l">Outstanding</div><div class="v">₹0</div></div>
+    <div class="pc" onclick="showRecorded()"><div class="l">Recorded</div><div class="v">₹2,14,800</div></div>
+    <div class="pc" onclick="showExcess()"><div class="l">Excess</div><div class="v">₹0</div></div>
+   </div>
+ </div>
+
+ <div class="phases" id="phases"></div>
+
+ <div class="main">
+  <div class="left">
+   <div class="strip"><div><h1 id="viewTitle">VIEW · RTO</h1><div class="sub" id="viewSub">Passing number recorded</div></div><div class="spacer"></div><div class="kv">Owner <b id="viewOwner">RTO</b></div><div class="kv">Items <b id="viewCount">3</b></div><span class="badge red"><i></i>ACTIVE VIEW</span></div>
+   <div class="gate" id="gate"></div>
+   <div class="gridwrap">
+    <div class="gridhead"><b>Documents &amp; phase actions</b><span class="s">All details on one screen · no tabs</span></div>
+    <div style="overflow:auto;flex:1;min-height:0"><table>
+     <colgroup><col style="width:28%"><col style="width:26%"><col style="width:16%"><col style="width:30%"></colgroup>
+     <thead><tr><th>Document</th><th>Actions</th><th>Approve</th><th>Comments</th></tr></thead>
+     <tbody id="gridRows"></tbody>
+    </table></div>
+   </div>
+  </div>
+  <div class="right">
+   <div class="panel" style="flex:0 0 auto"><h2>Phase update</h2><div class="update"><b id="updTitle">Passing number recorded</b><span id="updText">RTO · 3 items</span></div><div class="update"><b>Customer call</b><span>Called Tomm · choice number shared</span></div></div>
+   <div class="panel" style="flex:1"><h2>Comments</h2><div class="hintline">Customer can add, edit and remove comments</div><div class="scroll" id="comments"></div><input class="note" id="noteInput" placeholder="Add a comment…"><button class="add" id="addNote">ADD COMMENT</button></div>
+   </div>
+   </div>
+   </div>
+  <div class="tabs">
+   <button class="tabbtn sel" onclick="nav('Home')">⌂ Home</button>
+   <button class="tabbtn" onclick="nav('Bookings')">▤ Bookings</button>
+   <button class="tabbtn" onclick="nav('My Queue')">◫ Queue</button>
+   <button class="tabbtn" onclick="nav('Reports')">▦ Reports</button>
+   <button class="tabbtn" onclick="nav('Admin')">⚙ Admin</button>
+   <button class="tabbtn" onclick="nav('Profile')">◉ Profile</button>
+  </div>
+   </div>
+   <div class="modal" id="modal" onclick="closeModal(event)">
+  <div class="sheet" id="sheet">
+   <header><h2 id="modalTitle">Details</h2><div class="spacer"></div><button class="close" onclick="closeModal()">CLOSE</button></header>
+   <div class="body" id="modalBody"></div>
+  </div>
+ </div>
+ <div class="toast" id="toast"></div>
+
+<script>
+const views=[
+ {n:1,name:'CREATE',hint:'2 of 3 documents verified',owner:'Sales / Customer',docs:[{name:'PAN CARD',sub:'PAN card scan',state:'ok',comment:'Verified · 14 Nov'},{name:'AADHAAR CARD',sub:'Aadhaar card scan',state:'ok',comment:'Verified · 14 Nov'},{name:'ELECTRICITY BILL',sub:'Electricity bill',state:'wait',comment:'Upload pending'},{name:'WATER BILL',sub:'Water bill',state:'wait',comment:'Upload pending'}]},
+ {n:2,name:'RECEIPTS',hint:'3 receipts · 2 verified',owner:'Accounts',docs:[{name:'RCP-88231',sub:'₹50,000 · Cash',state:'ok',comment:'Verified'},{name:'RCP-88410',sub:'₹1,01,600 · UPI',state:'ok',comment:'Verified'},{name:'RCP-88522',sub:'₹44,800 · Bank transfer',state:'wait',comment:'Awaiting verification'}]},
+ {n:3,name:'DOCUMENTS',hint:'4 of 4 uploaded',owner:'Invoice Dept',docs:[{name:'Sales invoice',sub:'Sales invoice.pdf',state:'ok',comment:'Verified by accounts'},{name:'Insurance',sub:'Insurance.pdf',state:'ok',comment:'Uploaded'},{name:'Form 21',sub:'Form 21.pdf',state:'ok',comment:''},{name:'Accessories invoice',sub:'Accessories invoice.pdf',state:'ok',comment:''},{name:'Identity and address documents',sub:'PAN, Aadhaar, electricity and water bill',state:'ok',comment:'Consent recorded'}]},
+ {n:4,name:'ACCOUNTS',hint:'Cleared for invoice',owner:'Accounts',docs:[{name:'Receipt verification',sub:'3 references',state:'ok',comment:'All verified'},{name:'Invoice approval',sub:'OK for invoice',state:'ok',comment:'Approved 16 Nov'},{name:'Tax payment',sub:'RTO tax',state:'wait',comment:'Pending'},{name:'Tax receipt',sub:'Proof upload',state:'wait',comment:'Pending'}]},
+ {n:5,name:'RTO',hint:'Passing number recorded',owner:'RTO',docs:[{name:'RTO passing number',sub:'RT-88213',state:'ok',comment:'Choice number'},{name:'RTO passing document',sub:'Passing Over.pdf',state:'wait',comment:'Called Tomm'},{name:'RTO completion document',sub:'RTO done.pdf',state:'wait',comment:'Awaiting upload'}]},
+ {n:6,name:'PDI',hint:'Accessories pending',owner:'Store Keeper',docs:[{name:'Accessories list',sub:'Helmet · Seat cover',state:'wait',comment:'Check items'},{name:'Technician',sub:'Technician name',state:'wait',comment:'Not recorded'},{name:'PDI inspection',sub:'Inspection status',state:'wait',comment:'Pending'}]},
+ {n:7,name:'HSRP',hint:'Not ordered',owner:'RTO',docs:[{name:'HSRP order',sub:'Order number',state:'wait',comment:'Not placed'},{name:'Number plate front photo',sub:'Photo (optional)',state:'wait',comment:'—'},{name:'Number plate back photo',sub:'Photo (optional)',state:'wait',comment:'—'}]},
+ {n:8,name:'DELIVERY',hint:'Ready for delivery',owner:'Sales',docs:[{name:'Ready for delivery',sub:'PDI + HSRP complete',state:'ok',comment:'Ready'},{name:'Delivery date',sub:'Handover date',state:'wait',comment:'Not delivered'},{name:'Handover note',sub:'Remarks',state:'wait',comment:'—'}]}
+];
+const viewStatus={1:'done',2:'done',3:'done',4:'done',5:'active',6:'pending',7:'pending',8:'pending'};
+const comments={
+ 1:[{t:'Customer identity verified',s:'Sales · 14 Nov 10:24'}],
+ 2:[{t:'Bank transfer receipt under review',s:'Accounts · 20 Nov 09:18'}],
+ 3:[{t:'All four invoice documents uploaded',s:'Invoice Dept · 19 Nov 16:22'}],
+ 4:[{t:'Called accounts for approval',s:'Sales · 20 Nov 11:40'}],
+ 5:[{t:'CALLED TOMM',s:'Back Office · 20 Nov 14:12'},{t:'CHOICE NUMBER shared by customer',s:'Sales · 20 Nov 11:40'},{t:'Passing number RT-88213 recorded',s:'RTO · 20 Nov 10:05'}],
+ 6:[{t:'Technician yet to be assigned',s:'Store Keeper · 20 Nov'}],
+ 7:[{t:'HSRP order not placed',s:'RTO · 20 Nov'}],
+ 8:[{t:'Customer informed of readiness',s:'Sales · 20 Nov'}]
+};
+let sel=5,sizeMode='default';
+function setSize(mode){
+ sizeMode=mode;
+ const app=document.querySelector('.app'),lower=document.getElementById('lower');
+ app.style.zoom='1';app.style.height='100vh';app.classList.remove('xxl');
+ const z=mode==='default'?1.1:1.3;
+ lower.style.zoom=String(z);
+ lower.style.height='calc((100vh - 122px) / '+z+')';
+ toast(mode==='default'?'Default size':'Large size');
+}
+function openModal(title,html){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=html;document.getElementById('modal').classList.add('open')}
+function closeModal(e){if(e&&e.target!==document.getElementById('modal'))return;document.getElementById('modal').classList.remove('open')}
+const rows=(arr)=>arr.map(([k,v])=>`<div class="mrow"><span>${k}</span><b>${v}</b></div>`).join('');
+const receiptRows=(only)=>{const all=[['RCP-88231','14 Nov','₹50,000','Cash','Verified'],['RCP-88410','15 Nov','₹1,01,600','UPI','Verified'],['RCP-88522','19 Nov','₹44,800','Bank transfer','Pending']];const list=only==='verified'?all.filter(r=>r[4]==='Verified'):only==='pending'?all.filter(r=>r[4]!=='Verified'):all;return `<table style="width:100%;font-size:10px"><thead><tr><th>Ref</th><th>Date</th><th>Amount</th><th>Mode</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</tbody></table>`};
+function showCustomer(){openModal('Customer profile',rows([['Name','R. Deshmukh'],['Mobile','98765 43210'],['Email','r.deshmukh@example.com'],['Address','Flat 4, Lake View, Pune'],['City / PIN','Pune · 411028'],['PAN','ABCDE1234F'],['Aadhaar','•••• •••• 4321'],['Consent','Recorded · 14 Nov']])+'<div class="mcard"><h3>Quotations</h3><div class="small">Retrieved from the separate quotation system · read-only</div>'+rows([['QT-2610-0042','₹1,12,800 · converted'],['QT-2609-0031','₹1,08,400 · expired']])+'</div><div class="mcard"><h3>Terms &amp; conditions</h3><div class="small">Customer consent for document storage recorded. Sales invoice terms apply.</div></div>')}
+function showBooking(){openModal('Booking details',rows([['Booking no.','YH-BK-2611-0001'],['Booking date','14 Nov 2026 · 10:24 IST'],['Created by','A. Patil · Sales'],['Branch','Hadapsar RedWing'],['Business line','RedWing'],['State','Submitted'],['Current view','RTO · Passing number recorded']])+'<div class="mcard"><h3>Booking image / scan</h3><div class="small">Scanned booking form and customer photographs are stored privately. Sample reference: booking-form-0001.pdf</div></div>')}
+function showAgeing(){openModal('Ageing &amp; workflow',rows([['Booking age','6 days'],['Created','14 Nov 2026'],['Current activity','RTO'],['Chassis last 4','4821']])+'<div class="mcard"><h3>Stage-wise updates</h3>'+views.map(v=>`<div class="mrow"><span>${String(v.n).padStart(2,'0')} · ${v.name}</span><b>${v.hint}</b></div>`).join('')+'</div>')}
+function showVehicle(){openModal('Vehicle details',rows([['Model','Activa 6G'],['Colour','Pearl White'],['Variant','Standard'],['Model code','ACT6G-STD'],['Ex-showroom','₹1,96,400'],['Chassis last 4','4821'],['Engine no.','Pending at RTO']]))}
+function showSales(){openModal('Sales executive',rows([['Name','A. Patil'],['Mobile','9767724244'],['Role','Sales Executive'],['Groups','Sales'],['Branch scope','Hadapsar RedWing · Phursungi'],['Booking ownership','Owned']]))}
+function showPending(){openModal('Pending with',rows([['Group','Back Office'],['Activity','RTO passing'],['Current task','Record passing number &amp; document'],['SLA','48 hours'],['Queue items','3 bookings']]))}
+function showPrice(){openModal('Price breakup',rows([['Ex-showroom price','₹1,96,400'],['Insurance','₹5,000'],['STD accessories','₹8,400'],['Optional accessories','₹2,000'],['RSA','₹199'],['Extended warranty','₹299'],['Helmets','₹899'],['HP charges','₹500'],['Total due','₹2,14,800']]))}
+function showVerified(){openModal('Verified receipts',`<div class="mcard"><h3>Verified &amp; paid</h3>${receiptRows('verified')}</div><div class="mcard"><h3>Pending / due</h3>${receiptRows('pending')}</div>`)}
+function showOutstanding(){openModal('Outstanding',rows([['Total due','₹2,14,800'],['Verified','₹2,14,800'],['Outstanding','₹0'],['Next action','None — fully paid']])+'<div class="mcard"><h3>Pending receipts</h3>'+receiptRows('pending')+'</div>')}
+function showRecorded(){openModal('All receipts',receiptRows('all')+rows([['Recorded total','₹2,14,800'],['Receipt count','3']]))}
+function showExcess(){openModal('Excess payment',rows([['Recorded','₹2,14,800'],['Total due','₹2,14,800'],['Excess','₹0'],['Adjustments','None recorded']])+'<div class="mcard"><h3>Note</h3><div class="small">Excess amounts are informational only; no refund workflow in this release.</div></div>')}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1500)}
+function nav(label){document.querySelectorAll('.tabbtn').forEach(b=>b.classList.toggle('sel',b.textContent.includes(label)));toast(label)}
+function phaseCards(){document.getElementById('phases').innerHTML=views.map(p=>`<div class="phase ${viewStatus[p.n]} ${sel===p.n?'sel':''}" onclick="selectView(${p.n})"><span class="tag"></span><div class="num">${p.n}</div><div class="name">${p.name}</div><div class="hint">${p.hint}</div></div>`).join('')}
+function grid(){document.getElementById('gridRows').innerHTML=views[sel-1].docs.map((d,i)=>`<tr><td class="doc"><div class="b">${d.name}</div><div class="s">${d.sub}</div></td><td><div class="acts"><button class="mini ico" title="Upload" onclick="act('Uploaded ${d.name}')">↑</button><button class="mini ico" title="View" onclick="act('Opened ${d.name}')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5 10 6.5 10 6.5-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="mini ico" title="Download" onclick="act('Downloading ${d.name}')">↓</button><button class="mini ico" title="Edit" onclick="act('Edit ${d.name}')">✎</button><button class="mini ico del" title="Delete" onclick="act('Removed ${d.name}')">✕</button></div></td><td>${d.state==='ok'?'<span class="dotok">✓ APPROVED</span>':`<button class="mini ico ok" title="Approve" onclick="approve(${i})">✓</button>`}</td><td><span class="s">${d.comment||'—'}</span></td></tr>`).join('')}
+function commentList(){document.getElementById('comments').innerHTML=(comments[sel]||[]).map((c,i)=>`<div class="comment"><div class="row"><b>${c.t}</b><button class="cbtn" onclick="editComment(${i})">EDIT</button><button class="cbtn" onclick="delComment(${i})">DEL</button></div><span>${c.s}</span></div>`).join('')}
+function selectView(n){sel=n;phaseCards();grid();gate();commentList();const p=views[n-1];document.getElementById('viewTitle').textContent='VIEW · '+p.name;document.getElementById('viewSub').textContent=p.hint;document.getElementById('viewOwner').textContent=p.owner;document.getElementById('viewCount').textContent=p.docs.length;document.getElementById('updTitle').textContent=p.hint;document.getElementById('updText').textContent=p.owner+' · '+p.docs.length+' items'}
+function gate(){
+ const el=document.getElementById('gate');
+ if(sel!==1){el.style.display='none';return}
+ const ok=views[0].docs.filter(d=>d.state==='ok').length;
+ const cleared=ok>=3;
+ el.style.display='flex';
+ el.className='gate'+(cleared?' ok':'');
+ el.innerHTML=`<span>□ CREATE GATE · minimum 3 of 4 documents required</span><span class="bar"><i style="width:${Math.min(100,ok/3*100)}%"></i></span><span>${ok} of 3 verified</span><button class="go" ${cleared?'':'disabled'} onclick="proceed()">${cleared?'PROCEED →':'LOCKED'}</button>`;
+}
+function proceed(){toast('CREATE level cleared · booking moved to Receipts')}
+function act(m){toast(m)}
+function approve(i){const d=views[sel-1].docs[i];d.state='ok';d.comment='Verified just now';views[sel-1].hint=views[sel-1].hint.replace(/^\d+ of 3/,String(views[sel-1].docs.filter(x=>x.state==='ok').length)+' of 3');phaseCards();grid();gate();commentList();toast('Verified '+d.name)}
+function editComment(i){const c=comments[sel][i],v=prompt('Edit comment',c.t);if(v!==null&&v.trim()){c.t=v.trim();c.s=c.s.replace(/ · .*/,'')+' · edited just now';commentList();toast('Comment updated')}}
+function delComment(i){comments[sel].splice(i,1);commentList();toast('Comment removed')}
+document.getElementById('addNote').onclick=()=>{const el=document.getElementById('noteInput');if(!el.value.trim())return;comments[sel]=comments[sel]||[];comments[sel].unshift({t:el.value.trim(),s:'You · just now'});el.value='';commentList();toast('Comment added')};
+setSize('default');phaseCards();grid();gate();commentList();
+</script>
+</body>
+</html>

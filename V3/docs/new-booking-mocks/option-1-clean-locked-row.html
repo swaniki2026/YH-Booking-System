@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Option 1 · Clean Locked Row</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #eef2f6; padding: 32px 16px; color: #0f172a; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .tag { display: inline-block; background: #0f172a; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 20px; box-shadow: 0 10px 28px rgba(15,23,42,0.06); }
+    .hdr { font-size: 12px; font-weight: 800; color: #b91c1c; text-transform: uppercase; letter-spacing: 0.6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 14px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .span2 { grid-column: span 2; }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+    select, input { width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; padding: 0 10px; font-size: 13.5px; font-weight: 600; color: #0f172a; }
+    .ro { background: #e2e8f0; color: #1e293b; border-color: #cbd5e1; font-variant-numeric: tabular-nums; cursor: not-allowed; }
+    .ro-total { background: #fee2e2; color: #991b1b; border-color: #fca5a5; font-weight: 800; }
+    .row2 { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1; }
+    .hint { font-size: 11.5px; color: #64748b; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="tag">OPTION 1 · CLEAN LOCKED ROW</span>
+    <div class="card">
+      <div class="hdr">Model Master Selection (Auto-Fills Pricing)</div>
+      <div class="grid4">
+        <div class="span2">
+          <label>Select Model from Master (Type to Search)</label>
+          <select id="model" onchange="calc()">
+            <option value="act">Activa 110 STD (ACT110STD)</option>
+            <option value="uni">Unicorn (UNICORN)</option>
+            <option value="cb" selected>CB 350C Spl. Edition (CB350CSE)</option>
+          </select>
+        </div>
+        <div>
+          <label>RTO Passing Type</label>
+          <select id="rto" onchange="calc()">
+            <option value="ind">Individual RTO</option>
+            <option value="comp">Company RTO</option>
+            <option value="bh">BH Passing</option>
+          </select>
+        </div>
+        <div>
+          <label>Colour</label>
+          <select><option>Matte Axis Grey</option><option>Pearl Igneous Black</option><option>Rebel Red</option></select>
+        </div>
+      </div>
+
+      <div class="grid4 row2">
+        <div>
+          <label>🔒 Ex-Showroom (Auto)</label>
+          <input id="vEx" class="ro" readonly />
+        </div>
+        <div>
+          <label>🔒 RTO Price (Auto)</label>
+          <input id="vRto" class="ro" readonly />
+        </div>
+        <div>
+          <label>🔒 Insurance (Auto)</label>
+          <input id="vIns" class="ro" readonly />
+        </div>
+        <div>
+          <label>🔒 Base Subtotal (Ex+RTO+Ins)</label>
+          <input id="vTot" class="ro ro-total" readonly />
+        </div>
+      </div>
+      <div class="hint">Best if you want the exact same classic form-box look as the rest of the New Booking screen.</div>
+    </div>
+  </div>
+  <script>
+    const M = {
+      act: { ex: 78301, ins: 6997, ind: 9385, comp: 23462, bh: 3285 },
+      uni: { ex: 115554, ins: 12790, ind: 13565, comp: 31000, bh: 4750 },
+      cb:  { ex: 204700, ins: 14708, ind: 25655, comp: 48500, bh: 8200 }
+    };
+    const f = n => "₹" + n.toLocaleString("en-IN");
+    function calc() {
+      const m = M[document.getElementById("model").value];
+      const r = m[document.getElementById("rto").value];
+      document.getElementById("vEx").value = f(m.ex);
+      document.getElementById("vRto").value = f(r);
+      document.getElementById("vIns").value = f(m.ins);
+      document.getElementById("vTot").value = f(m.ex + r + m.ins);
+    }
+    calc();
+  </script>
+</body>
+</html>

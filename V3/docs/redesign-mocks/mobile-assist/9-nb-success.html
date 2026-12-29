@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mobile New Booking · 5 — Confirmation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #eef1f5; font-family: "Figtree", -apple-system, BlinkMacSystemFont, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 14px; color: #111827; -webkit-font-smoothing: antialiased; }
+    .nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .nav a { text-decoration: none; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 99px; background: #fff; color: #475569; border: 1px solid #e2e8f0; }
+    .nav a.active { background: #c80025; color: #fff; border-color: #c80025; }
+    .phone { width: 390px; min-height: 760px; background: #f7f8fa; border-radius: 34px; border: 8px solid #111827; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(15,23,42,.22); }
+    .body { padding: 28px 18px 18px; flex: 1; display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; }
+    .ok-ring {
+      width: 72px; height: 72px; border-radius: 50%; background: #dcfce7; color: #166534;
+      display: grid; place-items: center; font-size: 36px; font-weight: 700; border: 2px solid #86efac;
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.015em; }
+    .sub { font-size: 14px; color: #64748b; margin-top: -8px; }
+    .bk-badge {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px 16px; width: 100%;
+      text-align: left; display: flex; flex-direction: column; gap: 8px;
+    }
+    .b-row { display: flex; justify-content: space-between; font-size: 13.5px; }
+    .b-row span { color: #64748b; }
+    .b-row strong { color: #111827; }
+    .code {
+      font-size: 14px; font-weight: 700; color: #c80025; background: #fdf2f4;
+      border: 1px solid #fecdd3; border-radius: 8px; padding: 5px 10px; text-align: center;
+    }
+    .acts { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+    .btn {
+      width: 100%; height: 48px; border-radius: 12px; font-family: inherit; font-size: 15px;
+      font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn.red { background: #c80025; color: #fff; }
+    .btn.green { background: #166534; color: #fff; }
+    .btn.ghost { background: #fff; color: #334155; border: 1px solid #e5e7eb; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="5-nb-entry.html">1. Staff Home</a>
+    <a href="6-nb-vehicle.html">2. Vehicle</a>
+    <a href="7-nb-customer.html">3. Customer</a>
+    <a href="8-nb-payment.html">4. Payment</a>
+    <a class="active" href="9-nb-success.html">5. Confirmation</a>
+  </nav>
+
+  <div class="phone">
+    <div class="body">
+      <div class="ok-ring">✓</div>
+      <h1>Booking Created!</h1>
+      <div class="sub">Synced live to Yash Honda CRM &amp; Cockpit</div>
+
+      <div class="bk-badge">
+        <div class="code">DEC-0618-DESHMUKH</div>
+        <div class="b-row"><span>Customer</span><strong>Rohan Deshmukh</strong></div>
+        <div class="b-row"><span>Mobile</span><strong>98220 44123</strong></div>
+        <div class="b-row"><span>Vehicle</span><strong>Activa 125 Smart · Grey</strong></div>
+        <div class="b-row"><span>Branch / Passing</span><strong>Hadapsar RW · MH-61</strong></div>
+        <div class="b-row"><span>Total On-Road</span><strong>₹1,22,036</strong></div>
+      </div>
+
+      <div class="acts">
+        <a class="btn red" href="1-landing-and-guide.html">📷 Scan KYC Docs Now</a>
+        <a class="btn green" href="#">💬 Send WhatsApp KYC Link</a>
+        <a class="btn ghost" href="5-nb-entry.html">Done · Back to Search</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

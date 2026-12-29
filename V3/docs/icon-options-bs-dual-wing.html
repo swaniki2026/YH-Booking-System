@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Yash Honda — 5 BigWing × RedWing "BS" Icons</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Figtree', system-ui, sans-serif; background: #f4f5f7; color: #0f172a; padding: 28px 24px 48px; }
+  .wrap { max-width: 1140px; margin: 0 auto; }
+  h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { color: #64748b; font-size: 13.5px; margin-top: 4px; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 16px; }
+  .card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px 16px 16px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.04);
+  }
+  .big-icon { width: 128px; height: 128px; border-radius: 28px; overflow: hidden; box-shadow: 0 10px 24px rgba(15,23,42,0.18); position: relative; }
+  .big-icon svg, .sz-48 svg, .sz-32 svg, .sz-16 svg { width: 100%; height: 100%; display: block; }
+  .num { font-size: 11px; font-weight: 700; color: #c80025; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 14px; }
+  .title { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .desc { font-size: 12px; color: #64748b; line-height: 1.45; margin-top: 6px; min-height: 36px; }
+  .sizes {
+    width: 100%; margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9;
+    display: flex; align-items: flex-end; justify-content: center; gap: 12px;
+  }
+  .sz { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .sz span { font-size: 10px; color: #94a3b8; font-weight: 600; }
+  .sz-48 { width: 48px; height: 48px; border-radius: 11px; overflow: hidden; }
+  .sz-32 { width: 32px; height: 32px; border-radius: 7px; overflow: hidden; }
+  .sz-16 { width: 16px; height: 16px; border-radius: 4px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>5 BigWing × RedWing "BS" Dual-Split Icons</h1>
+  <p class="sub">Black &amp; Silver (<strong>BigWing</strong>) × Red &amp; White (<strong>RedWing</strong>) with bold <strong>BS</strong> monogram for <strong>BS Desk</strong>, <strong>BS Mobile</strong>, and <strong>BS Extn</strong>.</p>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const textStyle = `font-family="Figtree, Arial Black, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central"`;
+const styles = [
+  {
+    num: "BS Option 1",
+    title: "Dual-Split Horizon BS",
+    desc: "Silver BS above the diagonal chrome seam on BigWing obsidian, white BS below on RedWing crimson.",
+    svg: `<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#090d16"/></linearGradient>
+        <linearGradient id="rw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dc143c"/><stop offset="100%" stop-color="#9e001d"/></linearGradient>
+        <linearGradient id="sv1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+        <clipPath id="t1"><polygon points="0,0 128,0 128,38 0,98"/></clipPath>
+        <clipPath id="b1"><polygon points="0,98 128,38 128,128 0,128"/></clipPath>
+      </defs>
+      <rect width="128" height="128" fill="url(#bw1)"/>
+      <polygon points="0,98 128,38 128,128 0,128" fill="url(#rw1)"/>
+      <polygon points="0,98 128,38 128,33 0,93" fill="#e2e8f0" opacity="0.92"/>
+      <g clip-path="url(#t1)"><text x="64" y="65" font-size="88" letter-spacing="-5" fill="url(#sv1)" ${textStyle}>BS</text></g>
+      <g clip-path="url(#b1)"><text x="64" y="65" font-size="88" letter-spacing="-5" fill="#ffffff" ${textStyle}>BS</text></g>
+    </svg>`
+  },
+  {
+    num: "BS Option 2",
+    title: "Slash-Split B | S",
+    desc: "Clean diagonal vertical cut: BigWing obsidian + silver B on left, RedWing crimson + white S on right.",
+    svg: `<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f2937"/><stop offset="100%" stop-color="#090d16"/></linearGradient>
+        <linearGradient id="rw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dc143c"/><stop offset="100%" stop-color="#991b1b"/></linearGradient>
+        <linearGradient id="sv2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+      </defs>
+      <polygon points="0,0 74,0 54,128 0,128" fill="url(#bw2)"/>
+      <polygon points="74,0 128,0 128,128 54,128" fill="url(#rw2)"/>
+      <polygon points="72,0 76,0 56,128 52,128" fill="#e2e8f0" opacity="0.82"/>
+      <text x="33" y="65" font-size="82" fill="url(#sv2)" ${textStyle}>B</text>
+      <text x="95" y="65" font-size="82" fill="#ffffff" ${textStyle}>S</text>
+    </svg>`
+  },
+  {
+    num: "BS Option 3",
+    title: "Diagonal Corner Split BS",
+    desc: "Sharp corner-to-corner split — ultra-clean metallic silver B/S top-right, crisp white bottom-left.",
+    svg: `<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bw3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0b1120"/></linearGradient>
+        <linearGradient id="rw3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e11d48"/><stop offset="100%" stop-color="#9e001d"/></linearGradient>
+        <linearGradient id="sv3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+        <clipPath id="t3"><polygon points="0,0 128,0 128,128"/></clipPath>
+        <clipPath id="b3"><polygon points="0,0 128,128 0,128"/></clipPath>
+      </defs>
+      <polygon points="0,0 128,0 128,128" fill="url(#bw3)"/>
+      <polygon points="0,0 128,128 0,128" fill="url(#rw3)"/>
+      <line x1="0" y1="0" x2="128" y2="128" stroke="#e2e8f0" stroke-width="4" opacity="0.55"/>
+      <g clip-path="url(#t3)"><text x="64" y="65" font-size="88" letter-spacing="-5" fill="url(#sv3)" ${textStyle}>BS</text></g>
+      <g clip-path="url(#b3)"><text x="64" y="65" font-size="88" letter-spacing="-5" fill="#ffffff" ${textStyle}>BS</text></g>
+    </svg>`
+  },
+  {
+    num: "BS Option 4",
+    title: "Italic Racing BS",
+    desc: "Forward-leaning sporty BS monogram across an angled chrome horizon stripe.",
+    svg: `<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bw4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#090d16"/></linearGradient>
+        <linearGradient id="rw4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dc143c"/><stop offset="100%" stop-color="#9e001d"/></linearGradient>
+        <linearGradient id="sv4" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
+      </defs>
+      <rect width="128" height="128" fill="url(#bw4)"/>
+      <polygon points="0,84 128,46 128,128 0,128" fill="url(#rw4)"/>
+      <polygon points="0,84 128,46 128,41 0,79" fill="#e2e8f0"/>
+      <g transform="skewX(-11) translate(13,0)">
+        <text x="64" y="65" font-size="84" letter-spacing="-4" fill="#ffffff" ${textStyle}>BS</text>
+      </g>
+    </svg>`
+  },
+  {
+    num: "BS Option 5",
+    title: "Speed Shield BS",
+    desc: "Rounded metallic-edged crest split diagonally — clean automotive badge look.",
+    svg: `<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bw5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#090d16"/></linearGradient>
+        <linearGradient id="rw5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dc143c"/><stop offset="100%" stop-color="#9e001d"/></linearGradient>
+        <clipPath id="sh5"><path d="M64 14 L106 28 V60 C106 86 88 104 64 114 C40 104 22 86 22 60 V28 Z"/></clipPath>
+      </defs>
+      <rect width="128" height="128" fill="#f1f5f9"/>
+      <g clip-path="url(#sh5)">
+        <rect width="128" height="128" fill="url(#bw5)"/>
+        <polygon points="0,104 128,28 128,128 0,128" fill="url(#rw5)"/>
+        <polygon points="0,104 128,28 128,23 0,99" fill="#e2e8f0"/>
+      </g>
+      <path d="M64 14 L106 28 V60 C106 86 88 104 64 114 C40 104 22 86 22 60 V28 Z" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>
+      <text x="64" y="64" font-size="62" letter-spacing="-2" fill="#ffffff" ${textStyle}>BS</text>
+    </svg>`
+  }
+];
+const grid = document.getElementById("grid");
+styles.forEach(s => {
+  const c = document.createElement("div");
+  c.className = "card";
+  c.innerHTML = `
+    <div class="big-icon">${s.svg}</div>
+    <div class="num">${s.num}</div>
+    <div class="title">${s.title}</div>
+    <div class="desc">${s.desc}</div>
+    <div class="sizes">
+      <div class="sz"><div class="sz-48">${s.svg}</div><span>48px</span></div>
+      <div class="sz"><div class="sz-32">${s.svg}</div><span>32px</span></div>
+      <div class="sz"><div class="sz-16">${s.svg}</div><span>16px</span></div>
+    </div>`;
+  grid.appendChild(c);
+});
+</script>
+</body>
+</html>

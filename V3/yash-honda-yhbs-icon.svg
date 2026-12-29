@@ -1,0 +1,12 @@
+<svg viewBox="0 0 128 128" width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#090d16"/></linearGradient>
+    <linearGradient id="rw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dc143c"/><stop offset="100%" stop-color="#9e001d"/></linearGradient>
+    <linearGradient id="sv1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bw1)"/>
+  <polygon points="0,78 128,50 128,128 0,128" fill="url(#rw1)"/>
+  <polygon points="0,78 128,50 128,45 0,73" fill="#e2e8f0"/>
+  <text x="64" y="38" font-family="Figtree, Arial Black, sans-serif" font-size="54" font-weight="800" letter-spacing="-1" text-anchor="middle" dominant-baseline="central" fill="url(#sv1)">YH</text>
+  <text x="64" y="92" font-family="Figtree, Arial Black, sans-serif" font-size="54" font-weight="800" letter-spacing="-1" text-anchor="middle" dominant-baseline="central" fill="#ffffff">BS</text>
+</svg>

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Webapp · Mock 6 — Reports &amp; Summary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="web-tokens.css" />
+  <style>
+    tbody tr:hover td { background: #fde8ec; }
+    tfoot td { padding: 11px 14px; font-weight: 700; background: #f8fafc; border-top: 2px solid var(--ink); font-size: calc(12.5px * var(--scale)); }
+  </style>
+</head>
+<body class="fs-m">
+  <div class="app-shell">
+    <aside class="rail">
+      <div class="rail-brand"><span>YASH</span>HONDA</div>
+      <a class="rail-link" href="1-home.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        Home
+      </a>
+      <a class="rail-link" href="2-cockpit.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Cockpit
+      </a>
+      <a class="rail-link" href="4-work-queue.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Queue
+      </a>
+      <a class="rail-link" href="5-bookings.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Bookings
+      </a>
+      <a class="rail-link active" href="6-reports.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        Reports
+      </a>
+      <a class="rail-link" href="7-admin.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Admin
+      </a>
+      <div class="rail-bottom">
+        <a class="rail-link ext-cta" href="https://yhbs.swaniki.com/downloads/swaniki-rto.xpi" title="Install Extension">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Install<br/>Ext.
+        </a>
+        <a class="rail-link" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>
+          Switch
+        </a>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <h1 class="page-title">Reports</h1>
+        <div class="tb-right">
+          <div class="search-box" onclick="document.getElementById('globalSearch').focus()">
+            <input id="globalSearch" type="text" placeholder="Search name, phone or #chassis…" style="border:none;outline:none;background:transparent;font-family:inherit;font-size:calc(14.5px * var(--scale));color:var(--ink);width:100%;" />
+            <span class="kbd" style="white-space:nowrap;">Ctrl + K</span>
+          </div>
+          <a class="btn brand cta-lg" href="3-new-booking.html">+ New booking</a>
+          <span class="ext-pill"><span class="dot-g"></span> Vahan ext. connected</span>
+          <div class="fs-toggle" title="Text Size">
+            <button class="active" onclick="setFS('m', this)">S</button>
+            <button onclick="setFS('l', this)">M</button>
+            <button onclick="setFS('xl', this)">L</button>
+          </div>
+          <div class="avatar">RD</div>
+        </div>
+      </header>
+
+      <main class="content" style="gap:14px;">
+        <section class="kpi-grid">
+          <div class="kpi hero">
+            <div class="kpi-lbl">Total On-Road Value</div>
+            <div class="kpi-num">₹16.42 L</div>
+            <div class="kpi-sub">12 active bookings · Dec 2026</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Total Collected</div>
+            <div class="kpi-num" style="color:var(--ok);">₹11.84 L</div>
+            <div class="kpi-sub">72.1% recovery across branches</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Pending Balance</div>
+            <div class="kpi-num" style="color:var(--brand);">₹4.58 L</div>
+            <div class="kpi-sub">Across 5 open bookings</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Avg Turnaround</div>
+            <div class="kpi-num">4.2 d</div>
+            <div class="kpi-sub">Booking to Vahan upload</div>
+          </div>
+        </section>
+
+        <section class="card" style="padding:0;overflow:hidden;">
+          <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <strong>Branch-wise Collection Summary</strong>
+            <div style="display:flex;gap:8px;">
+              <select style="height:30px;border:1px solid var(--border);border-radius:8px;padding:0 10px;font-family:var(--font);font-size:12px;">
+                <option>December 2026</option>
+                <option>November 2026</option>
+              </select>
+              <button class="btn sm brand-outline" onclick="alert('Exported branch-report-dec-2026.csv')">↓ Export CSV</button>
+            </div>
+          </div>
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Branch</th>
+                <th style="text-align:center;">Bookings</th>
+                <th style="text-align:center;">Vahan Done</th>
+                <th style="text-align:right;">On-Road Value</th>
+                <th style="text-align:right;">Collected</th>
+                <th style="text-align:right;">Pending Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Hadapsar RW</strong></td>
+                <td style="text-align:center;">6</td>
+                <td style="text-align:center;">4</td>
+                <td style="text-align:right;">₹8,42,600</td>
+                <td style="text-align:right;color:var(--ok);font-weight:600;">₹6,34,100</td>
+                <td style="text-align:right;color:var(--brand);font-weight:600;">₹2,08,500</td>
+              </tr>
+              <tr>
+                <td><strong>Wakad Main</strong></td>
+                <td style="text-align:center;">4</td>
+                <td style="text-align:center;">2</td>
+                <td style="text-align:right;">₹5,48,900</td>
+                <td style="text-align:right;color:var(--ok);font-weight:600;">₹3,79,400</td>
+                <td style="text-align:right;color:var(--brand);font-weight:600;">₹1,69,500</td>
+              </tr>
+              <tr>
+                <td><strong>Kothrud Outlet</strong></td>
+                <td style="text-align:center;">2</td>
+                <td style="text-align:center;">1</td>
+                <td style="text-align:right;">₹2,50,500</td>
+                <td style="text-align:right;color:var(--ok);font-weight:600;">₹1,70,500</td>
+                <td style="text-align:right;color:var(--brand);font-weight:600;">₹80,000</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Total</td>
+                <td style="text-align:center;">12</td>
+                <td style="text-align:center;">7</td>
+                <td style="text-align:right;">₹16,42,000</td>
+                <td style="text-align:right;color:var(--ok);">₹11,84,000</td>
+                <td style="text-align:right;color:var(--brand);">₹4,58,000</td>
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    function setFS(s, el) {
+      document.body.className = 'fs-' + s;
+      document.querySelectorAll('.fs-toggle button').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (!typing && e.key === '/')) {
+        e.preventDefault();
+        const inp = document.getElementById('globalSearch');
+        if (inp) { inp.focus(); inp.select(); }
+      }
+    });
+  </script>
+</body>
+</html>

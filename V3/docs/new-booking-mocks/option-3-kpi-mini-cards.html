@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Option 3 · KPI Mini-Cards</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #eef2f6; padding: 32px 16px; color: #0f172a; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .tag { display: inline-block; background: #0f172a; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 20px; box-shadow: 0 10px 28px rgba(15,23,42,0.06); }
+    .hdr { font-size: 12px; font-weight: 800; color: #b91c1c; text-transform: uppercase; letter-spacing: 0.6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 14px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .span2 { grid-column: span 2; }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+    select { width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; padding: 0 10px; font-size: 13.5px; font-weight: 600; color: #0f172a; }
+    .kpi-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpi { background: #fff; border: 1px solid #e2e8f0; border-top: 3px solid #334155; border-radius: 12px; padding: 11px 13px; }
+    .kpi.blue { border-top-color: #2563eb; }
+    .kpi.green { border-top-color: #16a34a; }
+    .kpi.red { border-top-color: #c8102e; background: #fff5f5; border-color: #fecaca; }
+    .kpi .k { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #64748b; display: flex; justify-content: space-between; }
+    .kpi .v { font-size: 19px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; color: #0f172a; }
+    .kpi.red .v { color: #b91c1c; }
+    .hint { font-size: 11.5px; color: #64748b; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="tag">OPTION 3 · KPI MINI-CARDS</span>
+    <div class="card">
+      <div class="hdr">Model Master Selection (Auto-Fills Pricing)</div>
+      <div class="grid4">
+        <div class="span2">
+          <label>Select Model from Master (Type to Search)</label>
+          <select id="model" onchange="calc()">
+            <option value="act">Activa 110 STD (ACT110STD)</option>
+            <option value="uni">Unicorn (UNICORN)</option>
+            <option value="cb" selected>CB 350C Spl. Edition (CB350CSE)</option>
+          </select>
+        </div>
+        <div>
+          <label>RTO Passing Type</label>
+          <select id="rto" onchange="calc()">
+            <option value="ind">Individual RTO</option>
+            <option value="comp">Company RTO</option>
+            <option value="bh">BH Passing</option>
+          </select>
+        </div>
+        <div>
+          <label>Colour</label>
+          <select><option>Matte Axis Grey</option><option>Pearl Igneous Black</option><option>Rebel Red</option></select>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="k"><span>Ex-Showroom</span><span>🔒</span></div>
+          <div class="v" id="vEx"></div>
+        </div>
+        <div class="kpi blue">
+          <div class="k"><span id="rLbl">RTO · Individual</span><span>🔒</span></div>
+          <div class="v" id="vRto"></div>
+        </div>
+        <div class="kpi green">
+          <div class="k"><span>Insurance</span><span>🔒</span></div>
+          <div class="v" id="vIns"></div>
+        </div>
+        <div class="kpi red">
+          <div class="k"><span>Base Subtotal</span><span>Auto</span></div>
+          <div class="v" id="vTot"></div>
+        </div>
+      </div>
+      <div class="hint">Best if you want instant showroom-counter readability — big bold numbers that look clearly read-only.</div>
+    </div>
+  </div>
+  <script>
+    const M = {
+      act: { ex: 78301, ins: 6997, ind: 9385, comp: 23462, bh: 3285 },
+      uni: { ex: 115554, ins: 12790, ind: 13565, comp: 31000, bh: 4750 },
+      cb:  { ex: 204700, ins: 14708, ind: 25655, comp: 48500, bh: 8200 }
+    };
+    const L = { ind: "RTO · Individual", comp: "RTO · Company", bh: "RTO · BH" };
+    const f = n => "₹" + n.toLocaleString("en-IN");
+    function calc() {
+      const m = M[document.getElementById("model").value];
+      const rk = document.getElementById("rto").value;
+      const r = m[rk];
+      document.getElementById("rLbl").textContent = L[rk];
+      document.getElementById("vEx").textContent = f(m.ex);
+      document.getElementById("vRto").textContent = f(r);
+      document.getElementById("vIns").textContent = f(m.ins);
+      document.getElementById("vTot").textContent = f(m.ex + r + m.ins);
+    }
+    calc();
+  </script>
+</body>
+</html>

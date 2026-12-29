@@ -1,0 +1,1114 @@
+{
+  "backedUpAt": "2026-12-27T19:08:26.690Z",
+  "table": "v2_model_master",
+  "totalRowsBefore": 59,
+  "redWingCountBefore": 38,
+  "bigWingCountArchived": 21,
+  "bigWingRows": [
+    {
+      "code": "NX200BW",
+      "payload": {
+        "cc": "184 cc",
+        "ew": 4500,
+        "opt": 0,
+        "rsa": 2200,
+        "std": 3500,
+        "tcs": "NA",
+        "code": "NX200BW",
+        "hypo": 500,
+        "name": "NX200 (BigWing)",
+        "emi24": 7042,
+        "emi36": 4924,
+        "emi48": 3870,
+        "group": "BigBikes",
+        "rtoBh": 6500,
+        "active": true,
+        "colors": [
+          "Pearl Igneous Black",
+          "Athletic Blue Metallic"
+        ],
+        "rtoInd": 20200,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 52500,
+        "segment": "BigWing",
+        "insurance": 11000,
+        "exShowroom": 168499,
+        "downpayment": 42000,
+        "onRoadPrice": 194616,
+        "colourDetails": [
+          {
+            "hex": "#BA1D2E",
+            "name": "Pearl Igneous Black"
+          },
+          {
+            "hex": "#000000",
+            "name": "Athletic Blue Metallic"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 184
+      }
+    },
+    {
+      "code": "CB350_26",
+      "payload": {
+        "cc": "350 cc",
+        "ew": 4500,
+        "opt": 0,
+        "rsa": 2200,
+        "std": 3500,
+        "tcs": "NA",
+        "code": "CB350_26",
+        "hypo": 500,
+        "name": "CB350 (2026)",
+        "emi24": 9103,
+        "emi36": 6365,
+        "emi48": 5003,
+        "group": "BigBikes",
+        "rtoBh": 8400,
+        "active": true,
+        "colors": [
+          "Mat Axis Gray Metallic",
+          "Mat Dune Brown",
+          "Pearl Deep Ground Gray",
+          "Pearl Igneous Black",
+          "Rebel Red Metallic",
+          "Chrome Pearl Siren Blue"
+        ],
+        "rtoInd": 26200,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 68100,
+        "segment": "BigWing",
+        "insurance": 14200,
+        "exShowroom": 218000,
+        "downpayment": 54500,
+        "onRoadPrice": 251790,
+        "colourDetails": [
+          {
+            "hex": "#6b6a69",
+            "name": "Mat Axis Gray Metallic"
+          },
+          {
+            "hex": "#6b5848",
+            "name": "Mat Dune Brown"
+          },
+          {
+            "hex": "#475569",
+            "name": "Pearl Deep Ground Gray"
+          },
+          {
+            "hex": "#111827",
+            "name": "Pearl Igneous Black"
+          },
+          {
+            "hex": "#a11a16",
+            "name": "Rebel Red Metallic"
+          },
+          {
+            "hex": "#0063ad",
+            "name": "Chrome Pearl Siren Blue"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 350
+      }
+    },
+    {
+      "code": "REBEL300",
+      "payload": {
+        "cc": "300 cc",
+        "ew": 1999,
+        "opt": 29497,
+        "rsa": 1999,
+        "std": 2150,
+        "tcs": "NA",
+        "code": "REBEL300",
+        "hypo": 500,
+        "name": "Rebel 300 STD",
+        "emi24": 13559,
+        "emi36": 9481,
+        "emi48": 7452,
+        "group": "BigBikes",
+        "rtoBh": 12500,
+        "active": true,
+        "colors": [
+          "Pearl Igneous Black"
+        ],
+        "rtoInd": 29873,
+        "ceramic": 4500,
+        "helmets": 2500,
+        "rtoComp": 70200,
+        "segment": "BigWing",
+        "insurance": 15411,
+        "exShowroom": 222000,
+        "downpayment": 81500,
+        "onRoadPrice": 274432,
+        "colourDetails": [
+          {
+            "hex": "#000000",
+            "name": "Pearl Igneous Black"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 300
+      }
+    },
+    {
+      "code": "CB350CSE",
+      "payload": {
+        "cc": "350 cc",
+        "ew": 1999,
+        "opt": 11317,
+        "rsa": 1999,
+        "std": 2130,
+        "tcs": "NA",
+        "code": "CB350CSE",
+        "hypo": 500,
+        "name": "CB 350C Spl. Edition",
+        "emi24": 9265,
+        "emi36": 6478,
+        "emi48": 5092,
+        "group": "BigBikes",
+        "rtoBh": 8500,
+        "active": true,
+        "colors": [
+          "Rebel Red Metallic (Special Edition)"
+        ],
+        "rtoInd": 25655,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 69200,
+        "segment": "BigWing",
+        "insurance": 14708,
+        "exShowroom": 204700,
+        "downpayment": 55500,
+        "onRoadPrice": 252191,
+        "colourDetails": [
+          {
+            "hex": "#a11a16",
+            "name": "Rebel Red Metallic (Special Edition)"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 350
+      }
+    },
+    {
+      "code": "CB350",
+      "payload": {
+        "cc": "350 cc",
+        "ew": 1999,
+        "opt": 11317,
+        "rsa": 1999,
+        "std": 2130,
+        "tcs": "NA",
+        "code": "CB350",
+        "hypo": 500,
+        "name": "CB 350 DLX",
+        "emi24": 8650,
+        "emi36": 6180,
+        "emi48": 4890,
+        "group": "BigBikes",
+        "rtoBh": 9400,
+        "active": true,
+        "colors": [
+          "DLX Rebel Red Metallic",
+          "DLX Mat Axis Grey Metallic",
+          "DLX Mat Dune Brown",
+          "DLX Pearl Deep Ground Grey",
+          "DLX Pearl Igneous Black"
+        ],
+        "rtoInd": 24823,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 58000,
+        "segment": "BigWing",
+        "insurance": 14529,
+        "exShowroom": 197900,
+        "downpayment": 55000,
+        "onRoadPrice": 244380,
+        "colourDetails": [
+          {
+            "hex": "#831F2B",
+            "name": "DLX Rebel Red Metallic"
+          },
+          {
+            "hex": "#831F2B",
+            "name": "DLX Mat Axis Grey Metallic"
+          },
+          {
+            "hex": "#39383E",
+            "name": "DLX Mat Dune Brown"
+          },
+          {
+            "hex": "#C1B494",
+            "name": "DLX Pearl Deep Ground Grey"
+          },
+          {
+            "hex": "#b3b3b3",
+            "name": "DLX Pearl Igneous Black"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 350
+      }
+    },
+    {
+      "code": "CB350RSN",
+      "payload": {
+        "cc": "350 cc",
+        "ew": 1999,
+        "opt": 11317,
+        "rsa": 1999,
+        "std": 2130,
+        "tcs": "NA",
+        "code": "CB350RSN",
+        "hypo": 500,
+        "name": "CB 350 RS DLX",
+        "emi24": 9160,
+        "emi36": 6405,
+        "emi48": 5034,
+        "group": "BigBikes",
+        "rtoBh": 8400,
+        "active": true,
+        "colors": [
+          "Pearl Siren Blue",
+          "Pearl Igneous Black",
+          "Pearl Deep Ground Grey",
+          "Rebel Red Metallic",
+          "Matt Axis Gray Metallic"
+        ],
+        "rtoInd": 25386,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 68400,
+        "segment": "BigWing",
+        "insurance": 14650,
+        "exShowroom": 202500,
+        "downpayment": 55000,
+        "onRoadPrice": 249664,
+        "colourDetails": [
+          {
+            "hex": "#0063ad",
+            "name": "Pearl Siren Blue"
+          },
+          {
+            "hex": "#111827",
+            "name": "Pearl Igneous Black"
+          },
+          {
+            "hex": "#475569",
+            "name": "Pearl Deep Ground Grey"
+          },
+          {
+            "hex": "#a11a16",
+            "name": "Rebel Red Metallic"
+          },
+          {
+            "hex": "#6b6a69",
+            "name": "Matt Axis Gray Metallic"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 350
+      }
+    },
+    {
+      "code": "REBEL500",
+      "payload": {
+        "cc": "500 cc",
+        "ew": 8049,
+        "opt": 38383,
+        "rsa": 1999,
+        "std": 195,
+        "tcs": "NA",
+        "code": "REBEL500",
+        "hypo": 500,
+        "name": "Rebel 500",
+        "emi24": 18785,
+        "emi36": 13135,
+        "emi48": 10324,
+        "group": "BigBikes",
+        "rtoBh": 17300,
+        "active": true,
+        "colors": [
+          "Matte Gunpowder Black Metallic"
+        ],
+        "rtoInd": 114792,
+        "ceramic": 4500,
+        "helmets": 2500,
+        "rtoComp": 97200,
+        "segment": "BigWing",
+        "insurance": 32775,
+        "exShowroom": 549469,
+        "downpayment": 112500,
+        "onRoadPrice": 708279,
+        "colourDetails": [
+          {
+            "hex": "#1f2937",
+            "name": "Matte Gunpowder Black Metallic"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 500
+      }
+    },
+    {
+      "code": "HORNET2BW",
+      "payload": {
+        "cc": "184 cc",
+        "ew": 4500,
+        "opt": 0,
+        "rsa": 2200,
+        "std": 3500,
+        "tcs": "NA",
+        "code": "HORNET2BW",
+        "hypo": 500,
+        "name": "Hornet 2.0 (BigWing)",
+        "emi24": 5984,
+        "emi36": 4184,
+        "emi48": 3289,
+        "group": "BigBikes",
+        "rtoBh": 5500,
+        "active": true,
+        "colors": [
+          "Matte Axis Grey Metallic",
+          "Pearl Igneous Black",
+          "Radiant Red Metallic"
+        ],
+        "rtoInd": 17200,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 44700,
+        "segment": "BigWing",
+        "insurance": 9300,
+        "exShowroom": 143451,
+        "downpayment": 36000,
+        "onRoadPrice": 165686,
+        "colourDetails": [
+          {
+            "hex": "#00268C",
+            "name": "Matte Axis Grey Metallic"
+          },
+          {
+            "hex": "#39383E",
+            "name": "Pearl Igneous Black"
+          },
+          {
+            "hex": "#282828",
+            "name": "Radiant Red Metallic"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 184
+      }
+    },
+    {
+      "code": "XR300L",
+      "payload": {
+        "cc": "300 cc",
+        "ew": 4500,
+        "opt": 0,
+        "rsa": 2200,
+        "std": 3500,
+        "tcs": "NA",
+        "code": "XR300L",
+        "hypo": 500,
+        "name": "XR300L",
+        "emi24": 7630,
+        "emi36": 5335,
+        "emi48": 4193,
+        "group": "BigBikes",
+        "rtoBh": 7000,
+        "active": true,
+        "colors": [
+          "Standard"
+        ],
+        "rtoInd": 22000,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 57200,
+        "segment": "BigWing",
+        "insurance": 11900,
+        "exShowroom": 183000,
+        "downpayment": 46000,
+        "onRoadPrice": 211365,
+        "colourDetails": [
+          {
+            "hex": "#1E293B",
+            "name": "Standard"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 300
+      }
+    },
+    {
+      "code": "XR300RL",
+      "payload": {
+        "cc": "300 cc",
+        "ew": 4500,
+        "opt": 0,
+        "rsa": 2200,
+        "std": 3500,
+        "tcs": "NA",
+        "code": "XR300RL",
+        "hypo": 500,
+        "name": "XR300 Rally",
+        "emi24": 8346,
+        "emi36": 5836,
+        "emi48": 4587,
+        "group": "BigBikes",
+        "rtoBh": 7700,
+        "active": true,
+        "colors": [
+          "Standard"
+        ],
+        "rtoInd": 24000,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 62400,
+        "segment": "BigWing",
+        "insurance": 13000,
+        "exShowroom": 199900,
+        "downpayment": 50000,
+        "onRoadPrice": 230885,
+        "colourDetails": [
+          {
+            "hex": "#1E293B",
+            "name": "Standard"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 300
+      }
+    },
+    {
+      "code": "CB350C",
+      "payload": {
+        "cc": "350 cc",
+        "ew": 1999,
+        "opt": 11317,
+        "rsa": 1999,
+        "std": 2130,
+        "tcs": "NA",
+        "code": "CB350C",
+        "hypo": 500,
+        "name": "CB 350C DLX",
+        "emi24": 9036,
+        "emi36": 6318,
+        "emi48": 4966,
+        "group": "BigBikes",
+        "rtoBh": 8300,
+        "active": true,
+        "colors": [
+          "DLX Rebel Red Metallic",
+          "DLX Mat Axis Grey Metallic",
+          "DLX Mat Dune Brown",
+          "DLX Pearl Deep Ground Grey",
+          "DLX Pearl Igneous Black"
+        ],
+        "rtoInd": 25410,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 67600,
+        "segment": "BigWing",
+        "insurance": 14655,
+        "exShowroom": 202700,
+        "downpayment": 54000,
+        "onRoadPrice": 249893,
+        "colourDetails": [
+          {
+            "hex": "#831F2B",
+            "name": "DLX Rebel Red Metallic"
+          },
+          {
+            "hex": "#831F2B",
+            "name": "DLX Mat Axis Grey Metallic"
+          },
+          {
+            "hex": "#39383E",
+            "name": "DLX Mat Dune Brown"
+          },
+          {
+            "hex": "#C1B494",
+            "name": "DLX Pearl Deep Ground Grey"
+          },
+          {
+            "hex": "#b3b3b3",
+            "name": "DLX Pearl Igneous Black"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 350
+      }
+    },
+    {
+      "code": "CB350C26",
+      "payload": {
+        "cc": "350 cc",
+        "ew": 4500,
+        "opt": 0,
+        "rsa": 2200,
+        "std": 3500,
+        "tcs": "NA",
+        "code": "CB350C26",
+        "hypo": 500,
+        "name": "CB350C 2026",
+        "emi24": 9354,
+        "emi36": 6540,
+        "emi48": 5141,
+        "group": "BigBikes",
+        "rtoBh": 8600,
+        "active": true,
+        "colors": [
+          "Mat Axis Gray Metallic",
+          "Mat Dune Brown",
+          "Pearl Deep Ground Gray",
+          "Pearl Igneous Black",
+          "Rebel Red Metallic",
+          "Chrome Pearl Siren Blue"
+        ],
+        "rtoInd": 26900,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 69900,
+        "segment": "BigWing",
+        "insurance": 14600,
+        "exShowroom": 224000,
+        "downpayment": 56000,
+        "onRoadPrice": 258720,
+        "colourDetails": [
+          {
+            "hex": "#6b6a69",
+            "name": "Mat Axis Gray Metallic"
+          },
+          {
+            "hex": "#6b5848",
+            "name": "Mat Dune Brown"
+          },
+          {
+            "hex": "#475569",
+            "name": "Pearl Deep Ground Gray"
+          },
+          {
+            "hex": "#111827",
+            "name": "Pearl Igneous Black"
+          },
+          {
+            "hex": "#a11a16",
+            "name": "Rebel Red Metallic"
+          },
+          {
+            "hex": "#0063ad",
+            "name": "Chrome Pearl Siren Blue"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 350
+      }
+    },
+    {
+      "code": "CB350H",
+      "payload": {
+        "cc": "350 cc",
+        "ew": 4500,
+        "opt": 4500,
+        "rsa": 2000,
+        "std": 3000,
+        "tcs": "NA",
+        "code": "CB350H",
+        "hypo": 500,
+        "name": "H'ness CB350",
+        "emi24": 8650,
+        "emi36": 6180,
+        "emi48": 4890,
+        "group": "BigBikes",
+        "rtoBh": 9400,
+        "active": true,
+        "colors": [
+          "Mat Axis Gray Metallic",
+          "Mat Dune Brown",
+          "Pearl Deep Ground Gray",
+          "Pearl Igneous Black",
+          "Rebel Red Metallic",
+          "Chrome Pearl Siren Blue"
+        ],
+        "rtoInd": 25800,
+        "ceramic": 2500,
+        "helmets": 2500,
+        "rtoComp": 58000,
+        "segment": "BigWing",
+        "insurance": 13800,
+        "exShowroom": 210500,
+        "downpayment": 55000,
+        "onRoadPrice": 248903,
+        "colourDetails": [
+          {
+            "hex": "#6b6a69",
+            "name": "Mat Axis Gray Metallic"
+          },
+          {
+            "hex": "#6b5848",
+            "name": "Mat Dune Brown"
+          },
+          {
+            "hex": "#475569",
+            "name": "Pearl Deep Ground Gray"
+          },
+          {
+            "hex": "#111827",
+            "name": "Pearl Igneous Black"
+          },
+          {
+            "hex": "#a11a16",
+            "name": "Rebel Red Metallic"
+          },
+          {
+            "hex": "#0063ad",
+            "name": "Chrome Pearl Siren Blue"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 350
+      }
+    },
+    {
+      "code": "CB350RS",
+      "payload": {
+        "cc": "350 cc",
+        "ew": 1999,
+        "opt": 11317,
+        "rsa": 1999,
+        "std": 2130,
+        "tcs": "NA",
+        "code": "CB350RS",
+        "hypo": 500,
+        "name": "CB 350 RS STD",
+        "emi24": 8920,
+        "emi36": 6390,
+        "emi48": 5080,
+        "group": "BigBikes",
+        "rtoBh": 9600,
+        "active": true,
+        "colors": [
+          "Pearl Siren Blue",
+          "Pearl Igneous Black",
+          "Pearl Deep Ground Grey",
+          "Rebel Red Metallic",
+          "Matt Axis Gray Metallic"
+        ],
+        "rtoInd": 25068,
+        "ceramic": 3500,
+        "helmets": 3500,
+        "rtoComp": 59000,
+        "segment": "BigWing",
+        "insurance": 14582,
+        "exShowroom": 199900,
+        "downpayment": 50000,
+        "onRoadPrice": 246678,
+        "colourDetails": [
+          {
+            "hex": "#0063ad",
+            "name": "Pearl Siren Blue"
+          },
+          {
+            "hex": "#111827",
+            "name": "Pearl Igneous Black"
+          },
+          {
+            "hex": "#475569",
+            "name": "Pearl Deep Ground Grey"
+          },
+          {
+            "hex": "#a11a16",
+            "name": "Rebel Red Metallic"
+          },
+          {
+            "hex": "#6b6a69",
+            "name": "Matt Axis Gray Metallic"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 350
+      }
+    },
+    {
+      "code": "CB500H",
+      "payload": {
+        "cc": "500 cc",
+        "ew": 4500,
+        "opt": 0,
+        "rsa": 2200,
+        "std": 3500,
+        "tcs": "NA",
+        "code": "CB500H",
+        "hypo": 500,
+        "name": "CB500 Hornet",
+        "emi24": 24583,
+        "emi36": 17189,
+        "emi48": 13510,
+        "group": "BigBikes",
+        "rtoBh": 26400,
+        "active": true,
+        "colors": [
+          "Rebel Red Metallic",
+          "Pearl Igneous Black",
+          "Pearl Deep ground Gray",
+          "Matt Steel Silver Metallic"
+        ],
+        "rtoInd": 82500,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 148500,
+        "segment": "BigWing",
+        "insurance": 38300,
+        "exShowroom": 589000,
+        "downpayment": 147500,
+        "onRoadPrice": 680295,
+        "colourDetails": [
+          {
+            "hex": "#800020",
+            "name": "Rebel Red Metallic"
+          },
+          {
+            "hex": "#800020",
+            "name": "Pearl Igneous Black"
+          },
+          {
+            "hex": "#000000",
+            "name": "Pearl Deep ground Gray"
+          },
+          {
+            "hex": "#b3b3b3",
+            "name": "Matt Steel Silver Metallic"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 500
+      }
+    },
+    {
+      "code": "NX500",
+      "payload": {
+        "cc": "500 cc",
+        "ew": 8049,
+        "opt": 24935,
+        "rsa": 1999,
+        "std": 195,
+        "tcs": "NA",
+        "code": "NX500",
+        "hypo": 500,
+        "name": "NX 500",
+        "emi24": 24637,
+        "emi36": 17227,
+        "emi48": 13540,
+        "group": "BigBikes",
+        "rtoBh": 26400,
+        "active": true,
+        "colors": [
+          "Matte Gunpowder Black Metallic",
+          "Pearl Horizon White",
+          "Grand Prix Red"
+        ],
+        "rtoInd": 154456,
+        "ceramic": 4500,
+        "helmets": 2500,
+        "rtoComp": 148700,
+        "segment": "BigWing",
+        "insurance": 38320,
+        "exShowroom": 743900,
+        "downpayment": 147500,
+        "onRoadPrice": 947919,
+        "colourDetails": [
+          {
+            "hex": "#1f2937",
+            "name": "Matte Gunpowder Black Metallic"
+          },
+          {
+            "hex": "#f1f5f9",
+            "name": "Pearl Horizon White"
+          },
+          {
+            "hex": "#c8102e",
+            "name": "Grand Prix Red"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 500
+      }
+    },
+    {
+      "code": "CB250",
+      "payload": {
+        "cc": "250 cc",
+        "ew": 4000,
+        "opt": 3500,
+        "rsa": 2000,
+        "std": 2500,
+        "tcs": "NA",
+        "code": "CB250",
+        "hypo": 500,
+        "name": "CB250",
+        "emi24": 7240,
+        "emi36": 5180,
+        "emi48": 4120,
+        "group": "Motorcycles",
+        "rtoBh": 8500,
+        "active": true,
+        "colors": [
+          "BLACK",
+          "MATTE GREY",
+          "PEARL WHITE"
+        ],
+        "rtoInd": 23000,
+        "ceramic": 0,
+        "helmets": 0,
+        "rtoComp": 52000,
+        "segment": "BigWing",
+        "insurance": 12000,
+        "exShowroom": 175000,
+        "downpayment": 58000,
+        "onRoadPrice": 222500,
+        "colourDetails": [
+          {
+            "hex": "#475569",
+            "name": "BLACK"
+          },
+          {
+            "hex": "#475569",
+            "name": "MATTE GREY"
+          },
+          {
+            "hex": "#475569",
+            "name": "PEARL WHITE"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 250
+      }
+    },
+    {
+      "code": "CB350STD",
+      "payload": {
+        "cc": "350 cc",
+        "ew": 1999,
+        "opt": 11317,
+        "rsa": 1999,
+        "std": 2130,
+        "tcs": "NA",
+        "code": "CB350STD",
+        "hypo": 500,
+        "name": "CB 350 STD",
+        "emi24": 8650,
+        "emi36": 6180,
+        "emi48": 4890,
+        "group": "BigBikes",
+        "rtoBh": 9400,
+        "active": true,
+        "colors": [
+          "DLX Rebel Red Metallic",
+          "DLX Mat Axis Grey Metallic",
+          "DLX Mat Dune Brown",
+          "DLX Pearl Deep Ground Grey",
+          "DLX Pearl Igneous Black"
+        ],
+        "rtoInd": 24492,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 58000,
+        "segment": "BigWing",
+        "insurance": 14458,
+        "exShowroom": 195200,
+        "downpayment": 55000,
+        "onRoadPrice": 241278,
+        "colourDetails": [
+          {
+            "hex": "#831F2B",
+            "name": "DLX Rebel Red Metallic"
+          },
+          {
+            "hex": "#831F2B",
+            "name": "DLX Mat Axis Grey Metallic"
+          },
+          {
+            "hex": "#39383E",
+            "name": "DLX Mat Dune Brown"
+          },
+          {
+            "hex": "#C1B494",
+            "name": "DLX Pearl Deep Ground Grey"
+          },
+          {
+            "hex": "#b3b3b3",
+            "name": "DLX Pearl Igneous Black"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 350
+      }
+    },
+    {
+      "code": "CB350CHR",
+      "payload": {
+        "cc": "350 cc",
+        "ew": 1999,
+        "opt": 11317,
+        "rsa": 1999,
+        "std": 2130,
+        "tcs": "NA",
+        "code": "CB350CHR",
+        "hypo": 500,
+        "name": "CB 350 Chrome",
+        "emi24": 8650,
+        "emi36": 6180,
+        "emi48": 4890,
+        "group": "BigBikes",
+        "rtoBh": 9400,
+        "active": true,
+        "colors": [
+          "DLX Rebel Red Metallic",
+          "DLX Mat Axis Grey Metallic",
+          "DLX Mat Dune Brown",
+          "DLX Pearl Deep Ground Grey",
+          "DLX Pearl Igneous Black"
+        ],
+        "rtoInd": 25068,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 58000,
+        "segment": "BigWing",
+        "insurance": 14582,
+        "exShowroom": 199900,
+        "downpayment": 55000,
+        "onRoadPrice": 246678,
+        "colourDetails": [
+          {
+            "hex": "#831F2B",
+            "name": "DLX Rebel Red Metallic"
+          },
+          {
+            "hex": "#831F2B",
+            "name": "DLX Mat Axis Grey Metallic"
+          },
+          {
+            "hex": "#39383E",
+            "name": "DLX Mat Dune Brown"
+          },
+          {
+            "hex": "#C1B494",
+            "name": "DLX Pearl Deep Ground Grey"
+          },
+          {
+            "hex": "#b3b3b3",
+            "name": "DLX Pearl Igneous Black"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 350
+      }
+    },
+    {
+      "code": "CB350CSTD",
+      "payload": {
+        "cc": "350 cc",
+        "ew": 1999,
+        "opt": 11317,
+        "rsa": 1999,
+        "std": 2130,
+        "tcs": "NA",
+        "code": "CB350CSTD",
+        "hypo": 500,
+        "name": "CB 350C STD",
+        "emi24": 9036,
+        "emi36": 6318,
+        "emi48": 4966,
+        "group": "BigBikes",
+        "rtoBh": 8300,
+        "active": true,
+        "colors": [
+          "DLX Rebel Red Metallic",
+          "DLX Mat Axis Grey Metallic",
+          "DLX Mat Dune Brown",
+          "DLX Pearl Deep Ground Grey",
+          "DLX Pearl Igneous Black"
+        ],
+        "rtoInd": 25117,
+        "ceramic": 3500,
+        "helmets": 2500,
+        "rtoComp": 67600,
+        "segment": "BigWing",
+        "insurance": 14592,
+        "exShowroom": 200300,
+        "downpayment": 54000,
+        "onRoadPrice": 247137,
+        "colourDetails": [
+          {
+            "hex": "#831F2B",
+            "name": "DLX Rebel Red Metallic"
+          },
+          {
+            "hex": "#831F2B",
+            "name": "DLX Mat Axis Grey Metallic"
+          },
+          {
+            "hex": "#39383E",
+            "name": "DLX Mat Dune Brown"
+          },
+          {
+            "hex": "#C1B494",
+            "name": "DLX Pearl Deep Ground Grey"
+          },
+          {
+            "hex": "#b3b3b3",
+            "name": "DLX Pearl Igneous Black"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 350
+      }
+    },
+    {
+      "code": "REBEL300EC",
+      "payload": {
+        "cc": "300 cc",
+        "ew": 1999,
+        "opt": 29497,
+        "rsa": 1999,
+        "std": 2150,
+        "tcs": "NA",
+        "code": "REBEL300EC",
+        "hypo": 500,
+        "name": "Rebel 300 E-Clutch",
+        "emi24": 13559,
+        "emi36": 9481,
+        "emi48": 7452,
+        "group": "BigBikes",
+        "rtoBh": 12500,
+        "active": true,
+        "colors": [
+          "Pearl Igneous Black"
+        ],
+        "rtoInd": 34769,
+        "ceramic": 4500,
+        "helmets": 2500,
+        "rtoComp": 70200,
+        "segment": "BigWing",
+        "insurance": 16565,
+        "exShowroom": 262000,
+        "downpayment": 81500,
+        "onRoadPrice": 320482,
+        "colourDetails": [
+          {
+            "hex": "#000000",
+            "name": "Pearl Igneous Black"
+          }
+        ],
+        "csdExShowroom": 0,
+        "ccDisplacement": 300
+      }
+    }
+  ]
+}

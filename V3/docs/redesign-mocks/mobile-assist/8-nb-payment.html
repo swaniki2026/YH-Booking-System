@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mobile New Booking · 4 — Payment &amp; Summary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #eef1f5; font-family: "Figtree", -apple-system, BlinkMacSystemFont, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 14px; color: #111827; -webkit-font-smoothing: antialiased; }
+    .nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .nav a { text-decoration: none; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 99px; background: #fff; color: #475569; border: 1px solid #e2e8f0; }
+    .nav a.active { background: #c80025; color: #fff; border-color: #c80025; }
+    .phone { width: 390px; min-height: 760px; background: #f7f8fa; border-radius: 34px; border: 8px solid #111827; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(15,23,42,.22); }
+    .hdr { background: linear-gradient(135deg, #a6001f 0%, #c80025 100%); color: #fff; padding: 16px 18px 14px; }
+    .hdr-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; opacity: .92; }
+    .hdr-top a { color: #fff; text-decoration: none; }
+    .hdr-title { font-size: 19px; font-weight: 600; margin-top: 5px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .st { height: 5px; border-radius: 99px; background: #fff; }
+    .body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 10px; }
+    .lbl { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; display: block; }
+    .inp, .sel { width: 100%; height: 42px; border: 1px solid #e5e7eb; border-radius: 10px; padding: 0 12px; font-family: inherit; font-size: 14.5px; color: #111827; background: #fff; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .sum-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sk { border-radius: 11px; padding: 10px 12px; }
+    .sk.paid { background: #dcfce7; border: 1px solid #86efac; }
+    .sk.bal { background: #b91c1c; color: #fff; }
+    .sk span { display: block; font-size: 10.5px; font-weight: 600; text-transform: uppercase; opacity: .85; }
+    .sk strong { font-size: 18px; font-weight: 700; }
+    .sk.paid span, .sk.paid strong { color: #166534; }
+    .srow { display: flex; justify-content: space-between; font-size: 13.5px; padding: 5px 0; border-bottom: 1px solid #f1f5f9; }
+    .srow.tot { border-bottom: none; border-top: 1.5px solid #111827; padding-top: 9px; margin-top: 3px; font-size: 16px; font-weight: 700; }
+    .foot { padding: 12px 14px 18px; background: #fff; border-top: 1px solid #e5e7eb; display: flex; gap: 8px; }
+    .btn { height: 46px; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 600; display: grid; place-items: center; text-decoration: none; border: none; }
+    .btn.back { width: 88px; background: #f1f5f9; color: #334155; }
+    .btn.green { flex: 1; background: #166534; color: #fff; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="5-nb-entry.html">1. Staff Home</a>
+    <a href="6-nb-vehicle.html">2. Vehicle</a>
+    <a href="7-nb-customer.html">3. Customer</a>
+    <a class="active" href="8-nb-payment.html">4. Payment</a>
+    <a href="9-nb-success.html">5. Confirmation</a>
+  </nav>
+
+  <div class="phone">
+    <div class="hdr">
+      <div class="hdr-top">
+        <a href="7-nb-customer.html">← Customer</a>
+        <span>STEP 3 OF 3</span>
+      </div>
+      <div class="hdr-title">Payment &amp; Summary</div>
+      <div class="steps"><div class="st"></div><div class="st"></div><div class="st"></div></div>
+    </div>
+
+    <div class="body">
+      <div class="card">
+        <div>
+          <label class="lbl">Payment / Financier</label>
+          <select class="sel">
+            <option>Cash / Self</option>
+            <option>HDFC Bank Ltd</option>
+            <option>ICICI Bank</option>
+            <option>IDFC First Bank Ltd</option>
+            <option>Tata Capital Ltd</option>
+            <option>Bajaj Finance</option>
+            <option>Shriram Financing Ltd</option>
+            <option>L&amp;T Finance Ltd</option>
+            <option>Kotak Mahindra Prime Ltd</option>
+            <option>Axis Bank Ltd</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div><label class="lbl">Booking Amt (₹)</label><input class="inp" type="number" value="0" /></div>
+          <div><label class="lbl">Discount (₹)</label><input class="inp" type="number" value="0" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sum-kpis">
+          <div class="sk paid"><span>Booking Paid</span><strong>₹0</strong></div>
+          <div class="sk bal"><span>Est. Balance</span><strong>₹1,22,036</strong></div>
+        </div>
+        <div class="srow"><span>Ex-Showroom</span><strong>₹98,817</strong></div>
+        <div class="srow"><span>RTO (MH-61)</span><strong>₹11,687</strong></div>
+        <div class="srow"><span>Insurance</span><strong>₹7,395</strong></div>
+        <div class="srow"><span>Std Acc + EW</span><strong>₹4,137</strong></div>
+        <div class="srow" style="color:#c80025;"><span>Discount</span><strong>−₹0</strong></div>
+        <div class="srow tot"><span>Total On-Road</span><span>₹1,22,036</span></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <a class="btn back" href="7-nb-customer.html">← Back</a>
+      <a class="btn green" href="9-nb-success.html">✓ Create Booking</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Extension · Mock 2 — Pre-Flight, Auto-Run & Manual Failsafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="ext-tokens.css" />
+</head>
+<body>
+  <nav class="mock-nav">
+    <a href="1-ready-queue.html">1. Ready Queue</a>
+    <a class="active" href="2-preflight-and-autorun.html">2. Pre-Flight, Auto-Run &amp; Manual</a>
+    <a href="3-whats-new-and-howto.html">3. What's New &amp; Guide</a>
+    <a href="4-complete-and-settings.html">4. Complete &amp; Settings</a>
+  </nav>
+
+  <div class="panel">
+    <header class="hdr">
+      <div class="hdr-left">
+        <a class="hdr-btn" href="1-ready-queue.html">← Back</a>
+        <div>
+          <h1>Ankur Jaiswal</h1>
+          <p>DEC-0014-JAISWAL · Activa 125 · #8891</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="body">
+      <!-- Exact 40px uniform status bar -->
+      <div class="status-bar ok">
+        <span>● Ready for Parivahan</span>
+        <span>11 / 11 OK</span>
+      </div>
+
+      <!-- Pre-Flight Safety Check card -->
+      <div class="card">
+        <div class="card-hd">
+          <span>Pre-Flight Safety Check</span>
+          <span class="pill ok">Cleared</span>
+        </div>
+        <div class="row">
+          <span class="row-t">Accounts OK for Passing</span>
+          <span class="pill ok">✓ Approved</span>
+        </div>
+        <div class="row">
+          <span class="row-t">PDF Size Gate (≤ 200 KB)</span>
+          <span class="pill ok">✓ All clear</span>
+        </div>
+        <div class="row">
+          <label class="row-t" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" checked style="width:15px;height:15px;accent-color:var(--ok);" />
+            USB DSC Token Ready
+          </label>
+          <span class="pill ok">Checked</span>
+        </div>
+      </div>
+
+      <!-- Mode Switcher: Auto-Run vs Individual Inject Failsafe -->
+      <div class="seg">
+        <button class="active" id="tAuto" onclick="switchMode('auto')">Auto-Run (1–14)</button>
+        <button id="tMan" onclick="switchMode('manual')">Individual Inject</button>
+      </div>
+
+      <!-- PANEL A: Auto-Run -->
+      <div class="card" id="pAuto">
+        <div class="card-hd">
+          <span>Auto-Run All (1–14)</span>
+          <span class="pill info">Doc 4 of 14</span>
+        </div>
+        <div style="font-size:var(--fs-xs);color:var(--muted);">
+          Active page: <span style="color:var(--ink);font-weight:500;">PAN Card (auto-selects dropdown)</span>
+        </div>
+        <!-- Exact 40px buttons matching the status bar above -->
+        <div style="display:grid;grid-template-columns:1fr 84px;gap:8px;">
+          <button class="btn ok">▶ Auto-Run All (1–14)</button>
+          <button class="btn danger-soft">Stop</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:2px;">
+          <div class="row" style="min-height:36px;padding:0 10px;border:1px solid var(--ok-border);border-radius:8px;background:var(--ok-bg);font-size:var(--fs-xs);color:var(--ok);">
+            <span>✓ Doc 1 · Form 20 (Pg 3)</span><span>84 KB</span>
+          </div>
+          <div class="row" style="min-height:36px;padding:0 10px;border:1px solid var(--ok-border);border-radius:8px;background:var(--ok-bg);font-size:var(--fs-xs);color:var(--ok);">
+            <span>✓ Doc 2 · DC (Disclaimer)</span><span>62 KB</span>
+          </div>
+          <div class="row" style="min-height:36px;padding:0 10px;border:1px solid var(--brand-border);border-radius:8px;background:var(--brand-tint);font-size:var(--fs-xs);color:var(--brand);">
+            <span>! Doc 7 · Chassis Photo blocked</span>
+            <button class="btn sm" style="height:24px;padding:0 8px;color:var(--brand);border-color:var(--brand-border);" onclick="switchMode('manual')">Fix manually</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL B: Individual Inject Failsafe -->
+      <div class="card flush" id="pMan" style="display:none;">
+        <div class="card-hd">
+          <span>Manual Failsafe · Inject 1 by 1</span>
+          <span style="color:var(--info);cursor:pointer;">↻ Scan Slot</span>
+        </div>
+        <div class="row">
+          <div><div class="row-t">1. Form 20 - Pg 3</div><div class="row-s">F20P3_8891.pdf · 84 KB</div></div>
+          <button class="btn sm ok">Inject</button>
+        </div>
+        <div class="row">
+          <div><div class="row-t">2. DC (Disclaimer)</div><div class="row-s">DC_8891.pdf · 62 KB</div></div>
+          <button class="btn sm ok">Inject</button>
+        </div>
+        <div class="row">
+          <div><div class="row-t">4. PAN Card</div><div class="row-s">PAN_8891.pdf · 71 KB</div></div>
+          <button class="btn sm ok">Inject</button>
+        </div>
+        <div class="row" style="background:var(--brand-tint);">
+          <div><div class="row-t">7. Chassis Photo</div><div class="row-s" style="color:var(--brand);">218 KB · Over 200 KB limit</div></div>
+          <button class="btn sm" disabled style="opacity:.5;cursor:not-allowed;">Blocked</button>
+        </div>
+        <div class="row">
+          <div><div class="row-t">13. Light Bill</div><div class="row-s">LIGHT_8891.pdf · 68 KB</div></div>
+          <button class="btn sm ok">Inject</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="ftr">
+      <button class="btn sm" style="flex:1;" onclick="switchMode('manual')">Manual Failsafe</button>
+      <a class="btn sm dark" style="flex:1.2;" href="4-complete-and-settings.html">Save Passing No. →</a>
+    </footer>
+  </div>
+
+  <script>
+    function switchMode(m) {
+      document.getElementById('pAuto').style.display = m === 'auto' ? 'flex' : 'none';
+      document.getElementById('pMan').style.display = m === 'manual' ? 'flex' : 'none';
+      document.getElementById('tAuto').classList.toggle('active', m === 'auto');
+      document.getElementById('tMan').classList.toggle('active', m === 'manual');
+    }
+  </script>
+</body>
+</html>
