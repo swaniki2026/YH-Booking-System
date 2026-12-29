@@ -43,9 +43,55 @@ export function AppUpdateAndExtPrompt() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    // Register minimal Service Worker for Web Push & clean cache invalidation
+    // Register minimal Service Worker for Web Push & silently re-sync subscription if VAPID key changed
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then(async (reg) => {
+          try {
+            if (!("Notification" in window) || Notification.permission !== "granted" || !reg.pushManager) return;
+            const cfgRes = await fetch("/api/v2/push/subscribe?silent=1", { cache: "no-store" });
+            if (!cfgRes.ok) return;
+            const cfg = (await cfgRes.json()) as { vapidPublicKey?: string };
+            const liveKey = (cfg.vapidPublicKey || "").trim();
+            if (!liveKey) return;
+            const syncedKey = window.localStorage.getItem("yh_vapid_key_synced_v1") || "";
+            const existingSub = await reg.pushManager.getSubscription();
+            if (existingSub && syncedKey === liveKey) return;
+
+            // Unsubscribe stale subscription created under old VAPID key (if any)
+            if (existingSub && syncedKey !== liveKey) {
+              try {
+                await existingSub.unsubscribe();
+              } catch {
+                // ignore
+              }
+            }
+
+            const pad = "=".repeat((4 - (liveKey.length % 4)) % 4);
+            const b64 = (liveKey + pad).replace(/-/g, "+").replace(/_/g, "/");
+            const raw = window.atob(b64);
+            const keyBytes = new Uint8Array(raw.length);
+            for (let i = 0; i < raw.length; i++) keyBytes[i] = raw.charCodeAt(i);
+
+            const freshSub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: keyBytes,
+            });
+            await fetch("/api/v2/push/subscribe", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                userKey: getCurrentUserKey(),
+                subscription: freshSub.toJSON(),
+              }),
+            });
+            window.localStorage.setItem("yh_vapid_key_synced_v1", liveKey);
+          } catch {
+            // silent background sync
+          }
+        })
+        .catch(() => {});
     }
 
     // Show gentle Push Notifications opt-in once if supported & not yet decided
