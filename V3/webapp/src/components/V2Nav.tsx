@@ -163,8 +163,14 @@ export function V2Rail() {
         </Link>
         <a
           className="yh-rail-link ext-cta"
-          href="/downloads/swaniki-rto.xpi"
-          title="Install Firefox Vahan Extension"
+          href="/downloads/swaniki-rto.xpi?v=3.3.12"
+          title="Install / Update Firefox Extension (BS Extn v3.3.12)"
+          onClick={(e) => {
+            if (typeof navigator !== "undefined" && !/firefox/i.test(navigator.userAgent)) {
+              e.preventDefault();
+              alert("BS Extn (.xpi) is a Firefox extension.\n\nOpen https://yhbs.swaniki.com in Mozilla Firefox and click 'Install Ext.' to install or update to v3.3.12 directly.");
+            }
+          }}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
