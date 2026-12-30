@@ -74,7 +74,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
   const [modelSearch, setModelSearch] = useState("");
   const [selectedCode, setSelectedCode] = useState(models[0]?.code || "");
   const [color, setColor] = useState(models[0]?.colors?.[0] || "");
-  const [branch, setBranch] = useState(branches[0]?.name || "Wakad Main");
+  const [branch, setBranch] = useState(branches[0]?.name || "");
   const [passing, setPassing] = useState<PassingTick>("MH-61");
 
   const [firstName, setFirstName] = useState("");
@@ -83,8 +83,8 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
   const [phone, setPhone] = useState("");
   const [pan, setPan] = useState("");
   const [address, setAddress] = useState("");
-  const [pinCode, setPinCode] = useState("411028");
-  const [city, setCity] = useState("Pune");
+  const [pinCode, setPinCode] = useState("");
+  const [city, setCity] = useState("");
 
   const [financier, setFinancier] = useState("");
   const [bookingAmt, setBookingAmt] = useState(0);
