@@ -1,11 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import React, { useState } from "react";
 import type { AccessoryItem, BookingRecord, ModelMasterEntry } from "@/lib/types";
 import { checkBookingDuplicates } from "@/lib/duplicate-check";
-import { isCashBooking } from "@/lib/model-master";
-import { AccessoryPickerModal } from "./AccessoryPickerModal";
+import { isCashBooking } from "@/lib/booking-utils";
+
+const AccessoryPickerModal = dynamic(
+  () => import("./AccessoryPickerModal").then((m) => m.AccessoryPickerModal),
+  { ssr: false }
+);
 
 const fmtINR = (n: number) => `₹ ${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;
 

@@ -2,7 +2,7 @@
 
 import React from "react";
 import type { BookingRecord, BookingType, PassingTick } from "@/lib/types";
-import { todayDDMMYYYY } from "@/lib/model-master";
+import { todayDDMMYYYY } from "@/lib/booking-utils";
 import { IconView } from "../Icons";
 
 interface CustomerDetailsTabProps {

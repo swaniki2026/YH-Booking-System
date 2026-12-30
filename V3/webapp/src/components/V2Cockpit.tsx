@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -15,7 +16,6 @@ import type {
   ReceiptMode,
   UserRole,
 } from "@/lib/types";
-import { BookingAuditLogTab } from "./BookingAuditLogTab";
 import { computeTabCompletion } from "@/lib/tab-completion";
 import { CustomerDetailsTab } from "./tabs/CustomerDetailsTab";
 import { DocVaultTab } from "./tabs/DocVaultTab";
@@ -23,6 +23,11 @@ import { HsrpTab } from "./tabs/HsrpTab";
 import { ModelDetailsTab } from "./tabs/ModelDetailsTab";
 import { PdiTab } from "./tabs/PdiTab";
 import { ReceiptsTab } from "./tabs/ReceiptsTab";
+
+const BookingAuditLogTab = dynamic(
+  () => import("./BookingAuditLogTab").then((m) => m.BookingAuditLogTab),
+  { ssr: false }
+);
 import { checkBookingDuplicates, isRealVehicleId } from "@/lib/duplicate-check";
 import {
   buildAccessoriesForBooking,
@@ -35,12 +40,24 @@ import {
 } from "@/lib/model-master";
 import { useV2Store } from "@/lib/v2-store";
 import { DocumentVault } from "./DocumentVault";
-import { DocViewerModal, type ViewerTarget } from "./DocViewerModal";
-import { DrillDownModal, type ModalType } from "./DrillDownModal";
+import type { ViewerTarget } from "./DocViewerModal";
+import type { ModalType } from "./DrillDownModal";
 import { HondaLogoWhite } from "./HondaLogoWhite";
 import { IconDelete, IconDownload, IconUpload, IconView } from "./Icons";
-import { PhoneQrModal } from "./PhoneQrModal";
 import { FontScaleToggle, V2Rail } from "./V2Nav";
+
+const DocViewerModal = dynamic(
+  () => import("./DocViewerModal").then((m) => m.DocViewerModal),
+  { ssr: false }
+);
+const DrillDownModal = dynamic(
+  () => import("./DrillDownModal").then((m) => m.DrillDownModal),
+  { ssr: false }
+);
+const PhoneQrModal = dynamic(
+  () => import("./PhoneQrModal").then((m) => m.PhoneQrModal),
+  { ssr: false }
+);
 
 const STAGE_LABELS = ["Booking Created", "KYC & Receipts", "Passing & Accounts OK", "Tax & Vahan", "HSRP & Delivery"];
 const fmtINR = (n: number) => `₹${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;

@@ -228,13 +228,13 @@ export async function upsertV2Booking(record: BookingRecord): Promise<{ source: 
     if (docsWithDataUrl.length > 0 || rcptsWithDataUrl.length > 0) {
       await Promise.allSettled([
         ...docsWithDataUrl.map(async (d) => {
-          const uploaded = await uploadV2DocumentDataUrl(record, d.filename, d.dataUrl!);
+          const uploaded = await uploadV2DocumentDataUrl(record, d.filename, d.dataUrl!, { skipSignedUrl: true });
           if (uploaded?.storagePath) d.storagePath = uploaded.storagePath;
         }),
         ...rcptsWithDataUrl.map(async ({ r, i }) => {
           const isPdf = (r.dataUrl || "").startsWith("data:application/pdf");
           const fname = `RECEIPT_${(r.receiptNo || `R${i + 1}`).replace(/[^a-zA-Z0-9_-]/g, "")}.${isPdf ? "pdf" : "jpg"}`;
-          const uploaded = await uploadV2DocumentDataUrl(record, fname, r.dataUrl!);
+          const uploaded = await uploadV2DocumentDataUrl(record, fname, r.dataUrl!, { skipSignedUrl: true });
           if (uploaded?.storagePath) r.storagePath = uploaded.storagePath;
         }),
       ]);

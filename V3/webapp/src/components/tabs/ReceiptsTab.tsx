@@ -2,7 +2,7 @@
 
 import React, { useRef } from "react";
 import type { ApprovalsState, BookingRecord, ReceiptItem, ReceiptMode, UserRole } from "@/lib/types";
-import { formatDateDDMMYYYY, todayDDMMYYYY } from "@/lib/model-master";
+import { formatDateDDMMYYYY, todayDDMMYYYY } from "@/lib/booking-utils";
 import { IconDelete, IconDownload, IconUpload, IconView } from "../Icons";
 
 const fmtINR = (n: number) => `₹ ${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;
