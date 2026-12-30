@@ -24,10 +24,14 @@ export function computeModelTotals(m: ModelMasterEntry) {
     (Number(m.helmets) || 0) +
     (Number(m.hypo) || 0);
   const base = (Number(m.exShowroom) || 0) + tcsAmt + (Number(m.insurance) || 0) + addOns;
+  const csdBase = (Number(m.csdExShowroom) || 0) > 0
+    ? (Number(m.csdExShowroom) || 0) + (m.tcs === "1%" ? Math.round((Number(m.csdExShowroom) || 0) * 0.01) : 0) + (Number(m.insurance) || 0) + addOns
+    : 0;
   return {
     tcsAmt,
     addOns,
     onRoadInd: base + (Number(m.rtoInd) || 0),
+    onRoadCsd: csdBase > 0 ? csdBase + (Number(m.rtoBh) || Number(m.rtoInd) || 0) : 0,
     onRoadComp: base + (Number(m.rtoComp) || 0),
     onRoadBh: base + (Number(m.rtoBh) || 0),
   };
@@ -231,7 +235,7 @@ export function ModelEditModal({
     <div
       className="modal-backdrop"
       style={{ zIndex: 220, padding: 16 }}
-      onClick={(e) => {
+      onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >

@@ -555,11 +555,10 @@ export function ModelMasterConsole({
                         Model Name
                       </th>
                       <th>Division</th>
-                      <th>Group</th>
-                      <th>CC</th>
-                      <th style={{ textAlign: "right" }}>Ex-Showroom</th>
-                      <th style={{ textAlign: "right" }}>CSD Price</th>
-                      <th style={{ textAlign: "right" }}>On-Road (Ind)</th>
+                      <th style={{ textAlign: "right" }}>Individual (On-road)</th>
+                      <th style={{ textAlign: "right" }}>CSD (On-road)</th>
+                      <th style={{ textAlign: "right" }}>Company (On-road)</th>
+                      <th style={{ textAlign: "right" }}>BH (On-road)</th>
                       <th>Colours</th>
                       <th>Status</th>
                       <th style={{ textAlign: "right" }}>Actions</th>
@@ -645,17 +644,16 @@ export function ModelMasterConsole({
                               </span>
                             )}
                           </td>
-                          <td>{m.group}</td>
-                          <td className="tabular">{m.ccDisplacement ? `${m.ccDisplacement} cc` : m.cc}</td>
-                          <td className="tabular" style={{ textAlign: "right", fontWeight: 600 }}>{fmtINR(m.exShowroom)}</td>
+                          <td className="tabular" style={{ textAlign: "right", fontWeight: 700, color: "#CC0000" }}>{fmtINR(totals.onRoadInd)}</td>
                           <td className="tabular" style={{ textAlign: "right" }}>
-                            {(m.csdExShowroom || 0) > 0 ? (
-                              <strong style={{ color: "#15803D" }}>{fmtINR(m.csdExShowroom || 0)}</strong>
+                            {totals.onRoadCsd > 0 ? (
+                              <strong style={{ color: "#15803D" }}>{fmtINR(totals.onRoadCsd)}</strong>
                             ) : (
                               <span style={{ fontSize: 10.5, color: "#B45309", background: "#FEF3C7", padding: "1px 6px", borderRadius: 4, fontWeight: 600 }}>—</span>
                             )}
                           </td>
-                          <td className="tabular" style={{ textAlign: "right", fontWeight: 700, color: "#CC0000" }}>{fmtINR(totals.onRoadInd)}</td>
+                          <td className="tabular" style={{ textAlign: "right", fontWeight: 600 }}>{fmtINR(totals.onRoadComp)}</td>
+                          <td className="tabular" style={{ textAlign: "right", fontWeight: 600 }}>{fmtINR(totals.onRoadBh)}</td>
                           <td>
                             <div style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
                               {swatches.slice(0, 4).map((c, idx) => (
@@ -956,7 +954,7 @@ export function ModelMasterConsole({
 
       {/* COLOUR ADD/EDIT MODAL */}
       {editingColour && (
-        <div className="modal-backdrop" style={{ zIndex: 220 }} onClick={(e) => { if (e.target === e.currentTarget) setEditingColour(null); }}>
+        <div className="modal-backdrop" style={{ zIndex: 220 }} onMouseDown={(e) => { if (e.target === e.currentTarget) setEditingColour(null); }}>
           <form onSubmit={handleSaveColour} className="modal-card" style={{ maxWidth: 520 }}>
             <div className="modal-head">
               <div className="modal-title">{editingColour.previousCode ? `Edit Colour · ${editingColour.entry.name}` : "Add Simple Colour"}</div>
@@ -1034,7 +1032,7 @@ export function ModelMasterConsole({
 
       {/* MODEL GROUP ADD/EDIT MODAL */}
       {editingGroup && (
-        <div className="modal-backdrop" style={{ zIndex: 220 }} onClick={(e) => { if (e.target === e.currentTarget) setEditingGroup(null); }}>
+        <div className="modal-backdrop" style={{ zIndex: 220 }} onMouseDown={(e) => { if (e.target === e.currentTarget) setEditingGroup(null); }}>
           <form onSubmit={handleSaveGroup} className="modal-card" style={{ maxWidth: 520 }}>
             <div className="modal-head">
               <div className="modal-title">{editingGroup.previousCode ? `Edit Group · ${editingGroup.entry.name}` : "Add Model Group"}</div>
@@ -1096,7 +1094,7 @@ export function ModelMasterConsole({
 
       {/* ACCESSORY ADD/EDIT MODAL */}
       {editingAccessory && (
-        <div className="modal-backdrop" style={{ zIndex: 220 }} onClick={(e) => { if (e.target === e.currentTarget) setEditingAccessory(null); }}>
+        <div className="modal-backdrop" style={{ zIndex: 220 }} onMouseDown={(e) => { if (e.target === e.currentTarget) setEditingAccessory(null); }}>
           <form onSubmit={handleSaveAccessory} className="modal-card" style={{ maxWidth: 540 }}>
             <div className="modal-head">
               <div className="modal-title">{editingAccessory.previousId ? `Edit Accessory · ${editingAccessory.entry.name}` : "Add Accessory"}</div>

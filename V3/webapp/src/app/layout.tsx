@@ -4,6 +4,7 @@ import { V2StoreProvider } from "@/lib/v2-store";
 import { GlobalActivityBar } from "@/components/GlobalActivityBar";
 import { AppUpdateAndExtPrompt } from "@/components/AppUpdateAndExtPrompt";
 import { OfficeHoursGate } from "@/components/OfficeHoursGate";
+import { AppInputHelpers } from "@/components/AppInputHelpers";
 import "./globals.css";
 import "./redesign.css";
 
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <GlobalActivityBar />
         <AppUpdateAndExtPrompt />
+        <AppInputHelpers />
         <V2StoreProvider>
           <OfficeHoursGate>{children}</OfficeHoursGate>
         </V2StoreProvider>
