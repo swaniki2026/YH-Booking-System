@@ -322,9 +322,18 @@ export function V2Cockpit() {
 
   const stageIdx = useMemo(() => computeStageIndex(active), [active]);
   const kycEval = useMemo(() => evaluateSmartKycAndRto(active), [active]);
+  const exactModel = useMemo(() => {
+    const k = (active.model || "").trim().toLowerCase();
+    return (
+      Object.values(models).find(
+        (m) => m.code.toLowerCase() === k || m.name.toLowerCase() === k
+      ) ?? null
+    );
+  }, [models, active.model]);
+  const isModelMapped = Boolean(exactModel);
   const currentModel = useMemo(
-    () => models[active.model] ?? findModelMaster(active.model),
-    [models, active.model]
+    () => exactModel ?? findModelMaster(active.model),
+    [exactModel, active.model]
   );
 
   // Live-sync locked Top 4 Master rows (Ex-Showroom, RTO, Insurance, HP) when Model Master changes
@@ -359,7 +368,7 @@ export function V2Cockpit() {
   }, [active.pricing, masterTop4]);
 
   useEffect(() => {
-    if (!hasSelectedCustomer || isPricingLockedByAccounts || masterDriftCount === 0) return;
+    if (!hasSelectedCustomer || !isModelMapped || isPricingLockedByAccounts || masterDriftCount === 0) return;
     const nextPricing = active.pricing.map((p) => {
       if (p.key === "ex") return { ...p, val: masterTop4.ex };
       if (p.key === "rto") return { ...p, val: masterTop4.rto };
@@ -1573,7 +1582,17 @@ export function V2Cockpit() {
             <div className="m6-info-grid">
               <div className="m6-ifld m6-s3">
                 <label>Model</label>
-                <select value={currentModel.code} onChange={(e) => handleModelChange(e.target.value)}>
+                <select
+                  value={isModelMapped ? exactModel!.code : active.model}
+                  style={!isModelMapped ? { border: "1.5px solid #f59e0b", background: "#fffbeb" } : undefined}
+                  title={!isModelMapped ? `Saved model "${active.model}" is not mapped to Model Master yet — pick exact model to remap.` : undefined}
+                  onChange={(e) => handleModelChange(e.target.value)}
+                >
+                  {!isModelMapped && (
+                    <option value={active.model}>
+                      {active.model} (Legacy — Remap Model)
+                    </option>
+                  )}
                   {Object.values(models).map((m) => (
                     <option key={m.code} value={m.code}>
                       {m.name} ({m.cc})
