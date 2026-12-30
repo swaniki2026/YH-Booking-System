@@ -5,7 +5,7 @@ import { V2PageShell } from "@/components/V2Nav";
 import { ModelMasterConsole } from "@/components/ModelMasterConsole";
 import { WhatsAppStatusBadge } from "@/components/WhatsAppStatusBadge";
 import type { BranchEntry, FinancierEntry, UserRole } from "@/lib/types";
-import { DEFAULT_ADMIN_SETTINGS, fillWhatsAppTemplate, getEffectiveUploadLimitKB, type AdminSettings } from "@/lib/admin-settings";
+import { DEFAULT_ADMIN_SETTINGS, fillWhatsAppTemplate, type AdminSettings } from "@/lib/admin-settings";
 import { useV2Store } from "@/lib/v2-store";
 
 type AdminTab = "masters" | "financiers" | "branches" | "users" | "whatsapp" | "parivahan";
@@ -1376,9 +1376,6 @@ export default function AdminConsolePage() {
                 }
               />
               <span style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>KB</span>
-              <span className="stage-pill done">
-                Tool limit: {getEffectiveUploadLimitKB(adminSettings.defaults.maxUploadKB)} KB max (−10 KB buffer)
-              </span>
               {role === "Admin" && (
                 <button
                   type="button"
