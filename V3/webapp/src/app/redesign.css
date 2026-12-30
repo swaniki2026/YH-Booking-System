@@ -712,7 +712,7 @@ button, input, select, textarea {
   width: 100% !important;
   max-width: 100% !important;
   height: calc(100vh - var(--yh-top-h)) !important;
-  max-height: calc(100vh - var(--yh-top-h)) !important;
+  max-height: calc(100dvh - var(--yh-top-h)) !important;
   min-width: 0 !important;
   min-height: 0 !important;
   overflow: hidden !important;
@@ -898,28 +898,36 @@ button, input, select, textarea {
   overflow-y: auto !important;
 }
 
-/* Column 2 ONLY: Fixed-height Receipts Ledger (always 3 rows tall, scrolls internally) */
+/* Column 2 ONLY: Compact Receipts Ledger (hugs rows, scrolls internally past 2–3 receipts) */
 .yh-shell .m6-left-grid > .m6-col-stack:nth-child(2) > section.m6-card:nth-child(2) {
-  flex: 0 0 auto !important;
+  flex: 0 1 auto !important;
 }
 .yh-shell .m6-left-grid > .m6-col-stack:nth-child(2) > section.m6-card:nth-child(2) .m6-scroll-body {
-  flex: 0 0 125px !important;
-  height: 125px !important;
-  min-height: 125px !important;
-  max-height: 125px !important;
+  flex: 0 1 auto !important;
+  height: auto !important;
+  min-height: 46px !important;
+  max-height: 92px !important;
   overflow-y: auto !important;
 }
-/* Column 2 ONLY: Approvals stretches flush to bottom of middle column */
+/* Column 2 ONLY: Approvals, Tax & HSRP Control — ALL 5 rows always visible, ZERO internal scroll */
 .yh-shell .m6-left-grid > .m6-col-stack:nth-child(2) > section.m6-card:nth-child(3) {
-  flex: 1 1 0 !important;
+  flex: 1 0 auto !important;
   display: flex !important;
   flex-direction: column !important;
+  overflow: visible !important;
 }
 .yh-shell .m6-left-grid > .m6-col-stack:nth-child(2) > section.m6-card:nth-child(3) .m6-app-list {
-  flex: 1 !important;
+  flex: 1 0 auto !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-evenly !important;
+  gap: 3px !important;
+  padding: 5px 10px !important;
+  overflow: visible !important;
+}
+.yh-shell .m6-left-grid > .m6-col-stack:nth-child(2) > section.m6-card:nth-child(3) .m6-app-row {
+  padding: 3px 8px !important;
+  min-height: 24px !important;
 }
 
 /* Hide redundant small "Total/Req" chrome and keep solid top bar crisp */
