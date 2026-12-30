@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import type { ApprovalsState, BookingRecord, ReceiptItem, ReceiptMode, UserRole } from "@/lib/types";
 import { formatDateDDMMYYYY, todayDDMMYYYY } from "@/lib/booking-utils";
 import { IconDelete, IconDownload, IconUpload, IconView } from "../Icons";
@@ -36,6 +36,8 @@ export function ReceiptsTab({
 }: ReceiptsTabProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const uploadIdxRef = useRef<number | null>(null);
+  const [sendBackFrom, setSendBackFrom] = useState<"SM/GM" | "Accounts" | null>(null);
+  const [sendBackNote, setSendBackNote] = useState("");
 
   return (
     <div className="d5-chamber">
@@ -197,54 +199,161 @@ export function ReceiptsTab({
 
           <div className="d5-col-sep" />
 
+          {booking.approvals.sentBackReason && (
+            <div
+              style={{
+                padding: "8px 12px",
+                borderRadius: 9,
+                background: "#fffbeb",
+                border: "1.5px solid #f59e0b",
+                color: "#92400e",
+                fontSize: 12,
+                fontWeight: 700,
+              }}
+            >
+              ↩ Sent back to Sales Exec by {booking.approvals.sentBackBy || "Reviewer"}: {booking.approvals.sentBackReason}
+            </div>
+          )}
+
           <div className="d5-approval-card">
             <span>SALES APPROVAL (SM/GM)</span>
-            <button
-              type="button"
-              className={`d5-btn-maroon${booking.approvals.passingOk ? " approved" : ""}`}
-              onClick={() =>
-                onUpdateApprovals(
-                  { passingOk: !booking.approvals.passingOk },
-                  !booking.approvals.passingOk
-                    ? "Step 1: OK for Passing - SM/GM approved!"
-                    : "Step 1: OK for Passing - SM/GM reverted."
-                )
-              }
-            >
-              {booking.approvals.passingOk ? "Approved ✓" : "Approve SM/GM"}
-            </button>
+            <div className="d5-inline-row">
+              {!booking.approvals.passingOk && (
+                <button
+                  type="button"
+                  className="d5-btn-soft"
+                  onClick={() => {
+                    setSendBackFrom("SM/GM");
+                    setSendBackNote("");
+                  }}
+                >
+                  ↩ Send Back
+                </button>
+              )}
+              <button
+                type="button"
+                className={`d5-btn-maroon${booking.approvals.passingOk ? " approved" : ""}`}
+                onClick={() =>
+                  onUpdateApprovals(
+                    !booking.approvals.passingOk
+                      ? { passingOk: true, sentBackReason: undefined, sentBackBy: undefined, sentBackAt: undefined }
+                      : { passingOk: false },
+                    !booking.approvals.passingOk
+                      ? "Step 1: OK for Passing - SM/GM approved!"
+                      : "Step 1: OK for Passing - SM/GM reverted."
+                  )
+                }
+              >
+                {booking.approvals.passingOk ? "Approved ✓" : "Approve SM/GM"}
+              </button>
+            </div>
           </div>
 
           <div className="d5-approval-card" style={!booking.approvals.passingOk && !booking.approvals.accountsOk ? { opacity: 0.65 } : undefined}>
             <span>ACCOUNTS APPROVAL *</span>
-            <button
-              type="button"
-              className={`d5-btn-maroon${booking.approvals.accountsOk ? " approved" : ""}`}
-              onClick={() => {
-                if (!booking.approvals.accountsOk && !booking.approvals.passingOk) {
-                  onToast("Blocked: SM/GM approval (Step 1) is required before Accounts OK.");
-                  return;
-                }
-                if (role !== "Accounts" && role !== "Admin") {
-                  onToast("Locked: Switch Role to Accounts or Admin.");
-                  return;
-                }
-                onUpdateApprovals(
-                  {
-                    accountsOk: !booking.approvals.accountsOk,
-                    taxPressName: !booking.approvals.accountsOk ? role : "",
-                  },
-                  !booking.approvals.accountsOk ? "Step 2: Accounts OK approved!" : "Accounts OK reverted."
-                );
+            <div className="d5-inline-row">
+              {booking.approvals.passingOk && !booking.approvals.accountsOk && (
+                <button
+                  type="button"
+                  className="d5-btn-soft"
+                  onClick={() => {
+                    if (role !== "Accounts" && role !== "Admin") {
+                      onToast("Locked: Switch Role to Accounts or Admin.");
+                      return;
+                    }
+                    setSendBackFrom("Accounts");
+                    setSendBackNote("");
+                  }}
+                >
+                  ↩ Send Back
+                </button>
+              )}
+              <button
+                type="button"
+                className={`d5-btn-maroon${booking.approvals.accountsOk ? " approved" : ""}`}
+                onClick={() => {
+                  if (!booking.approvals.accountsOk && !booking.approvals.passingOk) {
+                    onToast("Blocked: SM/GM approval (Step 1) is required before Accounts OK.");
+                    return;
+                  }
+                  if (role !== "Accounts" && role !== "Admin") {
+                    onToast("Locked: Switch Role to Accounts or Admin.");
+                    return;
+                  }
+                  onUpdateApprovals(
+                    !booking.approvals.accountsOk
+                      ? { accountsOk: true, taxPressName: role, sentBackReason: undefined, sentBackBy: undefined, sentBackAt: undefined }
+                      : { accountsOk: false, taxPressName: "" },
+                    !booking.approvals.accountsOk ? "Step 2: Accounts OK approved!" : "Accounts OK reverted."
+                  );
+                }}
+              >
+                {booking.approvals.accountsOk
+                  ? "Approved ✓"
+                  : booking.approvals.passingOk
+                    ? "Approve Accounts"
+                    : "Pending SM/GM"}
+              </button>
+            </div>
+          </div>
+
+          {sendBackFrom && (
+            <div
+              style={{
+                padding: "10px 12px",
+                borderRadius: 10,
+                background: "#fff5f6",
+                border: "1.5px solid #fca5a5",
+                display: "flex",
+                flexDirection: "column",
+                gap: 8,
               }}
             >
-              {booking.approvals.accountsOk
-                ? "Approved ✓"
-                : booking.approvals.passingOk
-                  ? "Approve Accounts"
-                  : "Pending SM/GM"}
-            </button>
-          </div>
+              <strong style={{ fontSize: 12, color: "#991b1b" }}>
+                Send back to Sales Exec (from {sendBackFrom}) — reason:
+              </strong>
+              <input
+                type="text"
+                autoFocus
+                placeholder="e.g. Receipt unclear / balance mismatch / update PAN"
+                value={sendBackNote}
+                onChange={(e) => setSendBackNote(e.target.value)}
+                style={{
+                  height: 32,
+                  border: "1px solid #cbd5e1",
+                  borderRadius: 7,
+                  padding: "0 10px",
+                  fontSize: 12.5,
+                }}
+              />
+              <div className="d5-inline-row" style={{ justifyContent: "flex-end" }}>
+                <button type="button" className="d5-btn-soft" onClick={() => setSendBackFrom(null)}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="d5-btn-red"
+                  onClick={() => {
+                    const reason = sendBackNote.trim() || "Needs update by Sales Exec";
+                    onUpdateApprovals(
+                      {
+                        passingOk: false,
+                        accountsOk: false,
+                        sentBackReason: reason,
+                        sentBackBy: sendBackFrom,
+                        sentBackAt: new Date().toISOString(),
+                      },
+                      `Sent back to Sales Exec by ${sendBackFrom}: ${reason}`
+                    );
+                    setSendBackFrom(null);
+                    setSendBackNote("");
+                  }}
+                >
+                  Confirm Send Back
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

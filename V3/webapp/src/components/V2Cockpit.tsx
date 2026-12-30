@@ -604,11 +604,15 @@ export function V2Cockpit() {
 
   function handleUpdateApprovals(patch: Partial<ApprovalsState>, msg: string) {
     const keys = Object.keys(patch) as Array<keyof ApprovalsState>;
+    const stageKeys = ["passingOk", "accountsOk", "parivahanSubmittedAt", "pdiCompletedAt", "deliveredAt", "sentBackAt"];
+    const nextPatch: Partial<ApprovalsState> = keys.some((k) => stageKeys.includes(String(k)))
+      ? { ...patch, stageEnteredAt: new Date().toISOString() }
+      : patch;
     const firstKey = keys[0];
     const fromVal = firstKey ? String(active.approvals[firstKey] ?? "") : undefined;
     const toVal = firstKey ? String(patch[firstKey] ?? "") : undefined;
     patchActive({
-      approvals: { ...active.approvals, ...patch },
+      approvals: { ...active.approvals, ...nextPatch },
       auditLog: appendAudit(active.auditLog, {
         source: "BS Desk",
         action: msg.length > 36 ? msg.slice(0, 36) : msg,

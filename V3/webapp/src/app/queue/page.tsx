@@ -29,6 +29,12 @@ const STAGES: StageMeta[] = [
 ];
 
 function classifyBooking(b: BookingRecord): { stage: TeamStage; waitingFor: string } {
+  if (b.approvals.sentBackReason) {
+    return {
+      stage: "sales",
+      waitingFor: `↩ ${b.approvals.sentBackBy || "Sent back"}: ${b.approvals.sentBackReason}`,
+    };
+  }
   const kycEval = evaluateSmartKycAndRto(b);
   const docsReady =
     kycEval.requiredCount === 0 ||
@@ -63,6 +69,19 @@ function classifyBooking(b: BookingRecord): { stage: TeamStage; waitingFor: stri
   return { stage: "hsrp", waitingFor: "Mark Delivered ✓" };
 }
 
+function calcStageAgeDays(b: BookingRecord, fallbackAge: number): number {
+  const ts =
+    b.approvals.stageEnteredAt ||
+    b.approvals.sentBackAt ||
+    b.approvals.pdiCompletedAt ||
+    b.approvals.parivahanSubmittedAt ||
+    b.approvals.deliveredAt;
+  if (!ts) return fallbackAge;
+  const ms = Date.now() - new Date(ts).getTime();
+  if (!Number.isFinite(ms) || ms < 0) return 0;
+  return Math.floor(ms / (1000 * 60 * 60 * 24));
+}
+
 export default function WorkQueuePage() {
   const { bookings, setActiveIdx } = useV2Store();
   const [filter, setFilter] = useState<"all" | TeamStage>("all");
@@ -71,9 +90,13 @@ export default function WorkQueuePage() {
 
   const openItems = useMemo(() => {
     return bookings
-      .map((b, idx) => ({ b, idx, ...classifyBooking(b), age: Math.max(0, Number(b.ageingDays) || 0) }))
+      .map((b, idx) => {
+        const age = Math.max(0, Number(b.ageingDays) || 0);
+        const stageAge = calcStageAgeDays(b, age);
+        return { b, idx, ...classifyBooking(b), age, stageAge };
+      })
       .filter((x) => !x.b.approvals.deliveredAt)
-      .sort((a, b) => b.age - a.age);
+      .sort((a, b) => b.stageAge - a.stageAge || b.age - a.age);
   }, [bookings]);
 
   const counts = useMemo(() => {
@@ -243,13 +266,15 @@ export default function WorkQueuePage() {
                     <th style={tableHeadCellStyle}>Stuck With</th>
                     <th style={tableHeadCellStyle}>Waiting For</th>
                     <th style={{ ...tableHeadCellStyle, textAlign: "center" }}>Ageing</th>
+                    <th style={{ ...tableHeadCellStyle, textAlign: "center" }}>Stage Ageing</th>
                     <th style={{ ...tableHeadCellStyle, textAlign: "right" }}>Action</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleList.map(({ b, idx, stage, waitingFor, age }) => {
+                  {visibleList.map(({ b, idx, stage, waitingFor, age, stageAge }) => {
                     const meta = STAGES.find((s) => s.id === stage)!;
                     const hot = age >= 5;
+                    const stageHot = stageAge >= 3;
                     return (
                       <tr
                         key={b.bookingNo}
@@ -285,6 +310,16 @@ export default function WorkQueuePage() {
                           }}
                         >
                           {age}d
+                        </td>
+                        <td
+                          style={{
+                            ...tableCellStyle,
+                            textAlign: "center",
+                            fontWeight: 700,
+                            color: stageHot ? "#d97706" : "#334155",
+                          }}
+                        >
+                          {stageAge}d
                         </td>
                         <td style={{ ...tableCellStyle, textAlign: "right" }}>
                           <span

@@ -155,6 +155,10 @@ export interface ApprovalsState {
   pdiCompletedBy?: string;
   deliveredAt?: string;
   deliveredBy?: string;
+  sentBackReason?: string;
+  sentBackBy?: string;
+  sentBackAt?: string;
+  stageEnteredAt?: string;
 }
 
 export interface BookingAuditEntry {
