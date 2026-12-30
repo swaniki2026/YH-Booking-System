@@ -15,6 +15,7 @@ export interface SmartDefaultsSettings {
   defaultServiceCharge: number;
   defaultHpFee: number;
   maxDiscountPctWithoutManager: number;
+  maxUploadKB?: number;
   extensionDownloadUrl: string;
 }
 
@@ -51,9 +52,16 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
     defaultServiceCharge: 1000,
     defaultHpFee: 500,
     maxDiscountPctWithoutManager: 5,
+    maxUploadKB: 200,
     extensionDownloadUrl: "https://addons.mozilla.org/developers/addon/3180590/versions",
   },
 };
+
+export function getEffectiveUploadLimitKB(configuredKB?: number): number {
+  const raw = Number(configuredKB);
+  const base = Number.isFinite(raw) && raw >= 60 ? Math.round(raw) : 200;
+  return Math.max(50, base - 10);
+}
 
 export function fillWhatsAppTemplate(
   template: string,

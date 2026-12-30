@@ -5,7 +5,7 @@ import { V2PageShell } from "@/components/V2Nav";
 import { ModelMasterConsole } from "@/components/ModelMasterConsole";
 import { WhatsAppStatusBadge } from "@/components/WhatsAppStatusBadge";
 import type { BranchEntry, FinancierEntry, UserRole } from "@/lib/types";
-import { DEFAULT_ADMIN_SETTINGS, fillWhatsAppTemplate, type AdminSettings } from "@/lib/admin-settings";
+import { DEFAULT_ADMIN_SETTINGS, fillWhatsAppTemplate, getEffectiveUploadLimitKB, type AdminSettings } from "@/lib/admin-settings";
 import { useV2Store } from "@/lib/v2-store";
 
 type AdminTab = "masters" | "financiers" | "branches" | "users" | "whatsapp" | "parivahan";
@@ -1344,9 +1344,52 @@ export default function AdminConsolePage() {
               </button>
             </div>
           </div>
-          <div className="ctrl-row" style={{ padding: 10 }}>
+          <div className="ctrl-row" style={{ padding: 10, gap: 10, flexWrap: "wrap" }}>
             <span className="ctrl-label">Max Upload File Size (Auto-Compressed on Upload)</span>
-            <span className="stage-pill done">200 KB Strict</span>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <input
+                type="number"
+                min={60}
+                max={5000}
+                value={adminSettings.defaults.maxUploadKB ?? 200}
+                disabled={role !== "Admin"}
+                title={role !== "Admin" ? "Only Admin / Owner can edit this limit" : "Configured portal limit in KB (tool enforces 10 KB less)"}
+                style={{
+                  width: 82,
+                  height: 28,
+                  border: "1.5px solid #cbd5e1",
+                  borderRadius: 7,
+                  padding: "0 8px",
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  textAlign: "right",
+                  background: role !== "Admin" ? "#f1f5f9" : "#ffffff",
+                }}
+                onChange={(e) =>
+                  setAdminSettings({
+                    ...adminSettings,
+                    defaults: {
+                      ...adminSettings.defaults,
+                      maxUploadKB: Math.max(60, Math.min(5000, Number(e.target.value) || 200)),
+                    },
+                  })
+                }
+              />
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>KB</span>
+              <span className="stage-pill done">
+                Tool limit: {getEffectiveUploadLimitKB(adminSettings.defaults.maxUploadKB)} KB max (−10 KB buffer)
+              </span>
+              {role === "Admin" && (
+                <button
+                  type="button"
+                  className="btn-modal save"
+                  style={{ height: 28, padding: "0 12px", fontSize: 12 }}
+                  onClick={() => void saveAdminSettings()}
+                >
+                  Save
+                </button>
+              )}
+            </div>
           </div>
           <div className="ctrl-row" style={{ padding: 10 }}>
             <span className="ctrl-label">Client Folder Nomenclature</span>
