@@ -582,9 +582,8 @@ export function V2Cockpit() {
   }
 
   function handleAddReceipt() {
-    const nextNo = String(10246 + active.receipts.length);
     const next: ReceiptItem = {
-      receiptNo: nextNo,
+      receiptNo: "",
       label: `Recp ${active.receipts.length + 1}`,
       date: todayDDMMYYYY(),
       mode: "UPI",
@@ -592,7 +591,7 @@ export function V2Cockpit() {
       uploaded: false,
     };
     patchActive({ receipts: [...active.receipts, next] });
-    showToast(`Receipt #${nextNo} added.`);
+    showToast("New receipt row added.");
   }
 
   function handleReceiptChange(idx: number, patch: Partial<ReceiptItem>) {
@@ -1770,7 +1769,8 @@ export function V2Cockpit() {
                     <tr key={`${r.label}_${idx}`}>
                       <td>
                         <input
-                          value={r.receiptNo ?? r.label}
+                          value={r.receiptNo ?? ""}
+                          placeholder="e.g. R1"
                           style={{ width: 66 }}
                           onChange={(e) => handleReceiptChange(idx, { receiptNo: e.target.value })}
                         />

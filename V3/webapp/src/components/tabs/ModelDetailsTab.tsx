@@ -35,11 +35,11 @@ export function ModelDetailsTab({
   const modelOptions = Object.values(models)
     .filter((m) => m.active)
     .sort((a, b) => a.name.localeCompare(b.name));
-  const colorOptions = currentModel.colors?.length ? currentModel.colors : ["Black", "White", "Red"];
+  const colorOptions = currentModel.colors?.length ? currentModel.colors : [];
 
   const valOf = (key: string) => booking.pricing.find((p) => p.key === key)?.val ?? 0;
-  const rsaPrice = currentModel.rsa || 1200;
-  const ewPrice = currentModel.ew || 1999;
+  const rsaPrice = currentModel.rsa || 0;
+  const ewPrice = currentModel.ew || 0;
   const rsaChecked = Boolean(booking.rsaSelected ?? valOf("rsa") > 0);
   const ewChecked = Boolean(booking.ewSelected ?? valOf("ew") > 0);
   const ridingGearVal = valOf("gear") || valOf("helmets") || 0;

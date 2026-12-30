@@ -92,8 +92,8 @@ export function ReceiptsTab({
                   <input
                     className="d5-rcpt-in"
                     style={{ width: 82 }}
-                    placeholder="Rcpt #"
-                    value={r.receiptNo ?? r.label}
+                    placeholder="e.g. R1"
+                    value={r.receiptNo ?? ""}
                     onChange={(e) => onReceiptChange(idx, { receiptNo: e.target.value })}
                   />
                   <select

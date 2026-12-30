@@ -100,7 +100,7 @@ export default function NewBookingPage() {
 
   const [rtoType, setRtoType] = useState<RtoPassingType>("Individual");
   const [branch, setBranch] = useState(branchList[0]?.name || "Wakad Main");
-  const [salesExec, setSalesExec] = useState("Manager");
+  const [salesExec, setSalesExec] = useState("");
   const [bookingDate, setBookingDate] = useState(() => todayDDMMYYYY());
 
   useEffect(() => {
@@ -119,8 +119,8 @@ export default function NewBookingPage() {
   const [email, setEmail] = useState("");
   const [pan, setPan] = useState("");
   const [address, setAddress] = useState("");
-  const [city, setCity] = useState("Pune");
-  const [pinCode, setPinCode] = useState("411040");
+  const [city, setCity] = useState("");
+  const [pinCode, setPinCode] = useState("");
   const [nominee, setNominee] = useState("");
   const [nomineeRelationship, setNomineeRelationship] = useState("");
   const [color, setColor] = useState("");

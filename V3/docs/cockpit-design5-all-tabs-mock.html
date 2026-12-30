@@ -532,21 +532,21 @@ const VIEWS = {
       </div>
       <div class="cols-2">
         <div class="col-stack">
-          <div class="doc-row ok-row">
+          <div class="doc-row miss-row">
             <div class="doc-left">
-              <span class="tag ok">1</span>
-              <input class="rcpt-in" style="width:86px;" placeholder="Rcpt #" value="R1" />
-              <input class="rcpt-in" style="width:80px;" placeholder="Mode" value="UPI" />
-              <input class="rcpt-in mono" style="width:100px;" type="number" placeholder="0" value="5000" />
+              <span class="tag">1</span>
+              <input class="rcpt-in" style="width:86px;" placeholder="e.g. R1" />
+              <select class="rcpt-in" style="width:86px;"><option value="">Mode...</option><option>Cash</option><option>UPI</option><option>Card</option><option>NEFT</option></select>
+              <input class="rcpt-in mono" style="width:100px;" type="number" placeholder="0" />
             </div>
-            ${actBtns(true, 'RECEIPT_1.pdf')}
+            ${actBtns(false, 'RECEIPT_1.pdf')}
           </div>
-          <div class="doc-row yellow">
+          <div class="doc-row miss-row">
             <div class="doc-left">
-              <span class="tag opt">2</span>
-              <input class="rcpt-in" style="width:86px;" placeholder="Rcpt #" />
-              <select class="rcpt-in" style="width:80px;"><option>Mode</option><option>Cash</option><option>UPI</option><option>Card</option><option>NEFT</option></select>
-              <input class="rcpt-in mono" style="width:100px;" type="number" placeholder="0" value="0" />
+              <span class="tag">2</span>
+              <input class="rcpt-in" style="width:86px;" placeholder="e.g. R2" />
+              <select class="rcpt-in" style="width:86px;"><option value="">Mode...</option><option>Cash</option><option>UPI</option><option>Card</option><option>NEFT</option></select>
+              <input class="rcpt-in mono" style="width:100px;" type="number" placeholder="0" />
             </div>
             ${actBtns(false, 'RECEIPT_2.pdf')}
           </div>
