@@ -1731,7 +1731,7 @@ export function V2Cockpit() {
           </section>
 
           {/* RECEIPTS LEDGER (UNLIMITED SCROLLABLE) */}
-          <section className="m6-card" style={{ flex: 1 }}>
+          <section className="m6-card" style={{ flex: "0 1 auto", maxHeight: "32%" }}>
             <div className="m6-card-hd">
               <div className="m6-card-title-grp">
                 <span className="m6-red-ico-badge">
@@ -1917,7 +1917,7 @@ export function V2Cockpit() {
           </section>
 
           {/* APPROVALS, TAX & HSRP CONTROL */}
-          <section className="m6-card">
+          <section className="m6-card" style={{ flexShrink: 0 }}>
             <div className="m6-card-hd">
               <div className="m6-card-title-grp">
                 <span className="m6-red-ico-badge">
