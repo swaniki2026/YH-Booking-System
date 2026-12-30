@@ -161,9 +161,28 @@ export function V2Cockpit() {
     const isBw = (active.businessLine || "").toLowerCase().includes("bigwing");
     const hasStaleRedWingAcc =
       isBw && existing.some((a) => a.id.startsWith("std_guard") || a.id.startsWith("opt_sidestand"));
-    return existing.length > 0 && !hasStaleRedWingAcc
-      ? existing
-      : buildAccessoriesForBooking(active.model, active.businessLine);
+    const base =
+      existing.length > 0 && !hasStaleRedWingAcc
+        ? existing
+        : buildAccessoriesForBooking(active.model, active.businessLine);
+    // Ensure Service Charges (₹1,000) is always present in Standard Accessories & checked by default
+    const hasSrv = base.some(
+      (a) => a.kind === "std" && (a.id === "rw_srv" || a.id === "bw_srv" || a.name.toLowerCase().includes("service charge"))
+    );
+    if (!hasSrv) {
+      return [
+        ...base,
+        {
+          id: isBw ? "bw_srv" : "rw_srv",
+          name: "Service Charges (SRV)",
+          kind: "std",
+          amount: 1000,
+          checked: true,
+          foc: false,
+        },
+      ];
+    }
+    return base;
   }, [active.accessories, active.model, active.businessLine]);
 
   // Auto-fill today's date (DD-MM-YYYY) & logged-in Sales Exec if missing
