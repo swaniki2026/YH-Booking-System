@@ -1216,6 +1216,11 @@ button[disabled][style*="wait"] {
 /* ============================================================================
    DESIGN 5 — INTEGRATED GLASS DOSSIER TABS (Cockpit + 6 Tabs + Log)
    ============================================================================ */
+/* Force full-screen width on Tabs 1–6 & Log (overrides !important 2-column Cockpit grid) */
+.yh-shell .m6-workspace-ext.d5-fullwidth {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
 .d5-tabs-strip {
   display: flex;
   align-items: flex-end;
@@ -1223,6 +1228,37 @@ button[disabled][style*="wait"] {
   padding: 2px 4px 0;
   overflow-x: auto;
   flex-shrink: 0;
+}
+.d5-view-btns {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 5px;
+  padding-left: 14px;
+  flex-shrink: 0;
+}
+.d5-util-btn {
+  height: 28px;
+  padding: 0 13px;
+  border-radius: 99px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 140ms ease;
+}
+.d5-util-btn:hover {
+  border-color: #0f172a;
+  color: #0f172a;
+}
+.d5-util-btn.active {
+  background: #c80025;
+  border-color: #c80025;
+  color: #ffffff;
 }
 .d5-tab-btn {
   height: 31px;

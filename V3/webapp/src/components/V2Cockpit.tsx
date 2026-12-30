@@ -904,8 +904,7 @@ export function V2Cockpit() {
         </main>
       ) : (
       <main
-        className="m6-workspace-ext"
-        style={cockpitTab !== "cockpit" ? { gridTemplateColumns: "1fr" } : undefined}
+        className={`m6-workspace-ext${cockpitTab !== "cockpit" ? " d5-fullwidth" : ""}`}
       >
         <div className="m6-left-pane">
           <div className="m6-stage-inline">
@@ -931,26 +930,45 @@ export function V2Cockpit() {
 
           <div className="d5-tabs-strip" role="tablist" aria-label="Booking tabs">
             {([
-              { id: "cockpit", label: "Cockpit" },
               { id: "customer", label: "1. Customer Details" },
               { id: "model", label: "2. Model Details" },
               { id: "receipts", label: "3. Receipts" },
               { id: "vault", label: "4. Doc Vault" },
               { id: "pdi", label: "5. PDI" },
               { id: "hsrp", label: "6. HSRP" },
-              { id: "log", label: `Log (${active.auditLog?.length || 1})` },
             ] as const).map((t) => (
               <button
                 key={t.id}
                 type="button"
                 role="tab"
                 aria-selected={cockpitTab === t.id}
-                className={`d5-tab-btn${cockpitTab === t.id ? " active" : ""}${t.id === "log" ? " log" : ""}`}
+                className={`d5-tab-btn${cockpitTab === t.id ? " active" : ""}`}
                 onClick={() => setCockpitTab(t.id)}
               >
                 {t.label}
               </button>
             ))}
+
+            <div className="d5-view-btns" aria-label="Overview and Audit Log">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={cockpitTab === "cockpit"}
+                className={`d5-util-btn${cockpitTab === "cockpit" ? " active" : ""}`}
+                onClick={() => setCockpitTab("cockpit")}
+              >
+                Cockpit
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={cockpitTab === "log"}
+                className={`d5-util-btn${cockpitTab === "log" ? " active" : ""}`}
+                onClick={() => setCockpitTab("log")}
+              >
+                Log ({active.auditLog?.length || 1})
+              </button>
+            </div>
           </div>
 
           {cockpitTab === "customer" ? (
