@@ -898,36 +898,44 @@ button, input, select, textarea {
   overflow-y: auto !important;
 }
 
-/* Column 2 ONLY: Compact Receipts Ledger (hugs rows, scrolls internally past 2–3 receipts) */
+/* Column 2 ONLY: Receipts Ledger expands into all spare space above Approvals */
 .yh-shell .m6-left-grid > .m6-col-stack:nth-child(2) > section.m6-card:nth-child(2) {
-  flex: 0 1 auto !important;
+  flex: 1 1 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 80px !important;
 }
 .yh-shell .m6-left-grid > .m6-col-stack:nth-child(2) > section.m6-card:nth-child(2) .m6-scroll-body {
-  flex: 0 1 auto !important;
+  flex: 1 1 0 !important;
   height: auto !important;
-  min-height: 46px !important;
-  max-height: 92px !important;
+  min-height: 52px !important;
+  max-height: none !important;
   overflow-y: auto !important;
 }
-/* Column 2 ONLY: Approvals, Tax & HSRP Control — ALL 5 rows always visible, ZERO internal scroll */
+/* Column 2 ONLY: Approvals, Tax & HSRP Control — tight padding, all 5 rows visible, zero scroll */
 .yh-shell .m6-left-grid > .m6-col-stack:nth-child(2) > section.m6-card:nth-child(3) {
-  flex: 1 0 auto !important;
+  flex: 0 0 auto !important;
   display: flex !important;
   flex-direction: column !important;
   overflow: visible !important;
 }
+.yh-shell .m6-left-grid > .m6-col-stack:nth-child(2) > section.m6-card:nth-child(3) .m6-card-hd {
+  padding: 4px 10px !important;
+  min-height: 0 !important;
+}
 .yh-shell .m6-left-grid > .m6-col-stack:nth-child(2) > section.m6-card:nth-child(3) .m6-app-list {
-  flex: 1 0 auto !important;
+  flex: 0 0 auto !important;
   display: flex !important;
   flex-direction: column !important;
-  justify-content: space-evenly !important;
+  justify-content: flex-start !important;
   gap: 3px !important;
-  padding: 5px 10px !important;
+  padding: 4px 8px 5px !important;
   overflow: visible !important;
 }
 .yh-shell .m6-left-grid > .m6-col-stack:nth-child(2) > section.m6-card:nth-child(3) .m6-app-row {
-  padding: 3px 8px !important;
-  min-height: 24px !important;
+  padding: 2px 7px !important;
+  min-height: 0 !important;
+  line-height: 1.2 !important;
 }
 
 /* Hide redundant small "Total/Req" chrome and keep solid top bar crisp */
