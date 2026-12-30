@@ -140,6 +140,9 @@ export function ModelMasterConsole({
     () =>
       Object.values(accessoryMaster).sort((a, b) => {
         if (a.kind !== b.kind) return a.kind === "std" ? -1 : 1;
+        const sa = typeof a.sortOrder === "number" ? a.sortOrder : Number.MAX_SAFE_INTEGER;
+        const sb = typeof b.sortOrder === "number" ? b.sortOrder : Number.MAX_SAFE_INTEGER;
+        if (sa !== sb) return sa - sb;
         return a.name.localeCompare(b.name);
       }),
     [accessoryMaster]
@@ -257,15 +260,70 @@ export function ModelMasterConsole({
   function handleSaveAccessory(e: React.FormEvent) {
     e.preventDefault();
     if (!editingAccessory) return;
+    const normId = editingAccessory.entry.id.trim().toLowerCase().replace(/\s+/g, "_");
+    const normName = editingAccessory.entry.name.trim();
+    const normPart = (editingAccessory.entry.partNo || "").trim().toUpperCase();
+    if (!normId || !normName) return;
+
+    // Hard duplicate check on ID and short Code / Part No. (blocks duplicate "SC", etc.)
+    const clash = Object.values(accessoryMaster).find((other) => {
+      if (editingAccessory.previousId && other.id === editingAccessory.previousId) return false;
+      if (other.id.trim().toLowerCase() === normId) return true;
+      if (normPart) {
+        const otherPart = (other.partNo || "").trim().toUpperCase();
+        if (otherPart && otherPart === normPart) return true;
+        if (other.id.trim().toUpperCase() === normPart) return true;
+      }
+      return false;
+    });
+    if (clash) {
+      onNotify(`Blocked: Duplicate code "${normPart || normId.toUpperCase()}" is already used by "${clash.name}".`);
+      return;
+    }
+
+    // Place newly created accessories at the TOP of their own group (std or opt)
+    const sameKind = Object.values(accessoryMaster).filter(
+      (a) => a.kind === editingAccessory.entry.kind && a.id !== editingAccessory.previousId
+    );
+    const minOrder = sameKind.reduce(
+      (min, a, idx) => Math.min(min, typeof a.sortOrder === "number" ? a.sortOrder : idx),
+      0
+    );
+    const isNewAcc = !editingAccessory.previousId;
+    const prevObj = editingAccessory.previousId ? accessoryMaster[editingAccessory.previousId] : undefined;
+    const movedGroup = Boolean(prevObj && prevObj.kind !== editingAccessory.entry.kind);
+
     const normalized: AccessoryMasterEntry = {
       ...editingAccessory.entry,
-      id: editingAccessory.entry.id.trim().toLowerCase().replace(/\s+/g, "_"),
-      name: editingAccessory.entry.name.trim(),
+      id: normId,
+      name: normName,
+      partNo: normPart || undefined,
+      sortOrder:
+        isNewAcc || movedGroup
+          ? minOrder - 1
+          : editingAccessory.entry.sortOrder,
     };
-    if (!normalized.id || !normalized.name) return;
     upsertAccessoryMaster(normalized, editingAccessory.previousId);
     onNotify(`Accessory saved: ${normalized.name}`);
     setEditingAccessory(null);
+  }
+
+  function handleMoveAccessory(target: AccessoryMasterEntry, dir: -1 | 1) {
+    const group = accessoryList.filter((a) => a.kind === target.kind);
+    const idx = group.findIndex((a) => a.id === target.id);
+    const swapIdx = idx + dir;
+    if (idx < 0 || swapIdx < 0 || swapIdx >= group.length) return;
+    // Normalize clean sequential sortOrder for the group, then swap the two neighbors
+    const reordered = [...group];
+    const [moved] = reordered.splice(idx, 1);
+    reordered.splice(swapIdx, 0, moved);
+    reordered.forEach((item, i) => {
+      const nextOrder = (i + 1) * 10;
+      if (item.sortOrder !== nextOrder) {
+        upsertAccessoryMaster({ ...item, sortOrder: nextOrder });
+      }
+    });
+    onNotify(`Moved "${target.name}" ${dir === -1 ? "up" : "down"}.`);
   }
 
   function modelCountForColour(colourName: string): number {
@@ -910,7 +968,25 @@ export function ModelMasterConsole({
                       </button>
                     </td>
                     <td style={{ textAlign: "right" }}>
-                      <div style={{ display: "inline-flex", gap: 4 }}>
+                      <div style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
+                        <button
+                          type="button"
+                          className="btn-modal"
+                          title={`Move "${a.name}" up in ${a.kind === "std" ? "Standard" : "Optional"} list`}
+                          style={{ height: 26, fontSize: 11.5, padding: "0 6px" }}
+                          onClick={() => handleMoveAccessory(a, -1)}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-modal"
+                          title={`Move "${a.name}" down in ${a.kind === "std" ? "Standard" : "Optional"} list`}
+                          style={{ height: 26, fontSize: 11.5, padding: "0 6px" }}
+                          onClick={() => handleMoveAccessory(a, 1)}
+                        >
+                          ↓
+                        </button>
                         <button type="button" className="btn-modal" style={{ height: 26, fontSize: 11.5, padding: "0 8px" }} onClick={() => setEditingAccessory({ entry: structuredClone(a), previousId: a.id })}>Edit</button>
                         <button
                           type="button"

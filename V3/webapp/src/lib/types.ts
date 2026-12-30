@@ -34,6 +34,7 @@ export interface AccessoryMasterEntry {
   modelApplicability?: string;
   amount: number;
   isPriceEditable: boolean;
+  sortOrder?: number;
   active: boolean;
 }
 
