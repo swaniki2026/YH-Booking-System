@@ -4,7 +4,15 @@ import { checkBookingDuplicates } from "@/lib/duplicate-check";
 import { sendPushToCreator } from "@/lib/web-push";
 import type { BookingRecord } from "@/lib/types";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const bookingNo = req.nextUrl.searchParams.get("bookingNo")?.trim();
+  if (bookingNo) {
+    const one = await getV2BookingByIdOrNo(bookingNo);
+    if (!one.booking) {
+      return NextResponse.json({ ok: false, error: "Booking not found" }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true, source: one.source, booking: one.booking });
+  }
   const res = await listV2Bookings();
   return NextResponse.json({ ok: true, source: res.source, bookings: res.bookings });
 }

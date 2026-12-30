@@ -210,10 +210,13 @@ export function V2Cockpit() {
       if (inFlight || document.hidden) return;
       inFlight = true;
       try {
-        const res = await fetch("/api/v2/bookings?silent=1", { cache: "no-store" });
+        const res = await fetch(
+          `/api/v2/bookings?bookingNo=${encodeURIComponent(active.bookingNo)}&silent=1`,
+          { cache: "no-store" }
+        );
         if (!res.ok) return;
-        const data = (await res.json()) as { bookings?: BookingRecord[] };
-        const latest = data.bookings?.find((b) => b.bookingNo === active.bookingNo);
+        const data = (await res.json()) as { booking?: BookingRecord; bookings?: BookingRecord[] };
+        const latest = data.booking ?? data.bookings?.find((b) => b.bookingNo === active.bookingNo);
         if (!latest) return;
         const docsChanged = JSON.stringify(latest.docs) !== JSON.stringify(active.docs);
         const rcptChanged = JSON.stringify(latest.receipts) !== JSON.stringify(active.receipts);
@@ -239,7 +242,7 @@ export function V2Cockpit() {
         inFlight = false;
       }
     }
-    const timer = setInterval(() => void syncActiveDocs(), 4000);
+    const timer = setInterval(() => void syncActiveDocs(), 12000);
     const onVis = () => {
       if (!document.hidden) void syncActiveDocs();
     };
