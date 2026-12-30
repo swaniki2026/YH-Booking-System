@@ -1,0 +1,133 @@
+"use client";
+
+import React from "react";
+import type { ApprovalsState, BookingRecord, DocumentItem } from "@/lib/types";
+import { SharedTabDocRow } from "./SharedTabDocRow";
+
+interface HsrpTabProps {
+  booking: BookingRecord;
+  onPatch: (patch: Partial<BookingRecord>) => void;
+  onUpdateApprovals: (patch: Partial<ApprovalsState>, msg: string) => void;
+  onViewDoc: (doc: DocumentItem) => void;
+  onUploadDocFile: (doc: DocumentItem, file: File) => void;
+  onDownloadDoc: (doc: DocumentItem) => void;
+  onDeleteDoc: (doc: DocumentItem) => void;
+  onToast: (msg: string) => void;
+}
+
+export function HsrpTab({
+  booking,
+  onPatch,
+  onUpdateApprovals,
+  onViewDoc,
+  onUploadDocFile,
+  onDownloadDoc,
+  onDeleteDoc,
+  onToast,
+}: HsrpTabProps) {
+  const taxDoc = booking.docs.find((d) => d.key === "tax");
+  const dishaDoc = booking.docs.find((d) => d.key === "disha_pic");
+  const hsrpDoc = booking.docs.find((d) => d.key === "hsrp");
+
+  return (
+    <div className="d5-chamber">
+      <div className="d5-chamber-hd">
+        <div className="d5-chamber-title">
+          <span className="d5-ico-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </span>
+          Tab 6 · HSRP
+        </div>
+        <span className="d5-tag opt">Post-passing stage</span>
+      </div>
+
+      {/* Exact Google Sheet order: Left 1→3, Right 4→5 */}
+      <div className="d5-cols-2">
+        <div className="d5-col-stack">
+          <div className="d5-sheet-row">
+            <label className="d5-row-lbl"><span className="d5-step-num">1</span>Tax Paid Y/N</label>
+            <div className="d5-approval-card">
+              <span>{booking.approvals.taxPaid ? "TAX PAID: YES" : "TAX PAID: NO"}</span>
+              <div className="d5-inline-row">
+                <button
+                  type="button"
+                  className={`d5-btn-maroon${booking.approvals.taxPaid ? " approved" : ""}`}
+                  onClick={() => {
+                    if (!booking.approvals.accountsOk) {
+                      onToast("Blocked: Accounts OK is mandatory before marking Tax Paid.");
+                      return;
+                    }
+                    onUpdateApprovals({ taxPaid: true }, "Tax Paid marked YES.");
+                  }}
+                >
+                  Yes
+                </button>
+                <button
+                  type="button"
+                  className="d5-btn-soft"
+                  onClick={() => onUpdateApprovals({ taxPaid: false }, "Tax Paid marked NO.")}
+                >
+                  No
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="d5-sheet-row">
+            <label className="d5-row-lbl"><span className="d5-step-num">2</span>Upload Pic</label>
+            <SharedTabDocRow
+              doc={taxDoc}
+              label="Tax Receipt"
+              onView={onViewDoc}
+              onUploadFile={onUploadDocFile}
+              onDownload={onDownloadDoc}
+              onDelete={onDeleteDoc}
+              onMissingToast={onToast}
+            />
+          </div>
+
+          <div className="d5-sheet-row">
+            <label className="d5-row-lbl"><span className="d5-step-num">3</span>Enter Number</label>
+            <input
+              className="d5-mono"
+              value={booking.hsrpPlateNumber || ""}
+              placeholder="e.g. MH-12-AB-1234"
+              onChange={(e) => onPatch({ hsrpPlateNumber: e.target.value.toUpperCase() })}
+            />
+          </div>
+        </div>
+
+        <div className="d5-col-stack">
+          <div className="d5-sheet-row">
+            <label className="d5-row-lbl"><span className="d5-step-num">4</span>HSRP Order</label>
+            <SharedTabDocRow
+              doc={dishaDoc}
+              label="Disha Portal Pic"
+              onView={onViewDoc}
+              onUploadFile={onUploadDocFile}
+              onDownload={onDownloadDoc}
+              onDelete={onDeleteDoc}
+              onMissingToast={onToast}
+            />
+          </div>
+
+          <div className="d5-sheet-row">
+            <label className="d5-row-lbl"><span className="d5-step-num">5</span>Recd Pic</label>
+            <SharedTabDocRow
+              doc={hsrpDoc}
+              label="Physical HSRP Plate Pic"
+              onView={onViewDoc}
+              onUploadFile={onUploadDocFile}
+              onDownload={onDownloadDoc}
+              onDelete={onDeleteDoc}
+              onMissingToast={onToast}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

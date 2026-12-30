@@ -148,6 +148,8 @@ export interface ApprovalsState {
   docsMergedOverrideBy?: string;
   docsMergedOverrideAt?: string;
   docsMergedOverrideNote?: string;
+  parivahanSubmittedAt?: string;
+  parivahanSubmittedBy?: string;
 }
 
 export interface BookingAuditEntry {
@@ -197,6 +199,9 @@ export interface BookingRecord {
   downPayment: number;
   hypothecation: string;
   selfInsurance?: boolean;
+  rsaSelected?: boolean;
+  ewSelected?: boolean;
+  hsrpPlateNumber?: string;
   model: string;
   variant: string;
   color: string;

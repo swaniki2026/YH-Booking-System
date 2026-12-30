@@ -16,6 +16,12 @@ import type {
   UserRole,
 } from "@/lib/types";
 import { BookingAuditLogTab } from "./BookingAuditLogTab";
+import { CustomerDetailsTab } from "./tabs/CustomerDetailsTab";
+import { DocVaultTab } from "./tabs/DocVaultTab";
+import { HsrpTab } from "./tabs/HsrpTab";
+import { ModelDetailsTab } from "./tabs/ModelDetailsTab";
+import { PdiTab } from "./tabs/PdiTab";
+import { ReceiptsTab } from "./tabs/ReceiptsTab";
 import { checkBookingDuplicates, isRealVehicleId } from "@/lib/duplicate-check";
 import {
   buildAccessoriesForBooking,
@@ -75,7 +81,9 @@ export function V2Cockpit() {
   const [kbdIdx, setKbdIdx] = useState(0);
   const [hasSelectedCustomer, setHasSelectedCustomer] = useState(false);
   const [pricingTab, setPricingTab] = useState<"pricing" | "std" | "opt">("pricing");
-  const [cockpitTab, setCockpitTab] = useState<"cockpit" | "log">("cockpit");
+  const [cockpitTab, setCockpitTab] = useState<
+    "cockpit" | "customer" | "model" | "receipts" | "vault" | "pdi" | "hsrp" | "log"
+  >("cockpit");
   const [modalType, setModalType] = useState<ModalType>(null);
   const [viewerTarget, setViewerTarget] = useState<ViewerTarget | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
@@ -598,6 +606,106 @@ export function V2Cockpit() {
     showToast("Receipt row removed.");
   }
 
+  function handleViewDocItem(doc: DocumentItem) {
+    setViewerTarget({
+      title: doc.name,
+      filename: doc.filename,
+      uploaded: doc.uploaded,
+      sizeKB: doc.sizeKB,
+      lowQuality: doc.lowQuality,
+      subtitle: doc.ocrMismatch || doc.aiNote || doc.catLabel,
+      dataUrl: doc.dataUrl,
+      storagePath: doc.storagePath,
+      docKey: doc.key,
+    });
+  }
+
+  function handleUploadDocFile(doc: DocumentItem, file: File) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      handleUpdateDoc(doc.key, {
+        uploaded: true,
+        sizeKB: Math.max(1, Math.round(file.size / 1024)),
+        dataUrl: String(reader.result || ""),
+        lowQuality: false,
+      });
+      if (doc.key === "disha_pic" && !active.approvals.hsrpOrdered) {
+        handleUpdateApprovals({ hsrpOrdered: true }, "Disha Portal Pic uploaded — HSRP marked Ordered.");
+      } else if (doc.key === "hsrp" && !active.approvals.hsrpRecdDate) {
+        handleUpdateApprovals(
+          { hsrpRecdDate: new Date().toISOString().slice(0, 10), hsrpOrdered: true },
+          "HSRP Pic uploaded — Recd Date auto-filled."
+        );
+      } else {
+        showToast(`${doc.name} uploaded.`);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function handleDownloadDocFile(doc: DocumentItem) {
+    if (!doc.uploaded) {
+      showToast(`${doc.name} is not uploaded yet.`);
+      return;
+    }
+    if (doc.dataUrl) {
+      const a = document.createElement("a");
+      a.href = doc.dataUrl;
+      a.download = doc.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(`Downloaded ${doc.filename}`);
+      return;
+    }
+    showToast(`Downloading ${doc.filename}…`);
+    try {
+      const res = await fetch("/api/v2/documents/signed-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storagePath: doc.storagePath,
+          bookingNo: active.bookingNo,
+          filename: doc.filename,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; url?: string; signedUrl?: string; error?: string };
+      const fileUrl = data.url || data.signedUrl;
+      if (!res.ok || !fileUrl) {
+        showToast(data.error || `Could not download ${doc.filename}.`);
+        return;
+      }
+      const blobRes = await fetch(fileUrl);
+      if (!blobRes.ok) {
+        window.open(fileUrl, "_blank", "noopener");
+        return;
+      }
+      const blob = await blobRes.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objUrl;
+      a.download = doc.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+      showToast(`Downloaded ${doc.filename}`);
+    } catch {
+      showToast(`Download failed for ${doc.filename}. Please try again.`);
+    }
+  }
+
+  function handleDeleteDocItem(doc: DocumentItem) {
+    handleUpdateDoc(doc.key, {
+      uploaded: false,
+      sizeKB: 0,
+      dataUrl: undefined,
+      storagePath: undefined,
+      lowQuality: false,
+    });
+    showToast(`${doc.name} removed.`);
+  }
+
   const navLinks = [
     { href: "/home", label: "Home" },
     { href: "/", label: "Cockpit" },
@@ -796,7 +904,10 @@ export function V2Cockpit() {
           </div>
         </main>
       ) : (
-      <main className="m6-workspace-ext">
+      <main
+        className="m6-workspace-ext"
+        style={cockpitTab !== "cockpit" ? { gridTemplateColumns: "1fr" } : undefined}
+      >
         <div className="m6-left-pane">
           <div className="m6-stage-inline">
             <Link href="/bookings" className="m6-back-circle" title="All Bookings">
@@ -817,45 +928,125 @@ export function V2Cockpit() {
                 </React.Fragment>
               );
             })}
-            <div style={{ marginLeft: "auto", display: "inline-flex", gap: 4, flexShrink: 0 }}>
-              <button
-                type="button"
-                onClick={() => setCockpitTab("cockpit")}
-                style={{
-                  height: 22,
-                  padding: "0 9px",
-                  borderRadius: 99,
-                  border: "1px solid #cbd5e1",
-                  background: cockpitTab === "cockpit" ? "#c80025" : "#fff",
-                  color: cockpitTab === "cockpit" ? "#fff" : "#475569",
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                Cockpit
-              </button>
-              <button
-                type="button"
-                onClick={() => setCockpitTab("log")}
-                style={{
-                  height: 22,
-                  padding: "0 9px",
-                  borderRadius: 99,
-                  border: "1px solid #cbd5e1",
-                  background: cockpitTab === "log" ? "#c80025" : "#fff",
-                  color: cockpitTab === "log" ? "#fff" : "#475569",
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                Log ({active.auditLog?.length || 1})
-              </button>
-            </div>
           </div>
 
-          {cockpitTab === "log" ? (
+          <div className="d5-tabs-strip" role="tablist" aria-label="Booking tabs">
+            {([
+              { id: "cockpit", label: "Cockpit" },
+              { id: "customer", label: "1. Customer Details" },
+              { id: "model", label: "2. Model Details" },
+              { id: "receipts", label: "3. Receipts" },
+              { id: "vault", label: "4. Doc Vault" },
+              { id: "pdi", label: "5. PDI" },
+              { id: "hsrp", label: "6. HSRP" },
+              { id: "log", label: `Log (${active.auditLog?.length || 1})` },
+            ] as const).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={cockpitTab === t.id}
+                className={`d5-tab-btn${cockpitTab === t.id ? " active" : ""}${t.id === "log" ? " log" : ""}`}
+                onClick={() => setCockpitTab(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {cockpitTab === "customer" ? (
+            <CustomerDetailsTab
+              booking={active}
+              showFullPhone={showFullPhone}
+              onTogglePhone={() => setShowFullPhone((v) => !v)}
+              onPatch={patchActive}
+              onBookingTypeChange={handleBookingTypeChange}
+              onPassingChange={handlePassingChange}
+            />
+          ) : cockpitTab === "model" ? (
+            <ModelDetailsTab
+              booking={active}
+              models={models}
+              currentModel={currentModel}
+              stdAccTotal={stdAccTotal}
+              optAccTotal={optAccTotal}
+              totalDue={due}
+              onModelChange={handleModelChange}
+              onPatch={patchActive}
+              onToggleSelfInsurance={(checked) => {
+                const nextPricing = active.pricing.map((p) =>
+                  p.key === "ins" ? { ...p, val: checked ? 0 : currentModel.insurance } : p
+                );
+                patchActive({ selfInsurance: checked, pricing: nextPricing });
+                showToast(checked ? "Self Insurance ticked — Insurance set to ₹0." : "Insurance restored from Model Master.");
+              }}
+              onPricingValChange={(key, val) => {
+                const hasKey = active.pricing.some((p) => p.key === key);
+                const nextPricing = hasKey
+                  ? active.pricing.map((p) => (p.key === key ? { ...p, val } : p))
+                  : [...active.pricing, { key, label: key.toUpperCase(), val }];
+                patchActive({ pricing: nextPricing });
+              }}
+            />
+          ) : cockpitTab === "receipts" ? (
+            <ReceiptsTab
+              booking={active}
+              role={role}
+              due={due}
+              paid={paid}
+              balance={balance}
+              onAddReceipt={handleAddReceipt}
+              onReceiptChange={handleReceiptChange}
+              onDeleteReceipt={handleDeleteReceipt}
+              onViewReceipt={(r, idx) =>
+                setViewerTarget({
+                  title: `Receipt ${r.receiptNo ?? r.label}`,
+                  filename: `RECEIPT_${r.receiptNo ?? idx + 1}.pdf`,
+                  uploaded: r.uploaded,
+                  sizeKB: r.sizeKB ?? 120,
+                  subtitle: `${r.date} · ${r.mode} · ${fmtINR(r.amount)}`,
+                  storagePath: r.storagePath,
+                  dataUrl: r.dataUrl,
+                })
+              }
+              onUpdateApprovals={handleUpdateApprovals}
+              onToast={showToast}
+            />
+          ) : cockpitTab === "vault" ? (
+            <DocVaultTab
+              booking={active}
+              role={role}
+              onViewDoc={handleViewDocItem}
+              onUploadDocFile={handleUploadDocFile}
+              onDownloadDoc={handleDownloadDocFile}
+              onDeleteDoc={handleDeleteDocItem}
+              onOpenQr={() => setQrOpen(true)}
+              onUpdateApprovals={handleUpdateApprovals}
+              onToast={showToast}
+            />
+          ) : cockpitTab === "pdi" ? (
+            <PdiTab
+              booking={active}
+              stdAccTotal={stdAccTotal}
+              optAccTotal={optAccTotal}
+              onViewDoc={handleViewDocItem}
+              onUploadDocFile={handleUploadDocFile}
+              onDownloadDoc={handleDownloadDocFile}
+              onDeleteDoc={handleDeleteDocItem}
+              onToast={showToast}
+            />
+          ) : cockpitTab === "hsrp" ? (
+            <HsrpTab
+              booking={active}
+              onPatch={patchActive}
+              onUpdateApprovals={handleUpdateApprovals}
+              onViewDoc={handleViewDocItem}
+              onUploadDocFile={handleUploadDocFile}
+              onDownloadDoc={handleDownloadDocFile}
+              onDeleteDoc={handleDeleteDocItem}
+              onToast={showToast}
+            />
+          ) : cockpitTab === "log" ? (
             <BookingAuditLogTab booking={active} />
           ) : (
           <div className="m6-left-grid">
@@ -1350,7 +1541,17 @@ export function V2Cockpit() {
                 </span>
                 Vehicle Details
               </div>
-              <span className="m6-pill-tag m6-pill-green">✓ Allotted · {currentModel.segment}</span>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Link
+                  href={`/admin?model=${encodeURIComponent(currentModel.code || active.model || "")}`}
+                  className="d5-mm-link"
+                  style={{ height: 22, padding: "0 8px", fontSize: 10.5 }}
+                  title={`Edit ${currentModel.name} in Model Master`}
+                >
+                  ↗ Model Master
+                </Link>
+                <span className="m6-pill-tag m6-pill-green">✓ Allotted · {currentModel.segment}</span>
+              </div>
             </div>
             <div className="m6-info-grid">
               <div className="m6-ifld m6-s3">
@@ -1368,7 +1569,7 @@ export function V2Cockpit() {
                 <input value={active.variant} onChange={(e) => patchActive({ variant: e.target.value })} />
               </div>
 
-              <div className="m6-ifld m6-s2">
+              <div className="m6-ifld m6-s3">
                 <label>Colour</label>
                 <select
                   value={active.color}
@@ -1382,7 +1583,7 @@ export function V2Cockpit() {
                   ))}
                 </select>
               </div>
-              <div className="m6-ifld m6-s2">
+              <div className="m6-ifld m6-s3">
                 <label>Branch / Regn.</label>
                 <input
                   value={active.branch}
@@ -1390,10 +1591,6 @@ export function V2Cockpit() {
                   style={!active.branch?.trim() ? { border: "1.5px solid #dc2626", background: "#fef2f2" } : undefined}
                   onChange={(e) => patchActive({ branch: e.target.value })}
                 />
-              </div>
-              <div className="m6-ifld m6-s2">
-                <label>Allot No / Date</label>
-                <input value={active.allotNoDate ?? "231234"} onChange={(e) => patchActive({ allotNoDate: e.target.value })} />
               </div>
 
               <div className="m6-ifld m6-s2">
@@ -2023,75 +2220,14 @@ export function V2Cockpit() {
           )}
         </div>
 
-        {/* COLUMN 3: FULL-HEIGHT UNIFIED DOCUMENT VAULT */}
+        {/* COLUMN 3: FULL-HEIGHT UNIFIED DOCUMENT VAULT (Cockpit tab only) */}
+        {cockpitTab === "cockpit" && (
         <DocumentVault
           customer={active}
           role={role}
           onUpdateDoc={handleUpdateDoc}
-          onViewDoc={(doc) =>
-            setViewerTarget({
-              title: doc.name,
-              filename: doc.filename,
-              uploaded: doc.uploaded,
-              sizeKB: doc.sizeKB,
-              lowQuality: doc.lowQuality,
-              subtitle: doc.ocrMismatch || doc.aiNote || doc.catLabel,
-              dataUrl: doc.dataUrl,
-              storagePath: doc.storagePath,
-              docKey: doc.key,
-            })
-          }
-          onDownloadDoc={async (doc) => {
-            if (!doc.uploaded) {
-              showToast(`${doc.name} is not uploaded yet.`);
-              return;
-            }
-            if (doc.dataUrl) {
-              const a = document.createElement("a");
-              a.href = doc.dataUrl;
-              a.download = doc.filename;
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-              showToast(`Downloaded ${doc.filename}`);
-              return;
-            }
-            showToast(`Downloading ${doc.filename}…`);
-            try {
-              const res = await fetch("/api/v2/documents/signed-url", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  storagePath: doc.storagePath,
-                  bookingNo: active.bookingNo,
-                  filename: doc.filename,
-                }),
-              });
-              const data = (await res.json()) as { ok?: boolean; url?: string; signedUrl?: string; error?: string };
-              const fileUrl = data.url || data.signedUrl;
-              if (!res.ok || !fileUrl) {
-                showToast(data.error || `Could not download ${doc.filename}.`);
-                return;
-              }
-              const blobRes = await fetch(fileUrl);
-              if (!blobRes.ok) {
-                window.open(fileUrl, "_blank", "noopener");
-                return;
-              }
-              const blob = await blobRes.blob();
-              const objUrl = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = objUrl;
-              a.download = doc.filename;
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-              setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
-              showToast(`Downloaded ${doc.filename}`);
-            } catch {
-              showToast(`Download failed for ${doc.filename}. Please try again.`);
-            }
-          }}
+          onViewDoc={handleViewDocItem}
+          onDownloadDoc={handleDownloadDocFile}
           onOpenQr={() => setQrOpen(true)}
           onManagerOverride={() =>
             handleUpdateApprovals(
@@ -2145,6 +2281,7 @@ export function V2Cockpit() {
           }}
           onToast={showToast}
         />
+        )}
       </main>
       )}
 

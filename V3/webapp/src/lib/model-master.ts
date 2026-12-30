@@ -4612,6 +4612,9 @@ export const DOC_DEFS: DocDefinition[] = [
   { key: "tax", cat: "tax", catLabel: "TAX", name: "Tax Receipt", prefix: "TAX_RECEIPT_", ext: ".pdf", sizeKB: 158, baseRequired: false },
   { key: "disha_pic", cat: "tax", catLabel: "DISHA", name: "Disha Portal Pic", prefix: "DISHA_PIC_", ext: ".jpg", sizeKB: 170, baseRequired: false },
   { key: "hsrp", cat: "tax", catLabel: "HSRP", name: "HSRP Pic", prefix: "HSRP_PIC_", ext: ".jpg", sizeKB: 174, baseRequired: false },
+  { key: "ew_doc", cat: "rto", catLabel: "PDI", name: "EW Document (Extended Warranty)", prefix: "EW_DOC_", ext: ".pdf", sizeKB: 165, baseRequired: false },
+  { key: "rsa_doc", cat: "rto", catLabel: "PDI", name: "RSA Document (Roadside Assist)", prefix: "RSA_DOC_", ext: ".pdf", sizeKB: 165, baseRequired: false },
+  { key: "acc_bill", cat: "rto", catLabel: "PDI", name: "Accessories Bill", prefix: "ACC_BILL_", ext: ".pdf", sizeKB: 165, baseRequired: false },
 ];
 
 export const BOOKING_EXTRA_DOCS: Record<Exclude<BookingType, "Normal">, DocDefinition[]> = {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import type {
   AccessoryMasterEntry,
   ColourMasterEntry,
@@ -97,6 +97,25 @@ export function ModelMasterConsole({
   const [editingColour, setEditingColour] = useState<{ entry: ColourMasterEntry; previousCode?: string } | null>(null);
   const [editingGroup, setEditingGroup] = useState<{ entry: ModelGroupEntry; previousCode?: string } | null>(null);
   const [editingAccessory, setEditingAccessory] = useState<{ entry: AccessoryMasterEntry; previousId?: string } | null>(null);
+
+  // Support deep-link shortcut from Cockpit / Model Details: /admin?model=<code>
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get("model")?.trim();
+      if (!q) return;
+      const needle = q.toLowerCase();
+      const found = Object.values(models).find(
+        (m) => m.code.toLowerCase() === needle || m.name.toLowerCase() === needle || m.name.toLowerCase().includes(needle)
+      );
+      if (found) {
+        setSubTab("models");
+        setEditing({ model: found, isNew: false });
+      }
+    } catch {
+      // ignore query parse errors
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const modelList = useMemo(
     () =>
