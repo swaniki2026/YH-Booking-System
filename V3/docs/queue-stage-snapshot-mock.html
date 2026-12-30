@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Work Queue — Stage &amp; Team Snapshot Mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --brand: #c80025;
+    --brand-soft: #fde8ec;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-2: #cbd5e1;
+    --ok: #166534;
+    --ok-bg: #dcfce7;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+    --miss: #dc2626;
+    --miss-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; }
+  html, body {
+    margin: 0; padding: 0; height: 100dvh; overflow: hidden; color: var(--ink);
+    background: linear-gradient(155deg, #fcfdfe 0%, #f2f5fa 55%, #edf1f7 100%);
+    font-size: 13px;
+  }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .shell {
+    max-width: 1360px; height: 100%; margin: 0 auto;
+    padding: 14px 20px 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+
+  /* Header */
+  .top-hd {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 10px 16px;
+    box-shadow: 0 6px 20px -10px rgba(15,23,42,.08); flex-shrink: 0;
+  }
+  .top-hd h1 { margin: 0; font-size: 17px; font-weight: 800; }
+  .top-hd h1 em { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; font-size: 21px; color: var(--brand); margin-left: 4px; }
+  .top-hd .sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .reset-btn {
+    height: 32px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--line-2);
+    background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .reset-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* V2-Inspired Stage & Team Snapshot Grid */
+  .snap-grid {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; flex-shrink: 0;
+  }
+  .snap-card {
+    background: #fff; border: 1.5px solid var(--line); border-radius: 13px; padding: 12px 13px;
+    cursor: pointer; text-align: left; transition: all 160ms ease; display: flex; flex-direction: column; gap: 6px;
+    box-shadow: 0 4px 14px -8px rgba(15,23,42,.08);
+  }
+  .snap-card:hover { border-color: var(--line-2); transform: translateY(-1px); }
+  .snap-card.active {
+    border-color: var(--brand); background: #fff5f6;
+    box-shadow: 0 8px 22px -10px rgba(200,0,37,.28);
+  }
+  .snap-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .team-tag {
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+    text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
+  }
+  .t-sales { background: #eff6ff; color: #1d4ed8; }
+  .t-smgm { background: #fef3c7; color: #92400e; }
+  .t-acc { background: #fee2e2; color: #b91c1c; }
+  .t-rto { background: #f3e8ff; color: #7e22ce; }
+  .t-pdi { background: #ecfeff; color: #0e7490; }
+  .t-hsrp { background: #dcfce7; color: #166534; }
+  .age-chip { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .age-chip.hot { color: var(--miss); font-weight: 800; }
+  .snap-num { font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .snap-card.active .snap-num { color: var(--brand); }
+  .snap-title { font-size: 12px; font-weight: 700; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-bg { height: 5px; border-radius: 99px; background: #f1f5f9; overflow: hidden; margin-top: 2px; }
+  .bar-fill { height: 100%; border-radius: 99px; }
+
+  /* Queue Card (strict single-row table) */
+  .table-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 10px 30px -14px rgba(15,23,42,.08);
+    flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .table-hd {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 14px; border-bottom: 1px solid var(--line); flex-shrink: 0;
+  }
+  .table-hd strong { font-size: 13.5px; }
+  .search-in {
+    height: 30px; width: 260px; border: 1.5px solid var(--line-2); border-radius: 8px;
+    padding: 0 10px; font-size: 12.5px; outline: none;
+  }
+  .search-in:focus { border-color: var(--brand); }
+  .table-wrap { flex: 1; min-height: 0; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    position: sticky; top: 0; background: #f8fafc; z-index: 2;
+    text-align: left; padding: 9px 12px; border-bottom: 1.5px solid var(--line);
+    font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 12px; border-bottom: 1px solid #f1f5f9;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px;
+  }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover td { background: var(--brand-soft); }
+  .open-btn {
+    height: 26px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line-2);
+    background: #fff; font-size: 11.5px; font-weight: 700; color: var(--ink); cursor: pointer;
+  }
+  tbody tr:hover .open-btn { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+  @media (max-width: 1100px) { .snap-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .snap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top-hd">
+    <div>
+      <h1>Work Queue <em>Stage &amp; Team Snapshot</em></h1>
+      <div class="sub">Click any team card to see exactly which bookings are stuck with them — inspired by your V2 snapshot view</div>
+    </div>
+    <button id="btn-all" class="reset-btn active" onclick="setFilter('all')">All Open (16)</button>
+  </div>
+
+  <div id="snap-grid" class="snap-grid"></div>
+
+  <div class="table-card">
+    <div class="table-hd">
+      <strong id="tbl-title">Showing All Open Bookings (16)</strong>
+      <input id="q" class="search-in" placeholder="Search customer, booking #, or model..." oninput="renderTable()" />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Booking #</th>
+            <th>Customer</th>
+            <th>Model</th>
+            <th>Stuck With</th>
+            <th>Waiting For</th>
+            <th>Ageing</th>
+            <th style="text-align:right;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAGES = [
+  { id: 'sales', team: 'Sales Exec', cls: 't-sales', color: '#2563eb', title: 'Details & KYC Docs', oldest: '5d' },
+  { id: 'smgm', team: 'SM / GM', cls: 't-smgm', color: '#d97706', title: 'Sales Approval', oldest: '3d' },
+  { id: 'acc', team: 'Accounts', cls: 't-acc', color: '#dc2626', title: 'Accounts OK', oldest: '6d', hot: true },
+  { id: 'rto', team: 'RTO / BO', cls: 't-rto', color: '#7c3aed', title: 'Parivahan Submit', oldest: '4d' },
+  { id: 'pdi', team: 'PDI Team', cls: 't-pdi', color: '#0891b2', title: 'EW / RSA / Acc Bill', oldest: '2d' },
+  { id: 'hsrp', team: 'HSRP', cls: 't-hsrp', color: '#16a34a', title: 'Tax, Disha & Plate', oldest: '7d', hot: true },
+];
+
+const ROWS = [
+  { no: 'DEC-0596-GORE', name: 'NIKHIL GORE', model: 'CB350CSE', stage: 'acc', wait: 'Accounts OK Approval', age: '6d', hot: true },
+  { no: 'DEC-0267-PAWAR', name: 'RAJEDRA PAWAR', model: 'ACT110STD', stage: 'rto', wait: 'Parivahan Submitted ✓', age: '4d' },
+  { no: 'DEC-0382-SHINDE', name: 'RAVI SHINDE', model: 'ACT110STD', stage: 'sales', wait: 'Form 20 Pg 3 missing', age: '5d', hot: true },
+  { no: 'DEC-0419-YENKAR', name: 'ARCHANA YENKAR', model: 'ACT110DLX', stage: 'smgm', wait: 'OK for Passing - SM/GM', age: '3d' },
+  { no: 'DEC-0594-OGALE', name: 'PRATIK OGALE', model: 'ACT110STD', stage: 'pdi', wait: 'Acc Bill upload', age: '2d' },
+  { no: 'DEC-0820-BHOPALE', name: 'GAJANAN BHOPALE', model: 'ACT110DLX', stage: 'hsrp', wait: 'Physical HSRP Plate Pic', age: '7d', hot: true },
+  { no: 'DEC-0572-GAMBHIRE', name: 'ABHISHEK GAMBHIRE', model: 'CB350', stage: 'sales', wait: 'Nominee + Relationship', age: '4d' },
+  { no: 'DEC-0330-SHAIKH', name: 'SAJJAD SHAIKH', model: 'ACT110STD', stage: 'rto', wait: 'Parivahan Submitted ✓', age: '3d' },
+  { no: 'NOV-0783-WASEKAR', name: 'ABHILASH WASEKAR', model: 'CB350RSN', stage: 'hsrp', wait: 'Disha Portal Pic', age: '5d', hot: true },
+  { no: 'DEC-0136-FULMALI', name: 'PRASHANT FULMALI', model: 'ACT110STD', stage: 'smgm', wait: 'OK for Passing - SM/GM', age: '2d' },
+  { no: 'DEC-0598-MAHADEEK', name: 'YUVRAJ MAHADEEK', model: 'CB350', stage: 'acc', wait: 'Accounts OK Approval', age: '4d' },
+  { no: 'DEC-0479-PARDE', name: 'MAULI PARDE', model: 'UNICORN', stage: 'sales', wait: 'Receipt 1 pending', age: '2d' },
+  { no: 'DEC-0703-SHIRVATE', name: 'RESHMA SHIRVATE', model: 'ACT125DLX', stage: 'pdi', wait: 'EW Doc upload', age: '1d' },
+  { no: 'YH-2026-1042', name: 'SHEEL GUPTA', model: 'CB250', stage: 'acc', wait: 'Accounts OK Approval', age: '3d' },
+  { no: 'YH-2026-1051', name: 'RAJESH SHARMA', model: 'CB350RS', stage: 'rto', wait: 'Tax Receipt upload', age: '2d' },
+  { no: 'DEC-0014-JAISWAL', name: 'ANKUR JAISWAL', model: 'ACT125', stage: 'sales', wait: 'Full KYC Docs (Form 21/22)', age: '3d' },
+];
+
+let filter = 'all';
+
+function setFilter(f) {
+  filter = f;
+  renderCards();
+  renderTable();
+}
+
+function renderCards() {
+  document.getElementById('btn-all').classList.toggle('active', filter === 'all');
+  document.getElementById('snap-grid').innerHTML = STAGES.map(s => {
+    const cnt = ROWS.filter(r => r.stage === s.id).length;
+    const pct = Math.round((cnt / ROWS.length) * 100);
+    return `
+      <button type="button" class="snap-card${filter === s.id ? ' active' : ''}" onclick="setFilter('${s.id}')">
+        <div class="snap-top">
+          <span class="team-tag ${s.cls}">${s.team}</span>
+          <span class="age-chip${s.hot ? ' hot' : ''}">Max ${s.oldest}</span>
+        </div>
+        <div class="snap-num mono">${cnt}</div>
+        <div class="snap-title">${s.title}</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${s.color};"></div></div>
+      </button>`;
+  }).join('');
+}
+
+function renderTable() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const list = ROWS.filter(r => {
+    if (filter !== 'all' && r.stage !== filter) return false;
+    if (q && !`${r.no} ${r.name} ${r.model} ${r.wait}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const stName = filter === 'all' ? 'All Open Bookings' : STAGES.find(s => s.id === filter).team + ' Queue';
+  document.getElementById('tbl-title').textContent = `Showing ${stName} (${list.length})`;
+  document.getElementById('tbody').innerHTML = list.map(r => {
+    const s = STAGES.find(x => x.id === r.stage);
+    return `
+      <tr>
+        <td class="mono"><strong>${r.no}</strong></td>
+        <td><strong>${r.name}</strong></td>
+        <td>${r.model}</td>
+        <td><span class="team-tag ${s.cls}">${s.team}</span></td>
+        <td>${r.wait}</td>
+        <td class="mono" style="font-weight:700;color:${r.hot ? '#dc2626' : '#475569'};">${r.age}</td>
+        <td style="text-align:right;"><button class="open-btn">Open →</button></td>
+      </tr>`;
+  }).join('');
+}
+
+renderCards();
+renderTable();
+</script>
+</body>
+</html>

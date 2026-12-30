@@ -151,6 +151,10 @@ export interface ApprovalsState {
   docsMergedOverrideNote?: string;
   parivahanSubmittedAt?: string;
   parivahanSubmittedBy?: string;
+  pdiCompletedAt?: string;
+  pdiCompletedBy?: string;
+  deliveredAt?: string;
+  deliveredBy?: string;
 }
 
 export interface BookingAuditEntry {

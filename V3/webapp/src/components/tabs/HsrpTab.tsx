@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
-import type { ApprovalsState, BookingRecord, DocumentItem } from "@/lib/types";
+import type { ApprovalsState, BookingRecord, DocumentItem, UserRole } from "@/lib/types";
 import { SharedTabDocRow } from "./SharedTabDocRow";
 
 interface HsrpTabProps {
   booking: BookingRecord;
+  role: UserRole;
   onPatch: (patch: Partial<BookingRecord>) => void;
   onUpdateApprovals: (patch: Partial<ApprovalsState>, msg: string) => void;
   onViewDoc: (doc: DocumentItem) => void;
@@ -17,6 +18,7 @@ interface HsrpTabProps {
 
 export function HsrpTab({
   booking,
+  role,
   onPatch,
   onUpdateApprovals,
   onViewDoc,
@@ -25,6 +27,7 @@ export function HsrpTab({
   onDeleteDoc,
   onToast,
 }: HsrpTabProps) {
+  const delivered = Boolean(booking.approvals.deliveredAt);
   const taxDoc = booking.docs.find((d) => d.key === "tax");
   const dishaDoc = booking.docs.find((d) => d.key === "disha_pic");
   const hsrpDoc = booking.docs.find((d) => d.key === "hsrp");
@@ -159,6 +162,33 @@ export function HsrpTab({
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="d5-chamber-ft" style={{ marginTop: "auto" }}>
+        <span style={{ fontSize: 12, color: "#475569" }}>
+          {delivered
+            ? `Vehicle Delivered ✓ by ${booking.approvals.deliveredBy || role}`
+            : "Once HSRP plate is received & fitted, close the booking and remove it from the active Work Queue:"}
+        </span>
+        <button
+          type="button"
+          className={`d5-btn-ok${delivered ? " done" : ""}`}
+          onClick={() => {
+            if (delivered) {
+              onUpdateApprovals(
+                { deliveredAt: undefined, deliveredBy: undefined },
+                "Delivered status reverted — booking returned to Work Queue."
+              );
+            } else {
+              onUpdateApprovals(
+                { deliveredAt: new Date().toISOString(), deliveredBy: role },
+                "Vehicle marked Delivered ✓ — removed from active Work Queue!"
+              );
+            }
+          }}
+        >
+          {delivered ? "Delivered ✓ (Undo)" : "Mark Delivered ✓"}
+        </button>
       </div>
     </div>
   );

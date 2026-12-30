@@ -1,13 +1,14 @@
 "use client";
 
 import React from "react";
-import type { AccessoryItem, BookingRecord, DocumentItem } from "@/lib/types";
+import type { AccessoryItem, ApprovalsState, BookingRecord, DocumentItem, UserRole } from "@/lib/types";
 import { SharedTabDocRow } from "./SharedTabDocRow";
 
 const fmtINR = (n: number) => `₹ ${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;
 
 interface PdiTabProps {
   booking: BookingRecord;
+  role: UserRole;
   accessories: AccessoryItem[];
   stdAccTotal: number;
   optAccTotal: number;
@@ -15,11 +16,13 @@ interface PdiTabProps {
   onUploadDocFile: (doc: DocumentItem, file: File) => void;
   onDownloadDoc: (doc: DocumentItem) => void;
   onDeleteDoc: (doc: DocumentItem) => void;
+  onUpdateApprovals: (patch: Partial<ApprovalsState>, msg: string) => void;
   onToast: (msg: string) => void;
 }
 
 export function PdiTab({
   booking,
+  role,
   accessories,
   stdAccTotal,
   optAccTotal,
@@ -27,8 +30,10 @@ export function PdiTab({
   onUploadDocFile,
   onDownloadDoc,
   onDeleteDoc,
+  onUpdateApprovals,
   onToast,
 }: PdiTabProps) {
+  const pdiDone = Boolean(booking.approvals.pdiCompletedAt);
   const valOf = (key: string) => booking.pricing.find((p) => p.key === key)?.val ?? 0;
   const ridingGearVal = valOf("gear") || valOf("helmets") || 0;
   const ewRequired = Boolean(booking.ewSelected ?? valOf("ew") > 0);
@@ -136,6 +141,33 @@ export function PdiTab({
             />
           </div>
         </div>
+      </div>
+
+      <div className="d5-chamber-ft" style={{ marginTop: "auto" }}>
+        <span style={{ fontSize: 12, color: "#475569" }}>
+          {pdiDone
+            ? `PDI Completed ✓ by ${booking.approvals.pdiCompletedBy || role}`
+            : "Once accessories fitting & applicable proofs (EW/RSA/Acc Bill) are done, hand off to HSRP / Delivery:"}
+        </span>
+        <button
+          type="button"
+          className={`d5-btn-ok${pdiDone ? " done" : ""}`}
+          onClick={() => {
+            if (pdiDone) {
+              onUpdateApprovals(
+                { pdiCompletedAt: undefined, pdiCompletedBy: undefined },
+                "PDI Completed flag reverted."
+              );
+            } else {
+              onUpdateApprovals(
+                { pdiCompletedAt: new Date().toISOString(), pdiCompletedBy: role },
+                "PDI marked Complete ✓ — handed off to HSRP / Delivery!"
+              );
+            }
+          }}
+        >
+          {pdiDone ? "PDI Complete ✓ (Undo)" : "PDI Complete ✓"}
+        </button>
       </div>
     </div>
   );

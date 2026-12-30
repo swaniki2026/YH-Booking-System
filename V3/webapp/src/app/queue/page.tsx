@@ -1,186 +1,317 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { V2PageShell } from "@/components/V2Nav";
 import { useV2Store } from "@/lib/v2-store";
-import {
-  AgePill,
-  colorDotHex,
-  fmtINR,
-  navigateToBooking,
-  simpleColor,
-  StatusPill,
-  tableCardStyle,
-  tableCellStyle,
-  tableHeadCellStyle,
-} from "@/lib/ui-helpers";
+import { evaluateSmartKycAndRto } from "@/lib/model-master";
+import { navigateToBooking, tableCardStyle, tableCellStyle, tableHeadCellStyle } from "@/lib/ui-helpers";
+import type { BookingRecord } from "@/lib/types";
 
-type QueueTab = "accounts" | "docs" | "vahan" | "hsrp";
+type TeamStage = "sales" | "smgm" | "acc" | "rto" | "pdi" | "hsrp";
+
+interface StageMeta {
+  id: TeamStage;
+  team: string;
+  title: string;
+  bg: string;
+  fg: string;
+  bar: string;
+}
+
+const STAGES: StageMeta[] = [
+  { id: "sales", team: "Sales Exec", title: "Details & KYC Docs", bg: "#eff6ff", fg: "#1d4ed8", bar: "#2563eb" },
+  { id: "smgm", team: "SM / GM", title: "Sales Approval", bg: "#fef3c7", fg: "#92400e", bar: "#d97706" },
+  { id: "acc", team: "Accounts", title: "Accounts OK", bg: "#fee2e2", fg: "#b91c1c", bar: "#dc2626" },
+  { id: "rto", team: "RTO / BO", title: "Parivahan Submit", bg: "#f3e8ff", fg: "#7e22ce", bar: "#7c3aed" },
+  { id: "pdi", team: "PDI Team", title: "EW / RSA / Acc Bill", bg: "#ecfeff", fg: "#0e7490", bar: "#0891b2" },
+  { id: "hsrp", team: "HSRP", title: "Tax, Disha & Plate", bg: "#dcfce7", fg: "#166534", bar: "#16a34a" },
+];
+
+function classifyBooking(b: BookingRecord): { stage: TeamStage; waitingFor: string } {
+  const kycEval = evaluateSmartKycAndRto(b);
+  const docsReady =
+    kycEval.requiredCount === 0 ||
+    kycEval.readyCount >= kycEval.requiredCount ||
+    Boolean(b.approvals.docsMergedOverrideBy);
+
+  if (b.receipts.length === 0 || !docsReady) {
+    if (b.receipts.length === 0) return { stage: "sales", waitingFor: "Receipt 1 pending" };
+    return {
+      stage: "sales",
+      waitingFor: `${kycEval.requiredCount - kycEval.readyCount} required doc(s) missing`,
+    };
+  }
+  if (!b.approvals.passingOk) {
+    return { stage: "smgm", waitingFor: "OK for Passing - SM/GM" };
+  }
+  if (!b.approvals.accountsOk) {
+    return { stage: "acc", waitingFor: "Accounts OK Approval" };
+  }
+  if (!b.approvals.parivahanSubmittedAt) {
+    return { stage: "rto", waitingFor: "Parivahan Submitted ✓" };
+  }
+  if (!b.approvals.pdiCompletedAt) {
+    return { stage: "pdi", waitingFor: "PDI Complete ✓ / Proofs" };
+  }
+  const hasDoc = (k: string) => Boolean(b.docs.find((d) => d.key === k)?.uploaded);
+  if (!b.approvals.taxPaid) return { stage: "hsrp", waitingFor: "Tax Payment" };
+  if (!hasDoc("tax")) return { stage: "hsrp", waitingFor: "Tax Receipt upload" };
+  if (!b.hsrpPlateNumber?.trim()) return { stage: "hsrp", waitingFor: "Registration Number" };
+  if (!hasDoc("disha_pic")) return { stage: "hsrp", waitingFor: "Disha Portal Pic" };
+  if (!hasDoc("hsrp")) return { stage: "hsrp", waitingFor: "Physical HSRP Plate Pic" };
+  return { stage: "hsrp", waitingFor: "Mark Delivered ✓" };
+}
 
 export default function WorkQueuePage() {
   const { bookings, setActiveIdx } = useV2Store();
-  const [tab, setTab] = useState<QueueTab>("accounts");
+  const [filter, setFilter] = useState<"all" | TeamStage>("all");
+  const [query, setQuery] = useState("");
   const router = useRouter();
 
-  const buckets: Record<QueueTab, typeof bookings> = {
-    accounts: bookings.filter((b) => !b.approvals.accountsOk),
-    docs: bookings.filter((b) => b.docs.some((d) => !d.uploaded || d.lowQuality)),
-    vahan: bookings.filter((b) => b.approvals.accountsOk && !b.approvals.taxPaid),
-    hsrp: bookings.filter((b) => b.approvals.accountsOk && !b.approvals.hsrpRecdDate),
-  };
+  const openItems = useMemo(() => {
+    return bookings
+      .map((b, idx) => ({ b, idx, ...classifyBooking(b), age: Math.max(0, Number(b.ageingDays) || 0) }))
+      .filter((x) => !x.b.approvals.deliveredAt)
+      .sort((a, b) => b.age - a.age);
+  }, [bookings]);
 
-  const activeList = buckets[tab];
+  const counts = useMemo(() => {
+    const map: Record<TeamStage, { count: number; maxAge: number }> = {
+      sales: { count: 0, maxAge: 0 },
+      smgm: { count: 0, maxAge: 0 },
+      acc: { count: 0, maxAge: 0 },
+      rto: { count: 0, maxAge: 0 },
+      pdi: { count: 0, maxAge: 0 },
+      hsrp: { count: 0, maxAge: 0 },
+    };
+    for (const item of openItems) {
+      map[item.stage].count += 1;
+      if (item.age > map[item.stage].maxAge) map[item.stage].maxAge = item.age;
+    }
+    return map;
+  }, [openItems]);
 
-  const tabs: { key: QueueTab; label: string; count: number }[] = [
-    { key: "accounts", label: "Accounts Gate Pending", count: buckets.accounts.length },
-    { key: "docs", label: "Missing / Blurry Docs", count: buckets.docs.length },
-    { key: "vahan", label: "Tax & Vahan Ready", count: buckets.vahan.length },
-    { key: "hsrp", label: "HSRP Pending", count: buckets.hsrp.length },
-  ];
+  const visibleList = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return openItems.filter((x) => {
+      if (filter !== "all" && x.stage !== filter) return false;
+      if (q) {
+        const hay = `${x.b.bookingNo} ${x.b.name} ${x.b.lastName} ${x.b.model} ${x.waitingFor} ${x.b.branch}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [openItems, filter, query]);
 
   return (
     <V2PageShell title="Work Queue">
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
-        {tabs.map((t) => {
-          const active = tab === t.key;
-          return (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setTab(t.key)}
-              style={{
-                height: 36,
-                padding: "0 14px",
-                borderRadius: 99,
-                border: `1px solid ${active ? "var(--yh-brand)" : "var(--yh-border)"}`,
-                background: active ? "var(--yh-brand)" : "#fff",
-                color: active ? "#fff" : "var(--yh-ink-2)",
-                fontFamily: "var(--yh-font)",
-                fontSize: "calc(12.5px * var(--yh-scale))",
-                fontWeight: 500,
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                cursor: "pointer",
-              }}
-            >
-              {t.label}
-              <span
-                style={{
-                  padding: "2px 8px",
-                  borderRadius: 99,
-                  fontSize: 11,
-                  fontWeight: 600,
-                  background: active ? "rgba(255,255,255,0.22)" : "var(--yh-canvas)",
-                  color: active ? "#fff" : "var(--yh-ink-2)",
-                }}
-              >
-                {t.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div style={tableCardStyle}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {/* V2-Inspired Stage & Team Snapshot Strip */}
         <div
           style={{
-            padding: "12px 16px",
-            borderBottom: "1px solid var(--yh-border)",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
+            gap: 10,
           }}
         >
-          <strong style={{ fontSize: "calc(13.5px * var(--yh-scale))" }}>
-            {tabs.find((t) => t.key === tab)?.label}
-          </strong>
-          <span style={{ fontSize: 11.5, color: "var(--yh-muted)" }}>Click any row to open Cockpit</span>
+          {STAGES.map((s) => {
+            const st = counts[s.id];
+            const pct = openItems.length > 0 ? Math.round((st.count / openItems.length) * 100) : 0;
+            const active = filter === s.id;
+            const hot = st.maxAge >= 5 && st.count > 0;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setFilter(active ? "all" : s.id)}
+                style={{
+                  background: active ? "#fff5f6" : "#ffffff",
+                  border: `1.5px solid ${active ? "#c80025" : "#e2e8f0"}`,
+                  borderRadius: 13,
+                  padding: "11px 13px",
+                  cursor: "pointer",
+                  textAlign: "left",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 6,
+                  boxShadow: active
+                    ? "0 8px 22px -10px rgba(200,0,37,0.28)"
+                    : "0 4px 14px -8px rgba(15,23,42,0.08)",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                  <span
+                    style={{
+                      fontSize: 10,
+                      fontWeight: 800,
+                      padding: "2px 7px",
+                      borderRadius: 99,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.04em",
+                      background: s.bg,
+                      color: s.fg,
+                    }}
+                  >
+                    {s.team}
+                  </span>
+                  <span style={{ fontSize: 10.5, fontWeight: hot ? 800 : 600, color: hot ? "#dc2626" : "#64748b" }}>
+                    {st.count > 0 ? `Max ${st.maxAge}d` : "Clear"}
+                  </span>
+                </div>
+                <strong style={{ fontSize: 28, lineHeight: 1, color: active ? "#c80025" : "#0f172a" }}>
+                  {st.count}
+                </strong>
+                <span style={{ fontSize: 12, fontWeight: 700, color: "#334155", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {s.title}
+                </span>
+                <div style={{ height: 5, borderRadius: 99, background: "#f1f5f9", overflow: "hidden" }}>
+                  <div style={{ width: `${pct}%`, height: "100%", borderRadius: 99, background: s.bar }} />
+                </div>
+              </button>
+            );
+          })}
         </div>
 
-        {activeList.length === 0 ? (
-          <div style={{ padding: 28, textAlign: "center", color: "var(--yh-muted)", fontWeight: 500 }}>
-            No bookings pending in this queue.
+        {/* Single-row filtered Work Queue Table */}
+        <div style={tableCardStyle}>
+          <div
+            style={{
+              padding: "10px 14px",
+              borderBottom: "1px solid var(--yh-border)",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 10,
+              flexWrap: "wrap",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <strong style={{ fontSize: 13.5 }}>
+                {filter === "all"
+                  ? `All Open Bookings (${visibleList.length})`
+                  : `${STAGES.find((s) => s.id === filter)?.team} Queue (${visibleList.length})`}
+              </strong>
+              {filter !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setFilter("all")}
+                  style={{
+                    height: 24,
+                    padding: "0 10px",
+                    borderRadius: 99,
+                    border: "1px solid #cbd5e1",
+                    background: "#0f172a",
+                    color: "#fff",
+                    fontSize: 11,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  Show All ({openItems.length})
+                </button>
+              )}
+            </div>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search customer, booking #, or model..."
+              style={{
+                height: 30,
+                width: 260,
+                border: "1.5px solid #cbd5e1",
+                borderRadius: 8,
+                padding: "0 10px",
+                fontSize: 12.5,
+              }}
+            />
           </div>
-        ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table className="v2-table" style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead>
-                <tr>
-                  <th style={tableHeadCellStyle}>Booking No.</th>
-                  <th style={tableHeadCellStyle}>Customer</th>
-                  <th style={tableHeadCellStyle}>Model &amp; Chassis</th>
-                  <th style={tableHeadCellStyle}>Branch</th>
-                  <th style={{ ...tableHeadCellStyle, textAlign: "center" }}>AGEING</th>
-                  <th style={tableHeadCellStyle}>Blocker / Status</th>
-                  <th style={{ ...tableHeadCellStyle, textAlign: "right" }}>Collected</th>
-                </tr>
-              </thead>
-              <tbody>
-                {activeList.map((b) => {
-                  const idx = bookings.findIndex((x) => x.bookingNo === b.bookingNo);
-                  const missingCount = b.docs.filter((d) => !d.uploaded).length;
-                  const paid = b.receipts.reduce((s, r) => s + r.amount, 0);
-                  const ch4 = (b.chassisNo || "").slice(-4);
-                  return (
-                    <tr
-                      key={b.bookingNo}
-                      style={{ cursor: "pointer", transition: "background 0.12s" }}
-                      onClick={() => navigateToBooking(b.bookingNo, idx, setActiveIdx, (href) => router.push(href))}
-                      title="Click anywhere on this row to open in Cockpit"
-                    >
-                      <td className="tabular" style={tableCellStyle}>
-                        <strong>{b.bookingNo}</strong>
-                      </td>
-                      <td style={tableCellStyle}>
-                        <strong style={{ fontWeight: 600 }}>
-                          {b.name} {b.lastName}
-                        </strong>{" "}
-                        <span style={{ color: "var(--yh-muted)" }}>· {b.phone}</span>
-                      </td>
-                      <td style={tableCellStyle}>
-                        {b.model} ·{" "}
-                        <span style={{ color: "var(--yh-muted)" }}>
+
+          {visibleList.length === 0 ? (
+            <div style={{ padding: 28, textAlign: "center", color: "var(--yh-muted)", fontWeight: 500 }}>
+              No pending bookings in this stage.
+            </div>
+          ) : (
+            <div style={{ overflowX: "auto" }}>
+              <table className="v2-table" style={{ width: "100%", borderCollapse: "collapse", whiteSpace: "nowrap" }}>
+                <thead>
+                  <tr>
+                    <th style={tableHeadCellStyle}>Booking #</th>
+                    <th style={tableHeadCellStyle}>Customer</th>
+                    <th style={tableHeadCellStyle}>Model</th>
+                    <th style={tableHeadCellStyle}>Stuck With</th>
+                    <th style={tableHeadCellStyle}>Waiting For</th>
+                    <th style={{ ...tableHeadCellStyle, textAlign: "center" }}>Ageing</th>
+                    <th style={{ ...tableHeadCellStyle, textAlign: "right" }}>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleList.map(({ b, idx, stage, waitingFor, age }) => {
+                    const meta = STAGES.find((s) => s.id === stage)!;
+                    const hot = age >= 5;
+                    return (
+                      <tr
+                        key={b.bookingNo}
+                        style={{ cursor: "pointer" }}
+                        onClick={() => navigateToBooking(b.bookingNo, idx, setActiveIdx, router.push)}
+                      >
+                        <td style={{ ...tableCellStyle, fontWeight: 700 }}>{b.bookingNo}</td>
+                        <td style={{ ...tableCellStyle, fontWeight: 600 }}>
+                          {`${b.name} ${b.lastName || ""}`.trim()}
+                        </td>
+                        <td style={tableCellStyle}>{b.model}</td>
+                        <td style={tableCellStyle}>
                           <span
                             style={{
-                              display: "inline-block",
-                              width: 8,
-                              height: 8,
-                              borderRadius: "50%",
-                              background: colorDotHex(b.color),
-                              border: "1px solid rgba(0,0,0,0.15)",
-                              marginRight: 4,
-                              verticalAlign: "middle",
+                              fontSize: 10.5,
+                              fontWeight: 800,
+                              padding: "2px 8px",
+                              borderRadius: 99,
+                              background: meta.bg,
+                              color: meta.fg,
                             }}
-                          />
-                          {simpleColor(b.color)} · #{ch4 || "—"}
-                        </span>
-                      </td>
-                      <td style={tableCellStyle}>{b.branch}</td>
-                      <td className="tabular" style={{ ...tableCellStyle, textAlign: "center" }}>
-                        <AgePill dateStr={b.bookingDate} />
-                      </td>
-                      <td style={tableCellStyle}>
-                        {tab === "accounts" && <StatusPill tone="warn">Pending Accounts OK</StatusPill>}
-                        {tab === "docs" && <StatusPill tone="bad">{missingCount} docs pending</StatusPill>}
-                        {tab === "vahan" && <StatusPill tone="ok">Ready for Tax / Vahan</StatusPill>}
-                        {tab === "hsrp" && (
-                          <StatusPill tone={b.approvals.hsrpOrdered ? "ok" : "warn"}>
-                            {b.approvals.hsrpOrdered ? "HSRP Ordered" : "HSRP Pending"}
-                          </StatusPill>
-                        )}
-                      </td>
-                      <td className="tabular" style={{ ...tableCellStyle, textAlign: "right", fontWeight: 600 }}>
-                        {fmtINR(paid)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+                          >
+                            {meta.team}
+                          </span>
+                        </td>
+                        <td style={tableCellStyle}>{waitingFor}</td>
+                        <td
+                          style={{
+                            ...tableCellStyle,
+                            textAlign: "center",
+                            fontWeight: 700,
+                            color: hot ? "#dc2626" : "#475569",
+                          }}
+                        >
+                          {age}d
+                        </td>
+                        <td style={{ ...tableCellStyle, textAlign: "right" }}>
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              height: 24,
+                              padding: "0 10px",
+                              borderRadius: 7,
+                              border: "1px solid #cbd5e1",
+                              fontSize: 11.5,
+                              fontWeight: 700,
+                              color: "#0f172a",
+                              background: "#fff",
+                            }}
+                          >
+                            Open →
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </div>
     </V2PageShell>
   );

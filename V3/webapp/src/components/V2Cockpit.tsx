@@ -1104,6 +1104,7 @@ export function V2Cockpit() {
           ) : cockpitTab === "pdi" ? (
             <PdiTab
               booking={active}
+              role={role}
               accessories={accessories}
               stdAccTotal={stdAccTotal}
               optAccTotal={optAccTotal}
@@ -1111,11 +1112,13 @@ export function V2Cockpit() {
               onUploadDocFile={handleUploadDocFile}
               onDownloadDoc={handleDownloadDocFile}
               onDeleteDoc={handleDeleteDocItem}
+              onUpdateApprovals={handleUpdateApprovals}
               onToast={showToast}
             />
           ) : cockpitTab === "hsrp" ? (
             <HsrpTab
               booking={active}
+              role={role}
               onPatch={patchActive}
               onUpdateApprovals={handleUpdateApprovals}
               onViewDoc={handleViewDocItem}
