@@ -230,6 +230,52 @@ export function V2StoreProvider({ children }: { children: React.ReactNode }) {
     if (idx >= 0) setActiveIdx(idx);
   }
 
+  const saveTimersRef = React.useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const pendingBookingsRef = React.useRef<Map<string, BookingRecord>>(new Map());
+
+  // Flush any pending debounced saves cleanly before tab close/reload
+  useEffect(() => {
+    const flushAll = () => {
+      pendingBookingsRef.current.forEach((record, bNo) => {
+        const t = saveTimersRef.current.get(bNo);
+        if (t) clearTimeout(t);
+        saveTimersRef.current.delete(bNo);
+        void fetch("/api/v2/bookings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ booking: record }),
+          keepalive: true,
+        }).catch(() => {});
+      });
+      pendingBookingsRef.current.clear();
+    };
+    window.addEventListener("pagehide", flushAll);
+    return () => {
+      window.removeEventListener("pagehide", flushAll);
+      flushAll();
+    };
+  }, []);
+
+  function scheduleBookingSave(record: BookingRecord) {
+    const key = record.bookingNo;
+    pendingBookingsRef.current.set(key, record);
+    const prevTimer = saveTimersRef.current.get(key);
+    if (prevTimer) clearTimeout(prevTimer);
+    saveTimersRef.current.set(
+      key,
+      setTimeout(() => {
+        saveTimersRef.current.delete(key);
+        const latest = pendingBookingsRef.current.get(key) ?? record;
+        pendingBookingsRef.current.delete(key);
+        void fetch("/api/v2/bookings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ booking: latest }),
+        }).catch(() => {});
+      }, 450)
+    );
+  }
+
   function updateBooking(idx: number, updater: (prev: BookingRecord) => BookingRecord) {
     setBookings((prev) =>
       prev.map((b, i) => {
@@ -246,12 +292,16 @@ export function V2StoreProvider({ children }: { children: React.ReactNode }) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ bookingNo: next.bookingNo, approvals: next.approvals }),
           }).catch(() => {});
-        } else {
+        } else if (docsChanged || receiptsChanged) {
+          // Immediate save for uploads/deletes so refreshes never miss uploaded docs or receipts
           void fetch("/api/v2/bookings", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ booking: next }),
           }).catch(() => {});
+        } else {
+          // Debounce rapid typing edits (450ms) so typing never spams Supabase
+          scheduleBookingSave(next);
         }
         return next;
       })
