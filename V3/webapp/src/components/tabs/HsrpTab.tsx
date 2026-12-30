@@ -52,7 +52,7 @@ export function HsrpTab({
         <div className="d5-col-stack">
           <div className="d5-sheet-row">
             <label className="d5-row-lbl"><span className="d5-step-num">1</span>Tax Paid Y/N</label>
-            <div className="d5-approval-card">
+            <div className={`d5-approval-card${booking.approvals.taxPaid ? " approved" : ""}`}>
               <span>{booking.approvals.taxPaid ? "TAX PAID: YES" : "TAX PAID: NO"}</span>
               <div className="d5-inline-row">
                 <button

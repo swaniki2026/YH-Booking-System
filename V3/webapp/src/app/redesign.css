@@ -1642,6 +1642,11 @@ button[disabled][style*="wait"] {
   color: #7f1d1d;
   min-height: 44px;
 }
+.d5-approval-card.approved {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
 .d5-btn-maroon {
   height: 30px;
   padding: 0 14px;

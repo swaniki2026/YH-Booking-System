@@ -215,7 +215,7 @@ export function ReceiptsTab({
             </div>
           )}
 
-          <div className="d5-approval-card">
+          <div className={`d5-approval-card${booking.approvals.passingOk ? " approved" : ""}`}>
             <span>SALES APPROVAL (SM/GM)</span>
             <div className="d5-inline-row">
               {!booking.approvals.passingOk && (
@@ -249,7 +249,10 @@ export function ReceiptsTab({
             </div>
           </div>
 
-          <div className="d5-approval-card" style={!booking.approvals.passingOk && !booking.approvals.accountsOk ? { opacity: 0.65 } : undefined}>
+          <div
+            className={`d5-approval-card${booking.approvals.accountsOk ? " approved" : ""}`}
+            style={!booking.approvals.passingOk && !booking.approvals.accountsOk ? { opacity: 0.65 } : undefined}
+          >
             <span>ACCOUNTS APPROVAL *</span>
             <div className="d5-inline-row">
               {booking.approvals.passingOk && !booking.approvals.accountsOk && (
