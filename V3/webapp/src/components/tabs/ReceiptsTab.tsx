@@ -2,6 +2,7 @@
 
 import React, { useRef } from "react";
 import type { ApprovalsState, BookingRecord, ReceiptItem, ReceiptMode, UserRole } from "@/lib/types";
+import { formatDateDDMMYYYY, todayDDMMYYYY } from "@/lib/model-master";
 import { IconDelete, IconDownload, IconUpload, IconView } from "../Icons";
 
 const fmtINR = (n: number) => `₹ ${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;
@@ -91,14 +92,21 @@ export function ReceiptsTab({
                   <span className={`d5-tag ${r.uploaded ? "ok" : ""}`}>{idx + 1}</span>
                   <input
                     className="d5-rcpt-in"
-                    style={{ width: 82 }}
+                    style={{ width: 72 }}
                     placeholder="e.g. R1"
                     value={r.receiptNo ?? ""}
                     onChange={(e) => onReceiptChange(idx, { receiptNo: e.target.value })}
                   />
+                  <input
+                    className="d5-rcpt-in d5-mono"
+                    style={{ width: 92 }}
+                    placeholder="DD-MM-YYYY"
+                    value={formatDateDDMMYYYY(r.date) || todayDDMMYYYY()}
+                    onChange={(e) => onReceiptChange(idx, { date: e.target.value })}
+                  />
                   <select
                     className="d5-rcpt-in"
-                    style={{ width: 84 }}
+                    style={{ width: 78 }}
                     value={r.mode}
                     onChange={(e) => onReceiptChange(idx, { mode: e.target.value as ReceiptMode })}
                   >
@@ -112,7 +120,7 @@ export function ReceiptsTab({
                   </select>
                   <input
                     className="d5-rcpt-in d5-mono"
-                    style={{ width: 96, textAlign: "right" }}
+                    style={{ width: 88, textAlign: "right" }}
                     type="number"
                     placeholder="0"
                     value={r.amount}

@@ -16,6 +16,7 @@ import type {
   UserRole,
 } from "@/lib/types";
 import { BookingAuditLogTab } from "./BookingAuditLogTab";
+import { computeTabCompletion } from "@/lib/tab-completion";
 import { CustomerDetailsTab } from "./tabs/CustomerDetailsTab";
 import { DocVaultTab } from "./tabs/DocVaultTab";
 import { HsrpTab } from "./tabs/HsrpTab";
@@ -320,7 +321,11 @@ export function V2Cockpit() {
     return { due: d, paid: p, balance: d - p };
   }, [active.pricing, active.receipts, stdAccTotal, optAccTotal]);
 
-  const stageIdx = useMemo(() => computeStageIndex(active), [active]);
+  const tabStatus = useMemo(
+    () => computeTabCompletion(active, accessories),
+    [active, accessories]
+  );
+  const stageIdx = tabStatus.stageIndex;
   const kycEval = useMemo(() => evaluateSmartKycAndRto(active), [active]);
   const exactModel = useMemo(() => {
     const k = (active.model || "").trim().toLowerCase();
@@ -939,22 +944,23 @@ export function V2Cockpit() {
 
           <div className="d5-tabs-strip" role="tablist" aria-label="Booking tabs">
             {([
-              { id: "customer", label: "1. Customer Details" },
-              { id: "model", label: "2. Model Details" },
-              { id: "receipts", label: "3. Receipts" },
-              { id: "vault", label: "4. Doc Vault" },
-              { id: "pdi", label: "5. PDI" },
-              { id: "hsrp", label: "6. HSRP" },
+              { id: "customer", label: "1. Customer Details", done: tabStatus.customerDone },
+              { id: "model", label: "2. Model Details", done: tabStatus.modelDone },
+              { id: "receipts", label: "3. Receipts", done: tabStatus.receiptsDone },
+              { id: "vault", label: "4. Doc Vault", done: tabStatus.vaultDone },
+              { id: "pdi", label: "5. PDI", done: tabStatus.pdiDone },
+              { id: "hsrp", label: "6. HSRP", done: tabStatus.hsrpDone },
             ] as const).map((t) => (
               <button
                 key={t.id}
                 type="button"
                 role="tab"
                 aria-selected={cockpitTab === t.id}
-                className={`d5-tab-btn${cockpitTab === t.id ? " active" : ""}`}
+                className={`d5-tab-btn${cockpitTab === t.id ? " active" : t.done ? " done" : ""}`}
                 onClick={() => setCockpitTab(t.id)}
               >
                 {t.label}
+                {t.done ? " ✓" : ""}
               </button>
             ))}
 
@@ -992,8 +998,12 @@ export function V2Cockpit() {
           ) : cockpitTab === "model" ? (
             <ModelDetailsTab
               booking={active}
+              allBookings={customers}
               models={models}
+              financierOptions={financierOptions}
               currentModel={currentModel}
+              isModelMapped={isModelMapped}
+              accessories={accessories}
               stdAccTotal={stdAccTotal}
               optAccTotal={optAccTotal}
               totalDue={due}
@@ -1013,6 +1023,8 @@ export function V2Cockpit() {
                   : [...active.pricing, { key, label: key.toUpperCase(), val }];
                 patchActive({ pricing: nextPricing });
               }}
+              onUpdateAccessories={(next) => patchActive({ accessories: next })}
+              onToast={showToast}
             />
           ) : cockpitTab === "receipts" ? (
             <ReceiptsTab
@@ -1053,6 +1065,7 @@ export function V2Cockpit() {
           ) : cockpitTab === "pdi" ? (
             <PdiTab
               booking={active}
+              accessories={accessories}
               stdAccTotal={stdAccTotal}
               optAccTotal={optAccTotal}
               onViewDoc={handleViewDocItem}

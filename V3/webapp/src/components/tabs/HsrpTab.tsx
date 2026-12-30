@@ -44,7 +44,7 @@ export function HsrpTab({
         <span className="d5-tag opt">Post-passing stage</span>
       </div>
 
-      {/* Exact Google Sheet order: Left 1→3, Right 4→5 */}
+      {/* Exact Google Sheet order: Left 1→3, Right 4→5 (+ Order Date & Recd Date) */}
       <div className="d5-cols-2">
         <div className="d5-col-stack">
           <div className="d5-sheet-row">
@@ -103,28 +103,60 @@ export function HsrpTab({
         <div className="d5-col-stack">
           <div className="d5-sheet-row">
             <label className="d5-row-lbl"><span className="d5-step-num">4</span>HSRP Order</label>
-            <SharedTabDocRow
-              doc={dishaDoc}
-              label="Disha Portal Pic"
-              onView={onViewDoc}
-              onUploadFile={onUploadDocFile}
-              onDownload={onDownloadDoc}
-              onDelete={onDeleteDoc}
-              onMissingToast={onToast}
-            />
+            <div className="d5-col-stack" style={{ gap: 6 }}>
+              <SharedTabDocRow
+                doc={dishaDoc}
+                label="Disha Portal Pic"
+                onView={onViewDoc}
+                onUploadFile={onUploadDocFile}
+                onDownload={onDownloadDoc}
+                onDelete={onDeleteDoc}
+                onMissingToast={onToast}
+              />
+              <label className="d5-inline-row" style={{ fontSize: 11.5, color: "#475569", fontWeight: 700 }}>
+                <span style={{ whiteSpace: "nowrap" }}>Order Date:</span>
+                <input
+                  type="date"
+                  style={{ flex: 1, height: 32 }}
+                  value={booking.approvals.hsrpOrderDate || ""}
+                  onChange={(e) =>
+                    onUpdateApprovals(
+                      { hsrpOrderDate: e.target.value, hsrpOrdered: Boolean(e.target.value || booking.approvals.hsrpOrdered) },
+                      e.target.value ? "HSRP Order Date saved." : "HSRP Order Date cleared."
+                    )
+                  }
+                />
+              </label>
+            </div>
           </div>
 
           <div className="d5-sheet-row">
             <label className="d5-row-lbl"><span className="d5-step-num">5</span>Recd Pic</label>
-            <SharedTabDocRow
-              doc={hsrpDoc}
-              label="Physical HSRP Plate Pic"
-              onView={onViewDoc}
-              onUploadFile={onUploadDocFile}
-              onDownload={onDownloadDoc}
-              onDelete={onDeleteDoc}
-              onMissingToast={onToast}
-            />
+            <div className="d5-col-stack" style={{ gap: 6 }}>
+              <SharedTabDocRow
+                doc={hsrpDoc}
+                label="Physical HSRP Plate Pic"
+                onView={onViewDoc}
+                onUploadFile={onUploadDocFile}
+                onDownload={onDownloadDoc}
+                onDelete={onDeleteDoc}
+                onMissingToast={onToast}
+              />
+              <label className="d5-inline-row" style={{ fontSize: 11.5, color: "#475569", fontWeight: 700 }}>
+                <span style={{ whiteSpace: "nowrap" }}>Recd Date:</span>
+                <input
+                  type="date"
+                  style={{ flex: 1, height: 32 }}
+                  value={booking.approvals.hsrpRecdDate || ""}
+                  onChange={(e) =>
+                    onUpdateApprovals(
+                      { hsrpRecdDate: e.target.value, hsrpOrdered: Boolean(e.target.value || booking.approvals.hsrpOrdered) },
+                      e.target.value ? "HSRP Received Date saved!" : "HSRP Received Date cleared."
+                    )
+                  }
+                />
+              </label>
+            </div>
           </div>
         </div>
       </div>

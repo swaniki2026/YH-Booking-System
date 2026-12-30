@@ -212,7 +212,7 @@ export default function NewBookingPage() {
     setDupErr("");
     if (!name.trim() || !phone.trim()) return;
     const today = bookingDate || todayDDMMYYYY();
-    const ch = (chassisNo || "8812").trim().toUpperCase();
+    const ch = (chassisNo || "").trim().toUpperCase();
     const record: BookingRecord = {
       id: Date.now(),
       bookingNo: generateBookingNo(Math.floor(1 + Math.random() * 900), today, lastName || name),

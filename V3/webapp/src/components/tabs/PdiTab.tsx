@@ -1,13 +1,14 @@
 "use client";
 
 import React from "react";
-import type { BookingRecord, DocumentItem } from "@/lib/types";
+import type { AccessoryItem, BookingRecord, DocumentItem } from "@/lib/types";
 import { SharedTabDocRow } from "./SharedTabDocRow";
 
 const fmtINR = (n: number) => `₹ ${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;
 
 interface PdiTabProps {
   booking: BookingRecord;
+  accessories: AccessoryItem[];
   stdAccTotal: number;
   optAccTotal: number;
   onViewDoc: (doc: DocumentItem) => void;
@@ -19,6 +20,7 @@ interface PdiTabProps {
 
 export function PdiTab({
   booking,
+  accessories,
   stdAccTotal,
   optAccTotal,
   onViewDoc,
@@ -29,6 +31,10 @@ export function PdiTab({
 }: PdiTabProps) {
   const valOf = (key: string) => booking.pricing.find((p) => p.key === key)?.val ?? 0;
   const ridingGearVal = valOf("gear") || valOf("helmets") || 0;
+  const ewRequired = Boolean(booking.ewSelected ?? valOf("ew") > 0);
+  const rsaRequired = Boolean(booking.rsaSelected ?? valOf("rsa") > 0);
+  const accBillRequired = accessories.some((a) => a.checked);
+
   const ewDoc = booking.docs.find((d) => d.key === "ew_doc");
   const rsaDoc = booking.docs.find((d) => d.key === "rsa_doc");
   const accBillDoc = booking.docs.find((d) => d.key === "acc_bill");
@@ -44,7 +50,7 @@ export function PdiTab({
           </span>
           Tab 5 · PDI (Post-RTO Submission)
         </div>
-        <span className="d5-tag opt">Never blocks Parivahan READY</span>
+        <span className="d5-tag opt">Mandatory * only when selected in Tab 2</span>
       </div>
 
       {/* Exact Google Sheet order: Left 1→3, Right 4→6 */}
@@ -67,10 +73,14 @@ export function PdiTab({
           </div>
 
           <div className="d5-sheet-row">
-            <label className="d5-row-lbl"><span className="d5-step-num">3</span>EW</label>
+            <label className="d5-row-lbl">
+              <span className="d5-step-num">3</span>EW{ewRequired ? " *" : ""}
+            </label>
             <SharedTabDocRow
               doc={ewDoc}
               label="Extended Warranty Doc"
+              badge={ewRequired ? "REQ" : "N/A"}
+              isOptional={!ewRequired}
               onView={onViewDoc}
               onUploadFile={onUploadDocFile}
               onDownload={onDownloadDoc}
@@ -82,10 +92,14 @@ export function PdiTab({
 
         <div className="d5-col-stack">
           <div className="d5-sheet-row">
-            <label className="d5-row-lbl"><span className="d5-step-num">4</span>RSA</label>
+            <label className="d5-row-lbl">
+              <span className="d5-step-num">4</span>RSA{rsaRequired ? " *" : ""}
+            </label>
             <SharedTabDocRow
               doc={rsaDoc}
               label="Roadside Assistance Doc"
+              badge={rsaRequired ? "REQ" : "N/A"}
+              isOptional={!rsaRequired}
               onView={onViewDoc}
               onUploadFile={onUploadDocFile}
               onDownload={onDownloadDoc}
@@ -97,16 +111,23 @@ export function PdiTab({
           <div className="d5-sheet-row">
             <label className="d5-row-lbl"><span className="d5-step-num">5</span>Riding Gear</label>
             <div className="d5-readonly-val d5-mono">
-              <span>{fmtINR(ridingGearVal)}</span>
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {booking.ridingGearName ? `${booking.ridingGearName} · ` : ""}
+                {fmtINR(ridingGearVal)}
+              </span>
               <span className="d5-tag">From Tab 2</span>
             </div>
           </div>
 
           <div className="d5-sheet-row">
-            <label className="d5-row-lbl"><span className="d5-step-num">6</span>Acc Bill</label>
+            <label className="d5-row-lbl">
+              <span className="d5-step-num">6</span>Acc Bill{accBillRequired ? " *" : ""}
+            </label>
             <SharedTabDocRow
               doc={accBillDoc}
               label="Accessories Bill"
+              badge={accBillRequired ? "REQ" : "N/A"}
+              isOptional={!accBillRequired}
               onView={onViewDoc}
               onUploadFile={onUploadDocFile}
               onDownload={onDownloadDoc}

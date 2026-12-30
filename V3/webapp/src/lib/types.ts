@@ -202,6 +202,7 @@ export interface BookingRecord {
   selfInsurance?: boolean;
   rsaSelected?: boolean;
   ewSelected?: boolean;
+  ridingGearName?: string;
   hsrpPlateNumber?: string;
   model: string;
   variant: string;

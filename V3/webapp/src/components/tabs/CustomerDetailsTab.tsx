@@ -2,11 +2,13 @@
 
 import React from "react";
 import type { BookingRecord, BookingType, PassingTick } from "@/lib/types";
+import { todayDDMMYYYY } from "@/lib/model-master";
 import { IconView } from "../Icons";
 
 interface CustomerDetailsTabProps {
   booking: BookingRecord;
   showFullPhone: boolean;
+  isNewBooking?: boolean;
   onTogglePhone: () => void;
   onPatch: (patch: Partial<BookingRecord>) => void;
   onBookingTypeChange: (next: BookingType) => void;
@@ -18,12 +20,14 @@ const RELATIONSHIPS = ["Spouse", "Father", "Mother", "Son", "Daughter", "Brother
 export function CustomerDetailsTab({
   booking,
   showFullPhone,
+  isNewBooking,
   onTogglePhone,
   onPatch,
   onBookingTypeChange,
   onPassingChange,
 }: CustomerDetailsTabProps) {
   const rawPhone = (booking.phone || "").trim();
+  const phoneVisible = Boolean(isNewBooking || showFullPhone || !rawPhone);
   const maskedPhone =
     rawPhone.length >= 4
       ? `${"•".repeat(Math.max(0, rawPhone.length - 4))}${rawPhone.slice(-4)}`
@@ -41,10 +45,28 @@ export function CustomerDetailsTab({
           </span>
           Tab 1 · Customer Details
         </div>
-        <span className="d5-tag">{booking.bookingNo}</span>
+        <div className="d5-inline-row">
+          <label className="d5-hd-field">
+            <span>Date</span>
+            <input
+              value={booking.bookingDate || todayDDMMYYYY()}
+              placeholder="DD-MM-YYYY"
+              onChange={(e) => onPatch({ bookingDate: e.target.value })}
+            />
+          </label>
+          <label className="d5-hd-field">
+            <span>Sales Exec</span>
+            <input
+              value={booking.salesExec || ""}
+              placeholder="Sales Exec"
+              onChange={(e) => onPatch({ salesExec: e.target.value })}
+            />
+          </label>
+          <span className="d5-tag">{booking.bookingNo}</span>
+        </div>
       </div>
 
-      {/* Exact Google Sheet order: Left 1→6, Right 7→10 */}
+      {/* Exact Google Sheet order: Left 1→6, Right 7→11 (PAN added at #9) */}
       <div className="d5-cols-2">
         <div className="d5-col-stack">
           <div className="d5-sheet-row">
@@ -111,20 +133,22 @@ export function CustomerDetailsTab({
               <input
                 type="tel"
                 maxLength={10}
-                value={showFullPhone || !rawPhone ? rawPhone : maskedPhone}
+                value={phoneVisible ? rawPhone : maskedPhone}
                 placeholder="e.g. 9876543210"
-                readOnly={Boolean(rawPhone && !showFullPhone)}
+                readOnly={!phoneVisible}
                 onChange={(e) => onPatch({ phone: e.target.value.replace(/\D/g, "").slice(0, 10) })}
                 style={{ flex: 1 }}
               />
-              <button
-                type="button"
-                className={`d5-ibtn ${showFullPhone ? "eye-g" : "eye-r"}`}
-                title={showFullPhone ? "Hide phone number" : "Reveal full phone number"}
-                onClick={onTogglePhone}
-              >
-                <IconView />
-              </button>
+              {!isNewBooking && (
+                <button
+                  type="button"
+                  className={`d5-ibtn ${showFullPhone ? "eye-g" : "eye-r"}`}
+                  title={showFullPhone ? "Hide phone number" : "Reveal full phone number"}
+                  onClick={onTogglePhone}
+                >
+                  <IconView />
+                </button>
+              )}
             </div>
           </div>
 
@@ -166,7 +190,18 @@ export function CustomerDetailsTab({
           </div>
 
           <div className="d5-sheet-row">
-            <label className="d5-row-lbl"><span className="d5-step-num">9</span>Nominee Name</label>
+            <label className="d5-row-lbl"><span className="d5-step-num">9</span>PAN No.</label>
+            <input
+              className="d5-mono"
+              maxLength={10}
+              value={booking.pan || ""}
+              placeholder="e.g. ABCDE1234F"
+              onChange={(e) => onPatch({ pan: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) })}
+            />
+          </div>
+
+          <div className="d5-sheet-row">
+            <label className="d5-row-lbl"><span className="d5-step-num">10</span>Nominee Name</label>
             <input
               value={booking.nominee || ""}
               placeholder="e.g. Full name of nominee"
@@ -175,7 +210,7 @@ export function CustomerDetailsTab({
           </div>
 
           <div className="d5-sheet-row">
-            <label className="d5-row-lbl"><span className="d5-step-num">10</span>Relationship</label>
+            <label className="d5-row-lbl"><span className="d5-step-num">11</span>Relationship</label>
             <select
               value={booking.nomineeRelationship || ""}
               onChange={(e) => onPatch({ nomineeRelationship: e.target.value })}
