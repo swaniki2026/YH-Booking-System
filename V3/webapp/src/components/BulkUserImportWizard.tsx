@@ -195,7 +195,7 @@ export function BulkUserImportWizard({
         >
           <div>
             <div style={{ fontSize: 15, fontWeight: 900, color: "#0f172a" }}>
-              Smart Excel Import Wizard
+              Smart User Excel Import Wizard
             </div>
             <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 1 }}>
               File: <strong style={{ color: "#334155" }}>{fileName}</strong> · Existing records are strictly protected from overwrite

@@ -428,16 +428,16 @@ export function ModelMasterConsole({
               className="btn-modal"
               style={{ height: 30, fontSize: 11.5, padding: "0 10px" }}
               onClick={() => downloadMasterWorkbook(modelList, accessoryList)}
-              title="Download live Models & Accessories workbook with Auto-Filters"
+              title="Download Model Excel (Models & Accessories) with Auto-Filters"
             >
-              ↓ Excel
+              ↓ Model Excel
             </button>
             <button
               type="button"
               className="btn-modal"
               style={{ height: 30, fontSize: 11.5, padding: "0 10px", background: "#0f172a", color: "#fff", borderColor: "#0f172a" }}
               onClick={() => setBulkOpen(true)}
-              title="Upload Excel sheet with AI sanity check & 3 apply modes"
+              title="Upload Model Excel with AI sanity check & 3 apply modes"
             >
               ↑ Bulk AI Import
             </button>
