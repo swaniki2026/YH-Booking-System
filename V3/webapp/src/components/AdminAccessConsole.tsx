@@ -224,26 +224,27 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
     setCustomPw("");
   }
 
-  function handleExportExcel() {
-    const rows = [
-      ["Full Name *", "Mobile Number *", "Email", "Role *", "Branch *", "Department", "Active? (Yes/No)", "Notes"],
-      ...users.map((u) => [
-        u.name,
-        u.phone,
-        u.email || "",
-        u.role,
-        u.branch,
-        u.department || "",
-        u.active ? "Yes" : "No",
-        u.notes || "",
-      ]),
-    ];
-    const ws = XLSX.utils.aoa_to_sheet(rows);
-    ws["!cols"] = [{ wch: 24 }, { wch: 16 }, { wch: 24 }, { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 14 }, { wch: 24 }];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Users List");
-    XLSX.writeFile(wb, "Yash-Honda-Booking-Users.xlsx");
-    onNotify(`Exported ${users.length} users to Excel.`);
+  async function handleExportExcel() {
+    onNotify("Generating styled Excel workbook…");
+    try {
+      const res = await fetch("/api/v2/admin/users/export");
+      if (!res.ok) {
+        onNotify("Could not export Excel.");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Yash-Honda-Booking-Users.xlsx";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      onNotify(`Exported formatted workbook (${users.length} users).`);
+    } catch {
+      onNotify("Export failed. Please try again.");
+    }
   }
 
   async function handleBulkFile(file: File) {
@@ -253,7 +254,16 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
       const ws = wb.Sheets[wb.SheetNames[0]];
       const raw = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1 });
       const parsed: BulkPreviewRow[] = [];
-      for (let i = 1; i < raw.length; i++) {
+      // Auto-detect header row (Row 1 crude sheet OR Row 3 styled ExcelJS sheet)
+      let startIdx = 1;
+      for (let h = 0; h < Math.min(raw.length, 6); h++) {
+        const line = ((raw[h] as unknown[]) || []).map((v) => String(v || "").toLowerCase()).join(" ");
+        if (line.includes("full name") && line.includes("mobile")) {
+          startIdx = h + 1;
+          break;
+        }
+      }
+      for (let i = startIdx; i < raw.length; i++) {
         const r = raw[i] as string[];
         if (!r || (!r[0] && !r[1])) continue;
         const name = String(r[0] || "").trim();
