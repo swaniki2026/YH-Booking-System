@@ -129,15 +129,14 @@ export function V2Rail() {
             href={item.href}
             className={`yh-rail-link${active ? " active" : ""}`}
             onClick={() => {
-              if (item.href === "/") {
+              if (item.href === "/" && pathname === "/") {
                 try {
-                  window.sessionStorage.removeItem("yh_cockpit_open_booking");
+                  const last = window.localStorage.getItem("yh_last_booking_no");
+                  if (last) {
+                    window.history.replaceState(null, "", `/?booking=${encodeURIComponent(last)}`);
+                  }
                 } catch {
                   // ignore storage errors
-                }
-                if (pathname === "/") {
-                  window.history.replaceState(null, "", "/");
-                  window.dispatchEvent(new CustomEvent("yh:cockpit-reset"));
                 }
               }
             }}

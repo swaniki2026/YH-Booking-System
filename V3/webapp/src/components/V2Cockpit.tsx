@@ -98,7 +98,7 @@ export function V2Cockpit() {
   const [searchQuery, setSearchQuery] = useState("");
   const [acOpen, setAcOpen] = useState(false);
   const [kbdIdx, setKbdIdx] = useState(0);
-  const [hasSelectedCustomer, setHasSelectedCustomer] = useState(false);
+  const [hasSelectedCustomer, setHasSelectedCustomer] = useState(true);
   const [pricingTab, setPricingTab] = useState<"pricing" | "std" | "opt">("pricing");
   const [cockpitTab, setCockpitTab] = useState<
     "cockpit" | "customer" | "model" | "receipts" | "vault" | "pdi" | "hsrp" | "log"
@@ -116,53 +116,48 @@ export function V2Cockpit() {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastOpenedBookingRef = useRef<string | null>(null);
 
-  // Track explicit customer selection; preserve ?booking= across page refresh,
-  // and reset to the Search window when the left-rail Cockpit tab is clicked.
+  // Restore explicit booking (?booking= or sessionStorage) -> always Tab 1,
+  // or fall back to the user's last opened booking (never show blank search card).
   useEffect(() => {
     try {
       const urlBooking = new URLSearchParams(window.location.search).get("booking");
       const explicit = window.sessionStorage.getItem("yh_cockpit_open_booking") || urlBooking;
-      if (explicit) {
+      const lastSaved = window.localStorage.getItem("yh_last_booking_no");
+      const target = explicit || lastSaved;
+      if (target) {
         const idx = customers.findIndex(
-          (c) => String(c.id) === explicit || c.bookingNo.toLowerCase() === explicit.toLowerCase()
+          (c) => String(c.id) === target || c.bookingNo.toLowerCase() === target.toLowerCase()
         );
         if (idx >= 0) {
           const targetBookingNo = customers[idx].bookingNo;
           setActiveIdx(idx);
           setHasSelectedCustomer(true);
-          if (lastOpenedBookingRef.current !== targetBookingNo) {
+          window.localStorage.setItem("yh_last_booking_no", targetBookingNo);
+          if (explicit && lastOpenedBookingRef.current !== targetBookingNo) {
             lastOpenedBookingRef.current = targetBookingNo;
             setCockpitTab("customer");
+          } else if (!lastOpenedBookingRef.current) {
+            lastOpenedBookingRef.current = targetBookingNo;
           }
           window.sessionStorage.removeItem("yh_cockpit_open_booking");
           const targetUrl = `/?booking=${encodeURIComponent(targetBookingNo)}`;
           if (window.location.pathname + window.location.search !== targetUrl) {
             window.history.replaceState(null, "", targetUrl);
           }
+          return;
         }
+      }
+      if (customers.length > 0 && !lastOpenedBookingRef.current) {
+        const firstNo = customers[0].bookingNo;
+        lastOpenedBookingRef.current = firstNo;
+        setActiveIdx(0);
+        setHasSelectedCustomer(true);
+        window.localStorage.setItem("yh_last_booking_no", firstNo);
       }
     } catch {
       // ignore storage errors
     }
   }, [customers, setActiveIdx]);
-
-  useEffect(() => {
-    const onReset = () => {
-      setHasSelectedCustomer(false);
-      lastOpenedBookingRef.current = null;
-      setCockpitTab("customer");
-      setSearchQuery("");
-      setAcOpen(false);
-      setQrOpen(false);
-      try {
-        window.history.replaceState(null, "", "/");
-      } catch {
-        // ignore history errors
-      }
-    };
-    window.addEventListener("yh:cockpit-reset", onReset);
-    return () => window.removeEventListener("yh:cockpit-reset", onReset);
-  }, []);
 
   function selectCustomer(idx: number) {
     const chosen = customers[idx];
@@ -174,6 +169,7 @@ export function V2Cockpit() {
     setSearchQuery("");
     setAcOpen(false);
     try {
+      window.localStorage.setItem("yh_last_booking_no", chosen.bookingNo);
       window.history.replaceState(null, "", `/?booking=${encodeURIComponent(chosen.bookingNo)}`);
     } catch {
       // ignore history errors
@@ -923,59 +919,7 @@ export function V2Cockpit() {
 
         <div className="m6-shell" style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
 
-      {/* 2-PANE WORKSPACE: BLANK PROMPT UNTIL SEARCHED, OR FULL COCKPIT */}
-      {!hasSelectedCustomer ? (
-        <main
-          style={{
-            flex: 1,
-            display: "grid",
-            placeItems: "center",
-            padding: 28,
-            background: "#f1f5f9",
-          }}
-        >
-          <div
-            style={{
-              maxWidth: 460,
-              width: "100%",
-              background: "#fff",
-              border: "1px solid #e2e8f0",
-              borderRadius: 16,
-              padding: "28px 24px",
-              textAlign: "center",
-              boxShadow: "0 10px 28px rgba(15,23,42,0.06)",
-            }}
-          >
-            <div style={{ width: 44, height: 44, borderRadius: 12, background: "#fde8ec", color: "#c80025", display: "grid", placeItems: "center", margin: "0 auto 10px" }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-            </div>
-            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#0f172a" }}>
-              Search for a Customer
-            </h2>
-            <p style={{ margin: "8px 0 18px", fontSize: 13, color: "#64748b", lineHeight: 1.5 }}>
-              Use the search bar above to find a booking by <strong>name</strong>, <strong>mobile number</strong>, <strong>booking #</strong>, or <strong>chassis</strong> — or create a new booking.
-            </p>
-            <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
-              <button
-                type="button"
-                className="btn-modal save"
-                onClick={() => searchRef.current?.focus()}
-              >
-                Focus Search Bar
-              </button>
-              <Link href="/bookings/new" className="btn-modal" style={{ display: "inline-flex", alignItems: "center" }}>
-                + New Booking
-              </Link>
-              <Link href="/bookings" className="btn-modal" style={{ display: "inline-flex", alignItems: "center" }}>
-                All Bookings
-              </Link>
-            </div>
-          </div>
-        </main>
-      ) : (
+      {/* WORKSPACE: ALWAYS SHOW ACTIVE BOOKING (LAST OPENED OR FIRST) */}
       <main
         className={`m6-workspace-ext${cockpitTab !== "cockpit" ? " d5-fullwidth" : ""}`}
       >
@@ -2393,7 +2337,6 @@ export function V2Cockpit() {
         />
         )}
       </main>
-      )}
 
       <PhoneQrModal open={qrOpen} booking={active} onClose={() => setQrOpen(false)} onToast={showToast} />
 
