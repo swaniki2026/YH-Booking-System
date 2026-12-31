@@ -73,7 +73,7 @@ export function DrillDownModal({ type, customer, onClose, onSave, onReceiptActio
     <div
       className="modal-backdrop"
       style={{ zIndex: 200 }}
-      onClick={(e) => {
+      onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >

@@ -346,7 +346,7 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
         justifyContent: "center",
         padding: 16,
       }}
-      onClick={onClose}
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         style={{

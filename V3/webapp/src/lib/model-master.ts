@@ -148,7 +148,7 @@ export const INITIAL_ACCESSORY_MASTER: Record<string, AccessoryMasterEntry> = {
   rw_lf: { id: "rw_lf", name: "Ladies Footrest", partNo: "LF", kind: "std", division: "RedWing", modelApplicability: "ALL SCOOTERS", amount: 969, isPriceEditable: false, active: true },
   rw_npb: { id: "rw_npb", name: "No Plate Bracket", partNo: "NPB", kind: "std", division: "RedWing", modelApplicability: "ALL MODELS", amount: 350, isPriceEditable: false, active: true },
   rw_lg: { id: "rw_lg", name: "Leg Guard Set", partNo: "LG", kind: "std", division: "RedWing", modelApplicability: "ALL MOTORCYCLES", amount: 985, isPriceEditable: false, active: true },
-  rw_srv: { id: "rw_srv", name: "Service Charges", partNo: "SRV", kind: "std", division: "RedWing", modelApplicability: "ALL MODELS", amount: 815, isPriceEditable: false, active: true },
+  rw_srv: { id: "rw_srv", name: "Service Charges", partNo: "SRV", kind: "std", division: "RedWing", modelApplicability: "ALL MODELS", amount: 1000, isPriceEditable: false, active: true },
   rw_gss: { id: "rw_gss", name: "Guard Set Scooter", partNo: "GSS", kind: "opt", division: "RedWing", modelApplicability: "ALL SCOOTERS", amount: 2315, isPriceEditable: true, active: true },
   rw_sfm: { id: "rw_sfm", name: "Floor Mat Scooter", partNo: "SFM", kind: "opt", division: "RedWing", modelApplicability: "ALL SCOOTERS", amount: 342, isPriceEditable: true, active: true },
   rw_sc: { id: "rw_sc", name: "Seat Cover Scooter", partNo: "SC", kind: "opt", division: "RedWing", modelApplicability: "ALL SCOOTERS", amount: 486, isPriceEditable: true, active: true },
@@ -4447,7 +4447,7 @@ export const REDWING_STANDARD_ACCESSORIES: Array<{ id: string; code: string; nam
   { id: "rw_lf", code: "LF", name: "Ladies Footrest", amount: 969, applies: "scooter" },
   { id: "rw_npb", code: "NPB", name: "No Plate Bracket", amount: 350, applies: "all" },
   { id: "rw_lg", code: "LG", name: "Leg Guard Set", amount: 985, applies: "motorcycle" },
-  { id: "rw_srv", code: "SRV", name: "Service Charges", amount: 815, applies: "all" },
+  { id: "rw_srv", code: "SRV", name: "Service Charges", amount: 1000, applies: "all" },
 ];
 
 export const REDWING_OPTIONAL_ACCESSORIES: Array<{ id: string; code: string; name: string; amount: number; applies: "all" | "scooter" | "motorcycle" }> = [
@@ -4529,15 +4529,27 @@ export function buildAccessoriesForBooking(modelCode?: string, businessLine?: st
     (mm?.group || "").toLowerCase().includes("bigbikes");
 
   if (isBwOrAdv) {
-    return [
-      ...BIGWING_STANDARD_ACCESSORIES.map((a) => ({
-        id: a.id,
-        name: `${a.name} (${a.code})`,
+    const bwStd = BIGWING_STANDARD_ACCESSORIES.map((a) => ({
+      id: a.id,
+      name: `${a.name} (${a.code})`,
+      kind: "std" as const,
+      amount: a.amount,
+      checked: a.code === "LGS" || a.code === "SRV",
+      foc: false,
+    }));
+    const hasSrv = bwStd.some((a) => a.name.toLowerCase().includes("service charge") || a.id === "bw_srv");
+    if (!hasSrv) {
+      bwStd.push({
+        id: "bw_srv",
+        name: "Service Charges (SRV)",
         kind: "std" as const,
-        amount: a.amount,
-        checked: a.code === "LGS",
+        amount: 1000,
+        checked: true,
         foc: false,
-      })),
+      });
+    }
+    return [
+      ...bwStd,
       ...BIGWING_OPTIONAL_ACCESSORIES.filter(
         (a) => !a.models || a.models.length === 0 || (code && a.models.includes(code))
       ).map((a) => ({
@@ -4612,6 +4624,9 @@ export const DOC_DEFS: DocDefinition[] = [
   { key: "tax", cat: "tax", catLabel: "TAX", name: "Tax Receipt", prefix: "TAX_RECEIPT_", ext: ".pdf", sizeKB: 158, baseRequired: false },
   { key: "disha_pic", cat: "tax", catLabel: "DISHA", name: "Disha Portal Pic", prefix: "DISHA_PIC_", ext: ".jpg", sizeKB: 170, baseRequired: false },
   { key: "hsrp", cat: "tax", catLabel: "HSRP", name: "HSRP Pic", prefix: "HSRP_PIC_", ext: ".jpg", sizeKB: 174, baseRequired: false },
+  { key: "ew_doc", cat: "rto", catLabel: "PDI", name: "EW Document (Extended Warranty)", prefix: "EW_DOC_", ext: ".pdf", sizeKB: 165, baseRequired: false },
+  { key: "rsa_doc", cat: "rto", catLabel: "PDI", name: "RSA Document (Roadside Assist)", prefix: "RSA_DOC_", ext: ".pdf", sizeKB: 165, baseRequired: false },
+  { key: "acc_bill", cat: "rto", catLabel: "PDI", name: "Accessories Bill", prefix: "ACC_BILL_", ext: ".pdf", sizeKB: 165, baseRequired: false },
 ];
 
 export const BOOKING_EXTRA_DOCS: Record<Exclude<BookingType, "Normal">, DocDefinition[]> = {
@@ -4946,7 +4961,6 @@ export const INITIAL_CUSTOMERS: BookingRecord[] = [
       { key: "opt", label: "Optional Accessories", val: 0 },
       { key: "ew", label: "Extended Warranty", val: 4000 },
       { key: "rsa", label: "RSA", val: 2000 },
-      { key: "srv", label: "Service Charges", val: 1000 },
     ],
     accessories: buildDefaultAccessories(),
     receipts: [
@@ -5016,7 +5030,6 @@ export const INITIAL_CUSTOMERS: BookingRecord[] = [
       { key: "opt", label: "Optional Accessories", val: 0 },
       { key: "ew", label: "Extended Warranty", val: 894 },
       { key: "rsa", label: "RSA", val: 0 },
-      { key: "srv", label: "Service Charges", val: 0 },
     ],
     accessories: buildDefaultAccessories(),
     receipts: [
@@ -5084,7 +5097,6 @@ export const INITIAL_CUSTOMERS: BookingRecord[] = [
       { key: "opt", label: "Optional Accessories", val: 0 },
       { key: "ew", label: "Extended Warranty", val: 2500 },
       { key: "rsa", label: "RSA", val: 1500 },
-      { key: "srv", label: "Service Charges", val: 1000 },
     ],
     accessories: buildDefaultAccessories(),
     receipts: [
@@ -5152,7 +5164,6 @@ export const INITIAL_CUSTOMERS: BookingRecord[] = [
       { key: "opt", label: "Optional Accessories", val: 0 },
       { key: "ew", label: "Extended Warranty", val: 2200 },
       { key: "rsa", label: "RSA", val: 1200 },
-      { key: "srv", label: "Service Charges", val: 1000 },
     ],
     accessories: buildDefaultAccessories(),
     receipts: [

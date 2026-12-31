@@ -30,6 +30,8 @@ function PhoneCaptureInner() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [searching, setSearching] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(-1);
   const [selectedBookingNo, setSelectedBookingNo] = useState(bookingParam);
   const [tagMode, setTagMode] = useState<"docs" | "receipts">("docs");
 
@@ -56,6 +58,10 @@ function PhoneCaptureInner() {
   const camRef = useRef<HTMLInputElement>(null);
   const addPageCamRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchBoxWrapRef = useRef<HTMLDivElement>(null);
+  const searchSeqRef = useRef(0);
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!isCustomerMode) return;
@@ -119,7 +125,8 @@ function PhoneCaptureInner() {
     };
   }, [token, selectedBookingNo, isStaffSearchMode]);
 
-  async function runStaffSearch(pinToUse: string, q: string) {
+  async function runStaffSearch(pinToUse: string, q: string, openDropdown = false) {
+    const seq = ++searchSeqRef.current;
     setSearching(true);
     setPinError("");
     try {
@@ -129,6 +136,7 @@ function PhoneCaptureInner() {
         body: JSON.stringify({ pin: pinToUse, q }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; results?: SearchResult[] };
+      if (seq !== searchSeqRef.current) return;
       if (!res.ok || !data.ok) {
         setPinError(data.error || "Invalid PIN");
         setPinVerified(false);
@@ -139,19 +147,67 @@ function PhoneCaptureInner() {
         }
         return;
       }
+      const rows = data.results || [];
       setPinVerified(true);
-      setSearchResults(data.results || []);
+      setSearchResults(rows);
+      setActiveIdx(rows.length > 0 && q.trim() ? 0 : -1);
+      if (openDropdown) setShowSuggestions(true);
       try {
         window.sessionStorage.setItem("yh_staff_pin_ok", pinToUse);
       } catch {
         // ignore
       }
     } catch {
-      setPinError("Network error. Please retry.");
+      if (seq === searchSeqRef.current) setPinError("Network error. Please retry.");
     } finally {
-      setSearching(false);
+      if (seq === searchSeqRef.current) setSearching(false);
     }
   }
+
+  // Live autocomplete search as user types in Mobile Assist
+  useEffect(() => {
+    if (!isStaffSearchMode || !pinVerified || booking || showNewBooking) return;
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    searchDebounceRef.current = setTimeout(() => {
+      void runStaffSearch(staffPin, searchQuery, searchQuery.trim().length > 0);
+    }, 180);
+    return () => {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery, pinVerified, isStaffSearchMode, booking, showNewBooking]);
+
+  // Global keyboard shortcuts for Mobile Assist search (Ctrl+K or '/' focuses search, Esc closes dropdown)
+  useEffect(() => {
+    if (!isStaffSearchMode || !pinVerified || booking || showNewBooking) return;
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      const inField = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+        setShowSuggestions(true);
+        return;
+      }
+      if (!inField && e.key === "/") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setShowSuggestions(true);
+      }
+    }
+    function onClickOutside(e: MouseEvent) {
+      if (searchBoxWrapRef.current && !searchBoxWrapRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onClickOutside);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onClickOutside);
+    };
+  }, [isStaffSearchMode, pinVerified, booking, showNewBooking]);
 
   const kycEval = useMemo(() => (booking ? evaluateSmartKycAndRto(booking) : null), [booking]);
 
@@ -431,64 +487,200 @@ function PhoneCaptureInner() {
                 </span>
               </button>
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void runStaffSearch(staffPin, searchQuery);
-                }}
-                style={{ display: "flex", gap: 8, marginBottom: 12 }}
-              >
-                <input
-                  type="search"
-                  placeholder="Search name, phone, or chassis..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  style={{
-                    flex: 1,
-                    padding: "11px 12px",
-                    borderRadius: 10,
-                    border: "1.5px solid #cbd5e1",
-                    fontSize: 14,
+              <div ref={searchBoxWrapRef} style={{ position: "relative", marginBottom: 12 }}>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (showSuggestions && activeIdx >= 0 && searchResults[activeIdx]) {
+                      setShowSuggestions(false);
+                      setSelectedBookingNo(searchResults[activeIdx].bookingNo);
+                      return;
+                    }
+                    void runStaffSearch(staffPin, searchQuery, true);
                   }}
-                />
-                <button
-                  type="submit"
-                  disabled={searching}
-                  style={{
-                    background: "#0f172a",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 10,
-                    padding: "0 16px",
-                    fontWeight: 700,
-                    fontSize: 13,
-                    cursor: "pointer",
-                  }}
+                  style={{ display: "flex", gap: 8 }}
                 >
-                  {searching ? "..." : "Find"}
-                </button>
-              </form>
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    autoFocus
+                    autoComplete="off"
+                    role="combobox"
+                    aria-expanded={showSuggestions && searchResults.length > 0}
+                    aria-autocomplete="list"
+                    aria-controls="mobile-assist-suggestions"
+                    placeholder="Search name, phone, or chassis... (Ctrl+K)"
+                    value={searchQuery}
+                    onFocus={() => {
+                      if (searchResults.length > 0) setShowSuggestions(true);
+                    }}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setShowSuggestions(true);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        if (!showSuggestions) setShowSuggestions(true);
+                        if (searchResults.length > 0) {
+                          setActiveIdx((prev) => (prev + 1) % searchResults.length);
+                        }
+                        return;
+                      }
+                      if (e.key === "ArrowUp") {
+                        e.preventDefault();
+                        if (!showSuggestions) setShowSuggestions(true);
+                        if (searchResults.length > 0) {
+                          setActiveIdx((prev) => (prev <= 0 ? searchResults.length - 1 : prev - 1));
+                        }
+                        return;
+                      }
+                      if (e.key === "Home" && showSuggestions && searchResults.length > 0) {
+                        e.preventDefault();
+                        setActiveIdx(0);
+                        return;
+                      }
+                      if (e.key === "End" && showSuggestions && searchResults.length > 0) {
+                        e.preventDefault();
+                        setActiveIdx(searchResults.length - 1);
+                        return;
+                      }
+                      if (e.key === "Escape") {
+                        if (showSuggestions) {
+                          e.preventDefault();
+                          setShowSuggestions(false);
+                        } else if (searchQuery) {
+                          e.preventDefault();
+                          setSearchQuery("");
+                          setActiveIdx(-1);
+                        }
+                      }
+                    }}
+                    style={{
+                      flex: 1,
+                      padding: "11px 12px",
+                      borderRadius: 10,
+                      border: "1.5px solid #cbd5e1",
+                      fontSize: 14,
+                      background: "#fff",
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    disabled={searching}
+                    style={{
+                      background: "#0f172a",
+                      color: "#fff",
+                      border: "none",
+                      borderRadius: 10,
+                      padding: "0 16px",
+                      fontWeight: 700,
+                      fontSize: 13,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {searching ? "..." : "Find"}
+                  </button>
+                </form>
+
+                {showSuggestions && (searchResults.length > 0 || (searchQuery.trim().length > 0 && !searching)) && (
+                  <div
+                    id="mobile-assist-suggestions"
+                    role="listbox"
+                    style={{
+                      position: "absolute",
+                      top: "calc(100% + 4px)",
+                      left: 0,
+                      right: 0,
+                      zIndex: 40,
+                      background: "#fff",
+                      border: "1px solid #cbd5e1",
+                      borderRadius: 12,
+                      boxShadow: "0 14px 32px rgba(15,23,42,0.16)",
+                      maxHeight: 260,
+                      overflowY: "auto",
+                    }}
+                  >
+                    {searchResults.length === 0 ? (
+                      <div style={{ padding: "11px 13px", fontSize: 12.5, color: "#64748b" }}>
+                        No bookings match &ldquo;{searchQuery.trim()}&rdquo;
+                      </div>
+                    ) : (
+                      searchResults.slice(0, 8).map((r, idx) => {
+                        const isHi = idx === activeIdx;
+                        return (
+                          <button
+                            key={`sug-${r.bookingNo}`}
+                            type="button"
+                            role="option"
+                            aria-selected={isHi}
+                            onMouseEnter={() => setActiveIdx(idx)}
+                            onClick={() => {
+                              setShowSuggestions(false);
+                              setSelectedBookingNo(r.bookingNo);
+                            }}
+                            style={{
+                              width: "100%",
+                              textAlign: "left",
+                              border: "none",
+                              borderBottom: idx < Math.min(searchResults.length, 8) - 1 ? "1px solid #f1f5f9" : "none",
+                              background: isHi ? "#fde8ec" : "#fff",
+                              padding: "9px 12px",
+                              cursor: "pointer",
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              gap: 8,
+                            }}
+                          >
+                            <div style={{ minWidth: 0 }}>
+                              <div style={{ fontSize: 13.5, fontWeight: 700, color: "#0f172a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                {r.name}
+                              </div>
+                              <div style={{ fontSize: 11.5, color: "#64748b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                {r.phone || "No phone"} · {r.model}
+                              </div>
+                            </div>
+                            <span style={{ fontSize: 10.5, fontWeight: 700, color: "#c80025", flexShrink: 0 }}>
+                              {r.bookingNo}
+                            </span>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </div>
 
               {searchResults.length === 0 ? (
                 <div style={{ textAlign: "center", color: "#64748b", fontSize: 13, padding: 24, background: "#fff", borderRadius: 12, border: "1px dashed #cbd5e1" }}>
-                  Tap <strong>Find</strong> to list bookings or search by name / phone number.
+                  Type a name, phone number, or chassis to see instant suggestions. Use <strong>↑/↓</strong> and <strong>Enter</strong> to open.
                 </div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {searchResults.map((r) => (
+                  {searchResults.map((r, idx) => (
                     <div
                       key={r.bookingNo}
+                      tabIndex={0}
+                      role="button"
                       onClick={() => setSelectedBookingNo(r.bookingNo)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedBookingNo(r.bookingNo);
+                        }
+                      }}
                       style={{
                         textAlign: "left",
-                        background: "#fff",
-                        border: "1px solid #e5e7eb",
+                        background: idx === activeIdx ? "#fff5f6" : "#fff",
+                        border: idx === activeIdx ? "1.5px solid #c80025" : "1px solid #e5e7eb",
                         borderRadius: 13,
                         padding: "11px 13px",
                         cursor: "pointer",
                         display: "flex",
                         flexDirection: "column",
                         gap: 8,
+                        outline: "none",
                       }}
                     >
                       <div>

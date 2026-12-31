@@ -34,6 +34,7 @@ export interface AccessoryMasterEntry {
   modelApplicability?: string;
   amount: number;
   isPriceEditable: boolean;
+  sortOrder?: number;
   active: boolean;
 }
 
@@ -148,6 +149,16 @@ export interface ApprovalsState {
   docsMergedOverrideBy?: string;
   docsMergedOverrideAt?: string;
   docsMergedOverrideNote?: string;
+  parivahanSubmittedAt?: string;
+  parivahanSubmittedBy?: string;
+  pdiCompletedAt?: string;
+  pdiCompletedBy?: string;
+  deliveredAt?: string;
+  deliveredBy?: string;
+  sentBackReason?: string;
+  sentBackBy?: string;
+  sentBackAt?: string;
+  stageEnteredAt?: string;
 }
 
 export interface BookingAuditEntry {
@@ -197,6 +208,10 @@ export interface BookingRecord {
   downPayment: number;
   hypothecation: string;
   selfInsurance?: boolean;
+  rsaSelected?: boolean;
+  ewSelected?: boolean;
+  ridingGearName?: string;
+  hsrpPlateNumber?: string;
   model: string;
   variant: string;
   color: string;

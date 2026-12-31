@@ -116,7 +116,7 @@ export function CustomerKycModal({ open, booking, waState, waLabel, onClose, onT
         justifyContent: "center",
         zIndex: 80,
       }}
-      onClick={onClose}
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         style={{

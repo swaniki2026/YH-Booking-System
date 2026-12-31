@@ -102,7 +102,7 @@ export function PhoneQrModal({ open, booking, onClose, onToast }: Props) {
         justifyContent: "center",
         zIndex: 80,
       }}
-      onClick={onClose}
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         style={{

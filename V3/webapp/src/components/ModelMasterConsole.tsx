@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import type {
   AccessoryMasterEntry,
   ColourMasterEntry,
@@ -98,6 +98,25 @@ export function ModelMasterConsole({
   const [editingGroup, setEditingGroup] = useState<{ entry: ModelGroupEntry; previousCode?: string } | null>(null);
   const [editingAccessory, setEditingAccessory] = useState<{ entry: AccessoryMasterEntry; previousId?: string } | null>(null);
 
+  // Support deep-link shortcut from Cockpit / Model Details: /admin?model=<code>
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get("model")?.trim();
+      if (!q) return;
+      const needle = q.toLowerCase();
+      const found = Object.values(models).find(
+        (m) => m.code.toLowerCase() === needle || m.name.toLowerCase() === needle || m.name.toLowerCase().includes(needle)
+      );
+      if (found) {
+        setSubTab("models");
+        setEditing({ model: found, isNew: false });
+      }
+    } catch {
+      // ignore query parse errors
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const modelList = useMemo(
     () =>
       Object.values(models).sort((a, b) => {
@@ -121,6 +140,9 @@ export function ModelMasterConsole({
     () =>
       Object.values(accessoryMaster).sort((a, b) => {
         if (a.kind !== b.kind) return a.kind === "std" ? -1 : 1;
+        const sa = typeof a.sortOrder === "number" ? a.sortOrder : Number.MAX_SAFE_INTEGER;
+        const sb = typeof b.sortOrder === "number" ? b.sortOrder : Number.MAX_SAFE_INTEGER;
+        if (sa !== sb) return sa - sb;
         return a.name.localeCompare(b.name);
       }),
     [accessoryMaster]
@@ -238,15 +260,70 @@ export function ModelMasterConsole({
   function handleSaveAccessory(e: React.FormEvent) {
     e.preventDefault();
     if (!editingAccessory) return;
+    const normId = editingAccessory.entry.id.trim().toLowerCase().replace(/\s+/g, "_");
+    const normName = editingAccessory.entry.name.trim();
+    const normPart = (editingAccessory.entry.partNo || "").trim().toUpperCase();
+    if (!normId || !normName) return;
+
+    // Hard duplicate check on ID and short Code / Part No. (blocks duplicate "SC", etc.)
+    const clash = Object.values(accessoryMaster).find((other) => {
+      if (editingAccessory.previousId && other.id === editingAccessory.previousId) return false;
+      if (other.id.trim().toLowerCase() === normId) return true;
+      if (normPart) {
+        const otherPart = (other.partNo || "").trim().toUpperCase();
+        if (otherPart && otherPart === normPart) return true;
+        if (other.id.trim().toUpperCase() === normPart) return true;
+      }
+      return false;
+    });
+    if (clash) {
+      onNotify(`Blocked: Duplicate code "${normPart || normId.toUpperCase()}" is already used by "${clash.name}".`);
+      return;
+    }
+
+    // Place newly created accessories at the TOP of their own group (std or opt)
+    const sameKind = Object.values(accessoryMaster).filter(
+      (a) => a.kind === editingAccessory.entry.kind && a.id !== editingAccessory.previousId
+    );
+    const minOrder = sameKind.reduce(
+      (min, a, idx) => Math.min(min, typeof a.sortOrder === "number" ? a.sortOrder : idx),
+      0
+    );
+    const isNewAcc = !editingAccessory.previousId;
+    const prevObj = editingAccessory.previousId ? accessoryMaster[editingAccessory.previousId] : undefined;
+    const movedGroup = Boolean(prevObj && prevObj.kind !== editingAccessory.entry.kind);
+
     const normalized: AccessoryMasterEntry = {
       ...editingAccessory.entry,
-      id: editingAccessory.entry.id.trim().toLowerCase().replace(/\s+/g, "_"),
-      name: editingAccessory.entry.name.trim(),
+      id: normId,
+      name: normName,
+      partNo: normPart || undefined,
+      sortOrder:
+        isNewAcc || movedGroup
+          ? minOrder - 1
+          : editingAccessory.entry.sortOrder,
     };
-    if (!normalized.id || !normalized.name) return;
     upsertAccessoryMaster(normalized, editingAccessory.previousId);
     onNotify(`Accessory saved: ${normalized.name}`);
     setEditingAccessory(null);
+  }
+
+  function handleMoveAccessory(target: AccessoryMasterEntry, dir: -1 | 1) {
+    const group = accessoryList.filter((a) => a.kind === target.kind);
+    const idx = group.findIndex((a) => a.id === target.id);
+    const swapIdx = idx + dir;
+    if (idx < 0 || swapIdx < 0 || swapIdx >= group.length) return;
+    // Normalize clean sequential sortOrder for the group, then swap the two neighbors
+    const reordered = [...group];
+    const [moved] = reordered.splice(idx, 1);
+    reordered.splice(swapIdx, 0, moved);
+    reordered.forEach((item, i) => {
+      const nextOrder = (i + 1) * 10;
+      if (item.sortOrder !== nextOrder) {
+        upsertAccessoryMaster({ ...item, sortOrder: nextOrder });
+      }
+    });
+    onNotify(`Moved "${target.name}" ${dir === -1 ? "up" : "down"}.`);
   }
 
   function modelCountForColour(colourName: string): number {
@@ -536,11 +613,10 @@ export function ModelMasterConsole({
                         Model Name
                       </th>
                       <th>Division</th>
-                      <th>Group</th>
-                      <th>CC</th>
-                      <th style={{ textAlign: "right" }}>Ex-Showroom</th>
-                      <th style={{ textAlign: "right" }}>CSD Price</th>
-                      <th style={{ textAlign: "right" }}>On-Road (Ind)</th>
+                      <th style={{ textAlign: "right" }}>Individual (On-road)</th>
+                      <th style={{ textAlign: "right" }}>CSD (On-road)</th>
+                      <th style={{ textAlign: "right" }}>Company (On-road)</th>
+                      <th style={{ textAlign: "right" }}>BH (On-road)</th>
                       <th>Colours</th>
                       <th>Status</th>
                       <th style={{ textAlign: "right" }}>Actions</th>
@@ -626,17 +702,16 @@ export function ModelMasterConsole({
                               </span>
                             )}
                           </td>
-                          <td>{m.group}</td>
-                          <td className="tabular">{m.ccDisplacement ? `${m.ccDisplacement} cc` : m.cc}</td>
-                          <td className="tabular" style={{ textAlign: "right", fontWeight: 600 }}>{fmtINR(m.exShowroom)}</td>
+                          <td className="tabular" style={{ textAlign: "right", fontWeight: 700, color: "#CC0000" }}>{fmtINR(totals.onRoadInd)}</td>
                           <td className="tabular" style={{ textAlign: "right" }}>
-                            {(m.csdExShowroom || 0) > 0 ? (
-                              <strong style={{ color: "#15803D" }}>{fmtINR(m.csdExShowroom || 0)}</strong>
+                            {totals.onRoadCsd > 0 ? (
+                              <strong style={{ color: "#15803D" }}>{fmtINR(totals.onRoadCsd)}</strong>
                             ) : (
                               <span style={{ fontSize: 10.5, color: "#B45309", background: "#FEF3C7", padding: "1px 6px", borderRadius: 4, fontWeight: 600 }}>—</span>
                             )}
                           </td>
-                          <td className="tabular" style={{ textAlign: "right", fontWeight: 700, color: "#CC0000" }}>{fmtINR(totals.onRoadInd)}</td>
+                          <td className="tabular" style={{ textAlign: "right", fontWeight: 600 }}>{fmtINR(totals.onRoadComp)}</td>
+                          <td className="tabular" style={{ textAlign: "right", fontWeight: 600 }}>{fmtINR(totals.onRoadBh)}</td>
                           <td>
                             <div style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
                               {swatches.slice(0, 4).map((c, idx) => (
@@ -893,7 +968,25 @@ export function ModelMasterConsole({
                       </button>
                     </td>
                     <td style={{ textAlign: "right" }}>
-                      <div style={{ display: "inline-flex", gap: 4 }}>
+                      <div style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
+                        <button
+                          type="button"
+                          className="btn-modal"
+                          title={`Move "${a.name}" up in ${a.kind === "std" ? "Standard" : "Optional"} list`}
+                          style={{ height: 26, fontSize: 11.5, padding: "0 6px" }}
+                          onClick={() => handleMoveAccessory(a, -1)}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-modal"
+                          title={`Move "${a.name}" down in ${a.kind === "std" ? "Standard" : "Optional"} list`}
+                          style={{ height: 26, fontSize: 11.5, padding: "0 6px" }}
+                          onClick={() => handleMoveAccessory(a, 1)}
+                        >
+                          ↓
+                        </button>
                         <button type="button" className="btn-modal" style={{ height: 26, fontSize: 11.5, padding: "0 8px" }} onClick={() => setEditingAccessory({ entry: structuredClone(a), previousId: a.id })}>Edit</button>
                         <button
                           type="button"
@@ -937,7 +1030,7 @@ export function ModelMasterConsole({
 
       {/* COLOUR ADD/EDIT MODAL */}
       {editingColour && (
-        <div className="modal-backdrop" style={{ zIndex: 220 }} onClick={(e) => { if (e.target === e.currentTarget) setEditingColour(null); }}>
+        <div className="modal-backdrop" style={{ zIndex: 220 }} onMouseDown={(e) => { if (e.target === e.currentTarget) setEditingColour(null); }}>
           <form onSubmit={handleSaveColour} className="modal-card" style={{ maxWidth: 520 }}>
             <div className="modal-head">
               <div className="modal-title">{editingColour.previousCode ? `Edit Colour · ${editingColour.entry.name}` : "Add Simple Colour"}</div>
@@ -1015,7 +1108,7 @@ export function ModelMasterConsole({
 
       {/* MODEL GROUP ADD/EDIT MODAL */}
       {editingGroup && (
-        <div className="modal-backdrop" style={{ zIndex: 220 }} onClick={(e) => { if (e.target === e.currentTarget) setEditingGroup(null); }}>
+        <div className="modal-backdrop" style={{ zIndex: 220 }} onMouseDown={(e) => { if (e.target === e.currentTarget) setEditingGroup(null); }}>
           <form onSubmit={handleSaveGroup} className="modal-card" style={{ maxWidth: 520 }}>
             <div className="modal-head">
               <div className="modal-title">{editingGroup.previousCode ? `Edit Group · ${editingGroup.entry.name}` : "Add Model Group"}</div>
@@ -1077,7 +1170,7 @@ export function ModelMasterConsole({
 
       {/* ACCESSORY ADD/EDIT MODAL */}
       {editingAccessory && (
-        <div className="modal-backdrop" style={{ zIndex: 220 }} onClick={(e) => { if (e.target === e.currentTarget) setEditingAccessory(null); }}>
+        <div className="modal-backdrop" style={{ zIndex: 220 }} onMouseDown={(e) => { if (e.target === e.currentTarget) setEditingAccessory(null); }}>
           <form onSubmit={handleSaveAccessory} className="modal-card" style={{ maxWidth: 540 }}>
             <div className="modal-head">
               <div className="modal-title">{editingAccessory.previousId ? `Edit Accessory · ${editingAccessory.entry.name}` : "Add Accessory"}</div>

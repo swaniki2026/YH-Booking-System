@@ -280,7 +280,7 @@ export function DocViewerModal({
     <div
       className="modal-backdrop"
       style={{ zIndex: 220, padding: 14 }}
-      onClick={(e) => {
+      onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >

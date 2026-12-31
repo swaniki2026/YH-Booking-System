@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { V2PageShell } from "@/components/V2Nav";
 import { ModelMasterConsole } from "@/components/ModelMasterConsole";
+import { AdminAccessConsole } from "@/components/AdminAccessConsole";
 import { WhatsAppStatusBadge } from "@/components/WhatsAppStatusBadge";
 import type { BranchEntry, FinancierEntry, UserRole } from "@/lib/types";
 import { DEFAULT_ADMIN_SETTINGS, fillWhatsAppTemplate, type AdminSettings } from "@/lib/admin-settings";
@@ -659,163 +660,11 @@ export default function AdminConsolePage() {
           </div>
         </div>
 
-        <div className="v2-card">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <h2 style={{ fontSize: 15, fontWeight: 800 }}>Users &amp; Role Access (Editable)</h2>
-            <button
-              type="button"
-              className="btn-modal save"
-              style={{ height: 30, fontSize: 12 }}
-              onClick={() =>
-                setEditingUser({
-                  id: `u_${Date.now()}`,
-                  name: "",
-                  email: "",
-                  role: "Staff",
-                  branch: branchList[0]?.name || "Wakad Main",
-                  active: true,
-                })
-              }
-            >
-              + Add User
-            </button>
-          </div>
-          <table className="modal-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Branch</th>
-                <th>Active</th>
-                <th style={{ textAlign: "right" }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td><strong>{u.name}</strong></td>
-                  <td>{u.email}</td>
-                  <td>
-                    <select
-                      className="form-input"
-                      style={{ height: 28, fontSize: 12, padding: "0 6px" }}
-                      value={u.role}
-                      onChange={(e) => {
-                        const next = users.map((x) => (x.id === u.id ? { ...x, role: e.target.value as UserRole } : x));
-                        persistUsers(next);
-                        showNotice(`Updated ${u.name} role to ${e.target.value}.`);
-                      }}
-                    >
-                      <option value="Accounts">Accounts</option>
-                      <option value="Manager">Manager</option>
-                      <option value="Admin">Admin</option>
-                      <option value="Staff">Staff</option>
-                    </select>
-                  </td>
-                  <td>{u.branch}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className={`stage-pill ${u.active ? "done" : "pending"}`}
-                      onClick={() => {
-                        persistUsers(users.map((x) => (x.id === u.id ? { ...x, active: !x.active } : x)));
-                      }}
-                    >
-                      {u.active ? "Yes" : "No"}
-                    </button>
-                  </td>
-                  <td style={{ textAlign: "right" }}>
-                    <div style={{ display: "inline-flex", gap: 6 }}>
-                      <button
-                        type="button"
-                        className="btn-modal"
-                        style={{ height: 28, fontSize: 12, padding: "0 10px" }}
-                        onClick={() => setEditingUser({ ...u })}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-modal"
-                        style={{ height: 28, fontSize: 12, padding: "0 10px", color: "#b91c1c", borderColor: "#fca5a5" }}
-                        onClick={() => {
-                          if (!confirm(`Delete user "${u.name}"?`)) return;
-                          persistUsers(users.filter((x) => x.id !== u.id));
-                          showNotice(`Removed user: ${u.name}`);
-                        }}
-                      >
-                        Del
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 10 }}>
-            <strong>Access Rules:</strong> Accounts approves payment gate (Step 1) · Manager overrides doc warnings &amp; runs RTO (Step 2) · Admin has full settings &amp; master access · Staff creates bookings &amp; uploads docs.
-          </div>
-
-          {editingUser && (
-            <div className="modal-backdrop" style={{ zIndex: 210 }} onClick={(e) => { if (e.target === e.currentTarget) setEditingUser(null); }}>
-              <form
-                className="modal-card"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!editingUser.name.trim()) return;
-                  const exists = users.some((x) => x.id === editingUser.id);
-                  const next = exists
-                    ? users.map((x) => (x.id === editingUser.id ? editingUser : x))
-                    : [...users, editingUser];
-                  persistUsers(next);
-                  showNotice(`Saved user: ${editingUser.name}`);
-                  setEditingUser(null);
-                }}
-              >
-                <div className="modal-head">
-                  <div className="modal-title">User · {editingUser.name || "New User"}</div>
-                  <button type="button" className="modal-close" onClick={() => setEditingUser(null)}>✕</button>
-                </div>
-                <div className="modal-body">
-                  <div className="form-field">
-                    <label className="form-label">Full Name *</label>
-                    <input className="form-input" required value={editingUser.name} onChange={(e) => setEditingUser({ ...editingUser, name: e.target.value })} />
-                  </div>
-                  <div className="form-field">
-                    <label className="form-label">Email</label>
-                    <input className="form-input" type="email" value={editingUser.email} onChange={(e) => setEditingUser({ ...editingUser, email: e.target.value })} />
-                  </div>
-                  <div className="form-field">
-                    <label className="form-label">Role</label>
-                    <select className="form-input" value={editingUser.role} onChange={(e) => setEditingUser({ ...editingUser, role: e.target.value as UserRole })}>
-                      <option value="Accounts">Accounts</option>
-                      <option value="Manager">Manager</option>
-                      <option value="Admin">Admin</option>
-                      <option value="Staff">Staff</option>
-                    </select>
-                  </div>
-                  <div className="form-field">
-                    <label className="form-label">Branch</label>
-                    <select className="form-input" value={editingUser.branch} onChange={(e) => setEditingUser({ ...editingUser, branch: e.target.value })}>
-                      <option value="All Branches">All Branches</option>
-                      {branchList.map((b) => (
-                        <option key={b.code} value={b.name}>{b.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                <div className="modal-foot">
-                  <span style={{ fontSize: 12, color: "#475569" }}>Saved in browser for immediate testing</span>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <button type="button" className="btn-modal" onClick={() => setEditingUser(null)}>Cancel</button>
-                    <button type="submit" className="btn-modal save">Save User</button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          )}
-        </div>
+        <AdminAccessConsole
+          currentRole={role}
+          branchNames={Object.values(branches).map((b) => b.name)}
+          onNotify={showNotice}
+        />
         </div>
       )}
 
@@ -1344,9 +1193,49 @@ export default function AdminConsolePage() {
               </button>
             </div>
           </div>
-          <div className="ctrl-row" style={{ padding: 10 }}>
+          <div className="ctrl-row" style={{ padding: 10, gap: 10, flexWrap: "wrap" }}>
             <span className="ctrl-label">Max Upload File Size (Auto-Compressed on Upload)</span>
-            <span className="stage-pill done">200 KB Strict</span>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <input
+                type="number"
+                min={60}
+                max={5000}
+                value={adminSettings.defaults.maxUploadKB ?? 200}
+                disabled={role !== "Admin"}
+                title={role !== "Admin" ? "Only Admin / Owner can edit this limit" : "Configured portal limit in KB (tool enforces 10 KB less)"}
+                style={{
+                  width: 82,
+                  height: 28,
+                  border: "1.5px solid #cbd5e1",
+                  borderRadius: 7,
+                  padding: "0 8px",
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  textAlign: "right",
+                  background: role !== "Admin" ? "#f1f5f9" : "#ffffff",
+                }}
+                onChange={(e) =>
+                  setAdminSettings({
+                    ...adminSettings,
+                    defaults: {
+                      ...adminSettings.defaults,
+                      maxUploadKB: Math.max(60, Math.min(5000, Number(e.target.value) || 200)),
+                    },
+                  })
+                }
+              />
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>KB</span>
+              {role === "Admin" && (
+                <button
+                  type="button"
+                  className="btn-modal save"
+                  style={{ height: 28, padding: "0 12px", fontSize: 12 }}
+                  onClick={() => void saveAdminSettings()}
+                >
+                  Save
+                </button>
+              )}
+            </div>
           </div>
           <div className="ctrl-row" style={{ padding: 10 }}>
             <span className="ctrl-label">Client Folder Nomenclature</span>

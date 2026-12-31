@@ -19,6 +19,50 @@ export default function ProfilePage() {
   const [perm, setPerm] = useState<"checking" | "unsupported" | "default" | "granted" | "denied">("checking");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [pwPhone, setPwPhone] = useState("");
+  const [pwCurrent, setPwCurrent] = useState("");
+  const [pwNew, setPwNew] = useState("");
+  const [pwConfirm, setPwConfirm] = useState("");
+  const [pwMsg, setPwMsg] = useState("");
+  const [pwBusy, setPwBusy] = useState(false);
+
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwMsg("");
+    if (pwNew.length < 6) {
+      setPwMsg("New password must be at least 6 characters.");
+      return;
+    }
+    if (pwNew !== pwConfirm) {
+      setPwMsg("New password and confirm password do not match.");
+      return;
+    }
+    setPwBusy(true);
+    try {
+      const res = await fetch("/api/v2/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: pwPhone,
+          currentPassword: pwCurrent,
+          newPassword: pwNew,
+        }),
+      });
+      const d = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !d.ok) {
+        setPwMsg(d.error || "Could not update password.");
+        return;
+      }
+      setPwCurrent("");
+      setPwNew("");
+      setPwConfirm("");
+      setPwMsg("Password updated successfully!");
+    } catch {
+      setPwMsg("Network error. Please try again.");
+    } finally {
+      setPwBusy(false);
+    }
+  }
 
   function refreshStatus() {
     if (typeof window === "undefined" || !("Notification" in window)) {
@@ -205,6 +249,63 @@ export default function ProfilePage() {
             </div>
           )}
         </div>
+
+        <form onSubmit={handleChangePassword} className="v2-card" style={{ display: "grid", gap: 10 }}>
+          <strong style={{ fontSize: 15 }}>Change Password</strong>
+          <div style={{ fontSize: 12.5, color: "#64748b" }}>
+            Your login ID is your 10-digit mobile number (default password for new accounts is also your mobile number).
+          </div>
+          <div className="form-field">
+            <label className="form-label">10-Digit Mobile Number</label>
+            <input
+              className="form-input"
+              maxLength={10}
+              placeholder="e.g. 9876543210"
+              value={pwPhone}
+              onChange={(e) => setPwPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+            />
+          </div>
+          <div className="form-field">
+            <label className="form-label">Current Password</label>
+            <input
+              type="password"
+              className="form-input"
+              placeholder="Enter current password"
+              value={pwCurrent}
+              onChange={(e) => setPwCurrent(e.target.value)}
+            />
+          </div>
+          <div className="form-field">
+            <label className="form-label">New Password</label>
+            <input
+              type="password"
+              className="form-input"
+              placeholder="Min 6 characters"
+              value={pwNew}
+              onChange={(e) => setPwNew(e.target.value)}
+            />
+          </div>
+          <div className="form-field">
+            <label className="form-label">Confirm New Password</label>
+            <input
+              type="password"
+              className="form-input"
+              placeholder="Re-enter new password"
+              value={pwConfirm}
+              onChange={(e) => setPwConfirm(e.target.value)}
+            />
+          </div>
+          {pwMsg && (
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: pwMsg.includes("success") ? "#166534" : "#b91c1c" }}>
+              {pwMsg}
+            </div>
+          )}
+          <div style={{ display: "flex", justifyContent: "flex-end" }}>
+            <button type="submit" className="btn-modal save" disabled={pwBusy}>
+              {pwBusy ? "Updating…" : "Update Password"}
+            </button>
+          </div>
+        </form>
       </div>
     </V2PageShell>
   );

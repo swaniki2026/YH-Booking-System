@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -15,7 +16,18 @@ import type {
   ReceiptMode,
   UserRole,
 } from "@/lib/types";
-import { BookingAuditLogTab } from "./BookingAuditLogTab";
+import { computeTabCompletion } from "@/lib/tab-completion";
+import { CustomerDetailsTab } from "./tabs/CustomerDetailsTab";
+import { DocVaultTab } from "./tabs/DocVaultTab";
+import { HsrpTab } from "./tabs/HsrpTab";
+import { ModelDetailsTab } from "./tabs/ModelDetailsTab";
+import { PdiTab } from "./tabs/PdiTab";
+import { ReceiptsTab } from "./tabs/ReceiptsTab";
+
+const BookingAuditLogTab = dynamic(
+  () => import("./BookingAuditLogTab").then((m) => m.BookingAuditLogTab),
+  { ssr: false }
+);
 import { checkBookingDuplicates, isRealVehicleId } from "@/lib/duplicate-check";
 import {
   buildAccessoriesForBooking,
@@ -28,12 +40,24 @@ import {
 } from "@/lib/model-master";
 import { useV2Store } from "@/lib/v2-store";
 import { DocumentVault } from "./DocumentVault";
-import { DocViewerModal, type ViewerTarget } from "./DocViewerModal";
-import { DrillDownModal, type ModalType } from "./DrillDownModal";
+import type { ViewerTarget } from "./DocViewerModal";
+import type { ModalType } from "./DrillDownModal";
 import { HondaLogoWhite } from "./HondaLogoWhite";
 import { IconDelete, IconDownload, IconUpload, IconView } from "./Icons";
-import { PhoneQrModal } from "./PhoneQrModal";
 import { FontScaleToggle, V2Rail } from "./V2Nav";
+
+const DocViewerModal = dynamic(
+  () => import("./DocViewerModal").then((m) => m.DocViewerModal),
+  { ssr: false }
+);
+const DrillDownModal = dynamic(
+  () => import("./DrillDownModal").then((m) => m.DrillDownModal),
+  { ssr: false }
+);
+const PhoneQrModal = dynamic(
+  () => import("./PhoneQrModal").then((m) => m.PhoneQrModal),
+  { ssr: false }
+);
 
 const STAGE_LABELS = ["Booking Created", "KYC & Receipts", "Passing & Accounts OK", "Tax & Vahan", "HSRP & Delivery"];
 const fmtINR = (n: number) => `₹${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;
@@ -75,7 +99,9 @@ export function V2Cockpit() {
   const [kbdIdx, setKbdIdx] = useState(0);
   const [hasSelectedCustomer, setHasSelectedCustomer] = useState(false);
   const [pricingTab, setPricingTab] = useState<"pricing" | "std" | "opt">("pricing");
-  const [cockpitTab, setCockpitTab] = useState<"cockpit" | "log">("cockpit");
+  const [cockpitTab, setCockpitTab] = useState<
+    "cockpit" | "customer" | "model" | "receipts" | "vault" | "pdi" | "hsrp" | "log"
+  >("cockpit");
   const [modalType, setModalType] = useState<ModalType>(null);
   const [viewerTarget, setViewerTarget] = useState<ViewerTarget | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
@@ -152,9 +178,28 @@ export function V2Cockpit() {
     const isBw = (active.businessLine || "").toLowerCase().includes("bigwing");
     const hasStaleRedWingAcc =
       isBw && existing.some((a) => a.id.startsWith("std_guard") || a.id.startsWith("opt_sidestand"));
-    return existing.length > 0 && !hasStaleRedWingAcc
-      ? existing
-      : buildAccessoriesForBooking(active.model, active.businessLine);
+    const base =
+      existing.length > 0 && !hasStaleRedWingAcc
+        ? existing
+        : buildAccessoriesForBooking(active.model, active.businessLine);
+    // Ensure Service Charges (₹1,000) is always present in Standard Accessories & checked by default
+    const hasSrv = base.some(
+      (a) => a.kind === "std" && (a.id === "rw_srv" || a.id === "bw_srv" || a.name.toLowerCase().includes("service charge"))
+    );
+    if (!hasSrv) {
+      return [
+        ...base,
+        {
+          id: isBw ? "bw_srv" : "rw_srv",
+          name: "Service Charges (SRV)",
+          kind: "std",
+          amount: 1000,
+          checked: true,
+          foc: false,
+        },
+      ];
+    }
+    return base;
   }, [active.accessories, active.model, active.businessLine]);
 
   // Auto-fill today's date (DD-MM-YYYY) & logged-in Sales Exec if missing
@@ -315,11 +360,24 @@ export function V2Cockpit() {
     return { due: d, paid: p, balance: d - p };
   }, [active.pricing, active.receipts, stdAccTotal, optAccTotal]);
 
-  const stageIdx = useMemo(() => computeStageIndex(active), [active]);
+  const tabStatus = useMemo(
+    () => computeTabCompletion(active, accessories),
+    [active, accessories]
+  );
+  const stageIdx = tabStatus.stageIndex;
   const kycEval = useMemo(() => evaluateSmartKycAndRto(active), [active]);
+  const exactModel = useMemo(() => {
+    const k = (active.model || "").trim().toLowerCase();
+    return (
+      Object.values(models).find(
+        (m) => m.code.toLowerCase() === k || m.name.toLowerCase() === k
+      ) ?? null
+    );
+  }, [models, active.model]);
+  const isModelMapped = Boolean(exactModel);
   const currentModel = useMemo(
-    () => models[active.model] ?? findModelMaster(active.model),
-    [models, active.model]
+    () => exactModel ?? findModelMaster(active.model),
+    [exactModel, active.model]
   );
 
   // Live-sync locked Top 4 Master rows (Ex-Showroom, RTO, Insurance, HP) when Model Master changes
@@ -354,7 +412,7 @@ export function V2Cockpit() {
   }, [active.pricing, masterTop4]);
 
   useEffect(() => {
-    if (!hasSelectedCustomer || isPricingLockedByAccounts || masterDriftCount === 0) return;
+    if (!hasSelectedCustomer || !isModelMapped || isPricingLockedByAccounts || masterDriftCount === 0) return;
     const nextPricing = active.pricing.map((p) => {
       if (p.key === "ex") return { ...p, val: masterTop4.ex };
       if (p.key === "rto") return { ...p, val: masterTop4.rto };
@@ -546,11 +604,15 @@ export function V2Cockpit() {
 
   function handleUpdateApprovals(patch: Partial<ApprovalsState>, msg: string) {
     const keys = Object.keys(patch) as Array<keyof ApprovalsState>;
+    const stageKeys = ["passingOk", "accountsOk", "parivahanSubmittedAt", "pdiCompletedAt", "deliveredAt", "sentBackAt"];
+    const nextPatch: Partial<ApprovalsState> = keys.some((k) => stageKeys.includes(String(k)))
+      ? { ...patch, stageEnteredAt: new Date().toISOString() }
+      : patch;
     const firstKey = keys[0];
     const fromVal = firstKey ? String(active.approvals[firstKey] ?? "") : undefined;
     const toVal = firstKey ? String(patch[firstKey] ?? "") : undefined;
     patchActive({
-      approvals: { ...active.approvals, ...patch },
+      approvals: { ...active.approvals, ...nextPatch },
       auditLog: appendAudit(active.auditLog, {
         source: "BS Desk",
         action: msg.length > 36 ? msg.slice(0, 36) : msg,
@@ -577,9 +639,8 @@ export function V2Cockpit() {
   }
 
   function handleAddReceipt() {
-    const nextNo = String(10246 + active.receipts.length);
     const next: ReceiptItem = {
-      receiptNo: nextNo,
+      receiptNo: "",
       label: `Recp ${active.receipts.length + 1}`,
       date: todayDDMMYYYY(),
       mode: "UPI",
@@ -587,7 +648,7 @@ export function V2Cockpit() {
       uploaded: false,
     };
     patchActive({ receipts: [...active.receipts, next] });
-    showToast(`Receipt #${nextNo} added.`);
+    showToast("New receipt row added.");
   }
 
   function handleReceiptChange(idx: number, patch: Partial<ReceiptItem>) {
@@ -599,6 +660,106 @@ export function V2Cockpit() {
     const next = active.receipts.filter((_, i) => i !== idx);
     patchActive({ receipts: next });
     showToast("Receipt row removed.");
+  }
+
+  function handleViewDocItem(doc: DocumentItem) {
+    setViewerTarget({
+      title: doc.name,
+      filename: doc.filename,
+      uploaded: doc.uploaded,
+      sizeKB: doc.sizeKB,
+      lowQuality: doc.lowQuality,
+      subtitle: doc.ocrMismatch || doc.aiNote || doc.catLabel,
+      dataUrl: doc.dataUrl,
+      storagePath: doc.storagePath,
+      docKey: doc.key,
+    });
+  }
+
+  function handleUploadDocFile(doc: DocumentItem, file: File) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      handleUpdateDoc(doc.key, {
+        uploaded: true,
+        sizeKB: Math.max(1, Math.round(file.size / 1024)),
+        dataUrl: String(reader.result || ""),
+        lowQuality: false,
+      });
+      if (doc.key === "disha_pic" && !active.approvals.hsrpOrdered) {
+        handleUpdateApprovals({ hsrpOrdered: true }, "Disha Portal Pic uploaded — HSRP marked Ordered.");
+      } else if (doc.key === "hsrp" && !active.approvals.hsrpRecdDate) {
+        handleUpdateApprovals(
+          { hsrpRecdDate: new Date().toISOString().slice(0, 10), hsrpOrdered: true },
+          "HSRP Pic uploaded — Recd Date auto-filled."
+        );
+      } else {
+        showToast(`${doc.name} uploaded.`);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function handleDownloadDocFile(doc: DocumentItem) {
+    if (!doc.uploaded) {
+      showToast(`${doc.name} is not uploaded yet.`);
+      return;
+    }
+    if (doc.dataUrl) {
+      const a = document.createElement("a");
+      a.href = doc.dataUrl;
+      a.download = doc.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(`Downloaded ${doc.filename}`);
+      return;
+    }
+    showToast(`Downloading ${doc.filename}…`);
+    try {
+      const res = await fetch("/api/v2/documents/signed-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storagePath: doc.storagePath,
+          bookingNo: active.bookingNo,
+          filename: doc.filename,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; url?: string; signedUrl?: string; error?: string };
+      const fileUrl = data.url || data.signedUrl;
+      if (!res.ok || !fileUrl) {
+        showToast(data.error || `Could not download ${doc.filename}.`);
+        return;
+      }
+      const blobRes = await fetch(fileUrl);
+      if (!blobRes.ok) {
+        window.open(fileUrl, "_blank", "noopener");
+        return;
+      }
+      const blob = await blobRes.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objUrl;
+      a.download = doc.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+      showToast(`Downloaded ${doc.filename}`);
+    } catch {
+      showToast(`Download failed for ${doc.filename}. Please try again.`);
+    }
+  }
+
+  function handleDeleteDocItem(doc: DocumentItem) {
+    handleUpdateDoc(doc.key, {
+      uploaded: false,
+      sizeKB: 0,
+      dataUrl: undefined,
+      storagePath: undefined,
+      lowQuality: false,
+    });
+    showToast(`${doc.name} removed.`);
   }
 
   const navLinks = [
@@ -799,7 +960,9 @@ export function V2Cockpit() {
           </div>
         </main>
       ) : (
-      <main className="m6-workspace-ext">
+      <main
+        className={`m6-workspace-ext${cockpitTab !== "cockpit" ? " d5-fullwidth" : ""}`}
+      >
         <div className="m6-left-pane">
           <div className="m6-stage-inline">
             <Link href="/bookings" className="m6-back-circle" title="All Bookings">
@@ -820,45 +983,155 @@ export function V2Cockpit() {
                 </React.Fragment>
               );
             })}
-            <div style={{ marginLeft: "auto", display: "inline-flex", gap: 4, flexShrink: 0 }}>
+          </div>
+
+          <div className="d5-tabs-strip" role="tablist" aria-label="Booking tabs">
+            {([
+              { id: "customer", label: "1. Customer Details", done: tabStatus.customerDone },
+              { id: "model", label: "2. Model Details", done: tabStatus.modelDone },
+              { id: "receipts", label: "3. Receipts", done: tabStatus.receiptsDone },
+              { id: "vault", label: "4. Doc Vault", done: tabStatus.vaultDone },
+              { id: "pdi", label: "5. PDI", done: tabStatus.pdiDone },
+              { id: "hsrp", label: "6. HSRP", done: tabStatus.hsrpDone },
+            ] as const).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={cockpitTab === t.id}
+                className={`d5-tab-btn${cockpitTab === t.id ? " active" : t.done ? " done" : ""}`}
+                onClick={() => setCockpitTab(t.id)}
+              >
+                {t.label}
+                {t.done ? " ✓" : ""}
+              </button>
+            ))}
+
+            <div className="d5-view-btns" aria-label="Overview and Audit Log">
               <button
                 type="button"
+                role="tab"
+                aria-selected={cockpitTab === "cockpit"}
+                className={`d5-util-btn${cockpitTab === "cockpit" ? " active" : ""}`}
                 onClick={() => setCockpitTab("cockpit")}
-                style={{
-                  height: 22,
-                  padding: "0 9px",
-                  borderRadius: 99,
-                  border: "1px solid #cbd5e1",
-                  background: cockpitTab === "cockpit" ? "#c80025" : "#fff",
-                  color: cockpitTab === "cockpit" ? "#fff" : "#475569",
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
               >
                 Cockpit
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={cockpitTab === "log"}
+                className={`d5-util-btn${cockpitTab === "log" ? " active" : ""}`}
                 onClick={() => setCockpitTab("log")}
-                style={{
-                  height: 22,
-                  padding: "0 9px",
-                  borderRadius: 99,
-                  border: "1px solid #cbd5e1",
-                  background: cockpitTab === "log" ? "#c80025" : "#fff",
-                  color: cockpitTab === "log" ? "#fff" : "#475569",
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
               >
                 Log ({active.auditLog?.length || 1})
               </button>
             </div>
           </div>
 
-          {cockpitTab === "log" ? (
+          {cockpitTab === "customer" ? (
+            <CustomerDetailsTab
+              booking={active}
+              showFullPhone={showFullPhone}
+              onTogglePhone={() => setShowFullPhone((v) => !v)}
+              onPatch={patchActive}
+              onBookingTypeChange={handleBookingTypeChange}
+              onPassingChange={handlePassingChange}
+            />
+          ) : cockpitTab === "model" ? (
+            <ModelDetailsTab
+              booking={active}
+              allBookings={customers}
+              models={models}
+              financierOptions={financierOptions}
+              currentModel={currentModel}
+              isModelMapped={isModelMapped}
+              accessories={accessories}
+              stdAccTotal={stdAccTotal}
+              optAccTotal={optAccTotal}
+              totalDue={due}
+              onModelChange={handleModelChange}
+              onPatch={patchActive}
+              onToggleSelfInsurance={(checked) => {
+                const nextPricing = active.pricing.map((p) =>
+                  p.key === "ins" ? { ...p, val: checked ? 0 : currentModel.insurance } : p
+                );
+                patchActive({ selfInsurance: checked, pricing: nextPricing });
+                showToast(checked ? "Self Insurance ticked — Insurance set to ₹0." : "Insurance restored from Model Master.");
+              }}
+              onPricingValChange={(key, val) => {
+                const hasKey = active.pricing.some((p) => p.key === key);
+                const nextPricing = hasKey
+                  ? active.pricing.map((p) => (p.key === key ? { ...p, val } : p))
+                  : [...active.pricing, { key, label: key.toUpperCase(), val }];
+                patchActive({ pricing: nextPricing });
+              }}
+              onUpdateAccessories={(next) => patchActive({ accessories: next })}
+              onToast={showToast}
+            />
+          ) : cockpitTab === "receipts" ? (
+            <ReceiptsTab
+              booking={active}
+              role={role}
+              due={due}
+              paid={paid}
+              balance={balance}
+              onAddReceipt={handleAddReceipt}
+              onReceiptChange={handleReceiptChange}
+              onDeleteReceipt={handleDeleteReceipt}
+              onViewReceipt={(r, idx) =>
+                setViewerTarget({
+                  title: `Receipt ${r.receiptNo ?? r.label}`,
+                  filename: `RECEIPT_${r.receiptNo ?? idx + 1}.pdf`,
+                  uploaded: r.uploaded,
+                  sizeKB: r.sizeKB ?? 120,
+                  subtitle: `${r.date} · ${r.mode} · ${fmtINR(r.amount)}`,
+                  storagePath: r.storagePath,
+                  dataUrl: r.dataUrl,
+                })
+              }
+              onUpdateApprovals={handleUpdateApprovals}
+              onToast={showToast}
+            />
+          ) : cockpitTab === "vault" ? (
+            <DocVaultTab
+              booking={active}
+              role={role}
+              onViewDoc={handleViewDocItem}
+              onUploadDocFile={handleUploadDocFile}
+              onDownloadDoc={handleDownloadDocFile}
+              onDeleteDoc={handleDeleteDocItem}
+              onOpenQr={() => setQrOpen(true)}
+              onUpdateApprovals={handleUpdateApprovals}
+              onToast={showToast}
+            />
+          ) : cockpitTab === "pdi" ? (
+            <PdiTab
+              booking={active}
+              role={role}
+              accessories={accessories}
+              stdAccTotal={stdAccTotal}
+              optAccTotal={optAccTotal}
+              onViewDoc={handleViewDocItem}
+              onUploadDocFile={handleUploadDocFile}
+              onDownloadDoc={handleDownloadDocFile}
+              onDeleteDoc={handleDeleteDocItem}
+              onUpdateApprovals={handleUpdateApprovals}
+              onToast={showToast}
+            />
+          ) : cockpitTab === "hsrp" ? (
+            <HsrpTab
+              booking={active}
+              role={role}
+              onPatch={patchActive}
+              onUpdateApprovals={handleUpdateApprovals}
+              onViewDoc={handleViewDocItem}
+              onUploadDocFile={handleUploadDocFile}
+              onDownloadDoc={handleDownloadDocFile}
+              onDeleteDoc={handleDeleteDocItem}
+              onToast={showToast}
+            />
+          ) : cockpitTab === "log" ? (
             <BookingAuditLogTab booking={active} />
           ) : (
           <div className="m6-left-grid">
@@ -1353,12 +1626,32 @@ export function V2Cockpit() {
                 </span>
                 Vehicle Details
               </div>
-              <span className="m6-pill-tag m6-pill-green">✓ Allotted · {currentModel.segment}</span>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Link
+                  href={`/admin?model=${encodeURIComponent(currentModel.code || active.model || "")}`}
+                  className="d5-mm-link"
+                  style={{ height: 22, padding: "0 8px", fontSize: 10.5 }}
+                  title={`Edit ${currentModel.name} in Model Master`}
+                >
+                  ↗ Model Master
+                </Link>
+                <span className="m6-pill-tag m6-pill-green">✓ Allotted · {currentModel.segment}</span>
+              </div>
             </div>
             <div className="m6-info-grid">
               <div className="m6-ifld m6-s3">
                 <label>Model</label>
-                <select value={currentModel.code} onChange={(e) => handleModelChange(e.target.value)}>
+                <select
+                  value={isModelMapped ? exactModel!.code : active.model}
+                  style={!isModelMapped ? { border: "1.5px solid #f59e0b", background: "#fffbeb" } : undefined}
+                  title={!isModelMapped ? `Saved model "${active.model}" is not mapped to Model Master yet — pick exact model to remap.` : undefined}
+                  onChange={(e) => handleModelChange(e.target.value)}
+                >
+                  {!isModelMapped && (
+                    <option value={active.model}>
+                      {active.model} (Legacy — Remap Model)
+                    </option>
+                  )}
                   {Object.values(models).map((m) => (
                     <option key={m.code} value={m.code}>
                       {m.name} ({m.cc})
@@ -1371,7 +1664,7 @@ export function V2Cockpit() {
                 <input value={active.variant} onChange={(e) => patchActive({ variant: e.target.value })} />
               </div>
 
-              <div className="m6-ifld m6-s2">
+              <div className="m6-ifld m6-s3">
                 <label>Colour</label>
                 <select
                   value={active.color}
@@ -1385,7 +1678,7 @@ export function V2Cockpit() {
                   ))}
                 </select>
               </div>
-              <div className="m6-ifld m6-s2">
+              <div className="m6-ifld m6-s3">
                 <label>Branch / Regn.</label>
                 <input
                   value={active.branch}
@@ -1393,10 +1686,6 @@ export function V2Cockpit() {
                   style={!active.branch?.trim() ? { border: "1.5px solid #dc2626", background: "#fef2f2" } : undefined}
                   onChange={(e) => patchActive({ branch: e.target.value })}
                 />
-              </div>
-              <div className="m6-ifld m6-s2">
-                <label>Allot No / Date</label>
-                <input value={active.allotNoDate ?? "231234"} onChange={(e) => patchActive({ allotNoDate: e.target.value })} />
               </div>
 
               <div className="m6-ifld m6-s2">
@@ -1520,7 +1809,7 @@ export function V2Cockpit() {
           </section>
 
           {/* RECEIPTS LEDGER (UNLIMITED SCROLLABLE) */}
-          <section className="m6-card" style={{ flex: 1 }}>
+          <section className="m6-card" style={{ flex: "0 1 auto", maxHeight: "32%" }}>
             <div className="m6-card-hd">
               <div className="m6-card-title-grp">
                 <span className="m6-red-ico-badge">
@@ -1576,7 +1865,8 @@ export function V2Cockpit() {
                     <tr key={`${r.label}_${idx}`}>
                       <td>
                         <input
-                          value={r.receiptNo ?? r.label}
+                          value={r.receiptNo ?? ""}
+                          placeholder="e.g. R1"
                           style={{ width: 66 }}
                           onChange={(e) => handleReceiptChange(idx, { receiptNo: e.target.value })}
                         />
@@ -1705,7 +1995,7 @@ export function V2Cockpit() {
           </section>
 
           {/* APPROVALS, TAX & HSRP CONTROL */}
-          <section className="m6-card">
+          <section className="m6-card" style={{ flexShrink: 0 }}>
             <div className="m6-card-hd">
               <div className="m6-card-title-grp">
                 <span className="m6-red-ico-badge">
@@ -2026,75 +2316,14 @@ export function V2Cockpit() {
           )}
         </div>
 
-        {/* COLUMN 3: FULL-HEIGHT UNIFIED DOCUMENT VAULT */}
+        {/* COLUMN 3: FULL-HEIGHT UNIFIED DOCUMENT VAULT (Cockpit tab only) */}
+        {cockpitTab === "cockpit" && (
         <DocumentVault
           customer={active}
           role={role}
           onUpdateDoc={handleUpdateDoc}
-          onViewDoc={(doc) =>
-            setViewerTarget({
-              title: doc.name,
-              filename: doc.filename,
-              uploaded: doc.uploaded,
-              sizeKB: doc.sizeKB,
-              lowQuality: doc.lowQuality,
-              subtitle: doc.ocrMismatch || doc.aiNote || doc.catLabel,
-              dataUrl: doc.dataUrl,
-              storagePath: doc.storagePath,
-              docKey: doc.key,
-            })
-          }
-          onDownloadDoc={async (doc) => {
-            if (!doc.uploaded) {
-              showToast(`${doc.name} is not uploaded yet.`);
-              return;
-            }
-            if (doc.dataUrl) {
-              const a = document.createElement("a");
-              a.href = doc.dataUrl;
-              a.download = doc.filename;
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-              showToast(`Downloaded ${doc.filename}`);
-              return;
-            }
-            showToast(`Downloading ${doc.filename}…`);
-            try {
-              const res = await fetch("/api/v2/documents/signed-url", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  storagePath: doc.storagePath,
-                  bookingNo: active.bookingNo,
-                  filename: doc.filename,
-                }),
-              });
-              const data = (await res.json()) as { ok?: boolean; url?: string; signedUrl?: string; error?: string };
-              const fileUrl = data.url || data.signedUrl;
-              if (!res.ok || !fileUrl) {
-                showToast(data.error || `Could not download ${doc.filename}.`);
-                return;
-              }
-              const blobRes = await fetch(fileUrl);
-              if (!blobRes.ok) {
-                window.open(fileUrl, "_blank", "noopener");
-                return;
-              }
-              const blob = await blobRes.blob();
-              const objUrl = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = objUrl;
-              a.download = doc.filename;
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-              setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
-              showToast(`Downloaded ${doc.filename}`);
-            } catch {
-              showToast(`Download failed for ${doc.filename}. Please try again.`);
-            }
-          }}
+          onViewDoc={handleViewDocItem}
+          onDownloadDoc={handleDownloadDocFile}
           onOpenQr={() => setQrOpen(true)}
           onManagerOverride={() =>
             handleUpdateApprovals(
@@ -2148,6 +2377,7 @@ export function V2Cockpit() {
           }}
           onToast={showToast}
         />
+        )}
       </main>
       )}
 
