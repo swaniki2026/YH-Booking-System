@@ -93,7 +93,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
     return users.filter(
-      (u) => !q || `${u.name} ${u.phone} ${u.role} ${u.branch} ${u.email || ""}`.toLowerCase().includes(q)
+      (u) => !q || `${u.name} ${u.phone} ${u.role} ${u.branch} ${u.department || ""} ${u.email || ""}`.toLowerCase().includes(q)
     );
   }, [users, search]);
 
@@ -452,7 +452,12 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                               </span>
                             )}
                           </td>
-                          <td>{u.branch}</td>
+                          <td>
+                            <div>{u.branch}</div>
+                            {u.department && (
+                              <div style={{ fontSize: 10.5, color: "#64748b", fontWeight: 600 }}>{u.department}</div>
+                            )}
+                          </td>
                           <td>
                             {allowPw ? (
                               <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
@@ -640,10 +645,27 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                   </datalist>
                 </label>
               </div>
-              <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700 }}>
-                Email (Optional)
-                <input type="email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} style={{ height: 34, border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 10px" }} />
-              </label>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700 }}>
+                  Department (pick or type)
+                  <input
+                    list="yh-dept-list"
+                    placeholder="e.g. Sales, Back Office"
+                    value={draft.department}
+                    onChange={(e) => setDraft({ ...draft, department: e.target.value })}
+                    style={{ height: 34, border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 10px" }}
+                  />
+                  <datalist id="yh-dept-list">
+                    {["Management", "Sales", "Accounts", "Back Office", "PDI", "HSRP"].map((d) => (
+                      <option key={d} value={d} />
+                    ))}
+                  </datalist>
+                </label>
+                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700 }}>
+                  Email (Optional)
+                  <input type="email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} style={{ height: 34, border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 10px" }} />
+                </label>
+              </div>
 
               <div>
                 <div style={{ fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", marginBottom: 6 }}>
