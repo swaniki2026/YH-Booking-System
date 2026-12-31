@@ -40,6 +40,7 @@ import {
 } from "@/lib/model-master";
 import { useV2Store } from "@/lib/v2-store";
 import { DocumentVault } from "./DocumentVault";
+import { DatePicker } from "./DatePicker";
 import type { ViewerTarget } from "./DocViewerModal";
 import type { ModalType } from "./DrillDownModal";
 import { HondaLogoWhite } from "./HondaLogoWhite";
@@ -2292,19 +2293,17 @@ export function V2Cockpit() {
                     );
                   })()}
                 </span>
-                <input
-                  type="date"
+                <DatePicker
+                  compact
                   value={active.approvals.hsrpRecdDate ?? ""}
-                  title="HSRP Received Date (marks Stage 5 complete)"
-                  style={{ height: 22, border: "1px solid #cbd5e1", borderRadius: 5, padding: "0 4px", fontSize: 10.5 }}
-                  onChange={(e) => {
+                  onChange={(val) => {
                     if (!active.approvals.accountsOk) {
                       showToast("Blocked: Accounts OK required before HSRP Recd.");
                       return;
                     }
                     handleUpdateApprovals(
-                      { hsrpRecdDate: e.target.value, hsrpOrdered: e.target.value ? true : active.approvals.hsrpOrdered },
-                      e.target.value ? "HSRP Received Date saved — ready for delivery!" : "HSRP Received Date cleared."
+                      { hsrpRecdDate: val, hsrpOrdered: val ? true : active.approvals.hsrpOrdered },
+                      val ? "HSRP Received Date saved — ready for delivery!" : "HSRP Received Date cleared."
                     );
                   }}
                 />

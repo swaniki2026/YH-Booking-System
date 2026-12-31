@@ -3,6 +3,7 @@
 import React from "react";
 import type { ApprovalsState, BookingRecord, DocumentItem, UserRole } from "@/lib/types";
 import { SharedTabDocRow } from "./SharedTabDocRow";
+import { DatePicker } from "../DatePicker";
 
 interface HsrpTabProps {
   booking: BookingRecord;
@@ -116,20 +117,19 @@ export function HsrpTab({
                 onDelete={onDeleteDoc}
                 onMissingToast={onToast}
               />
-              <label className="d5-inline-row" style={{ fontSize: 11.5, color: "#475569", fontWeight: 700 }}>
+              <div className="d5-inline-row" style={{ fontSize: 11.5, color: "#475569", fontWeight: 700 }}>
                 <span style={{ whiteSpace: "nowrap" }}>Order Date:</span>
-                <input
-                  type="date"
-                  style={{ flex: 1, height: 32 }}
+                <DatePicker
+                  style={{ flex: 1 }}
                   value={booking.approvals.hsrpOrderDate || ""}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     onUpdateApprovals(
-                      { hsrpOrderDate: e.target.value, hsrpOrdered: Boolean(e.target.value || booking.approvals.hsrpOrdered) },
-                      e.target.value ? "HSRP Order Date saved." : "HSRP Order Date cleared."
+                      { hsrpOrderDate: val, hsrpOrdered: Boolean(val || booking.approvals.hsrpOrdered) },
+                      val ? "HSRP Order Date saved." : "HSRP Order Date cleared."
                     )
                   }
                 />
-              </label>
+              </div>
             </div>
           </div>
 
@@ -145,20 +145,19 @@ export function HsrpTab({
                 onDelete={onDeleteDoc}
                 onMissingToast={onToast}
               />
-              <label className="d5-inline-row" style={{ fontSize: 11.5, color: "#475569", fontWeight: 700 }}>
+              <div className="d5-inline-row" style={{ fontSize: 11.5, color: "#475569", fontWeight: 700 }}>
                 <span style={{ whiteSpace: "nowrap" }}>Recd Date:</span>
-                <input
-                  type="date"
-                  style={{ flex: 1, height: 32 }}
+                <DatePicker
+                  style={{ flex: 1 }}
                   value={booking.approvals.hsrpRecdDate || ""}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     onUpdateApprovals(
-                      { hsrpRecdDate: e.target.value, hsrpOrdered: Boolean(e.target.value || booking.approvals.hsrpOrdered) },
-                      e.target.value ? "HSRP Received Date saved!" : "HSRP Received Date cleared."
+                      { hsrpRecdDate: val, hsrpOrdered: Boolean(val || booking.approvals.hsrpOrdered) },
+                      val ? "HSRP Received Date saved!" : "HSRP Received Date cleared."
                     )
                   }
                 />
-              </label>
+              </div>
             </div>
           </div>
         </div>
