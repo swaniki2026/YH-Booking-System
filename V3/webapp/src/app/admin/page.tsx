@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { V2PageShell } from "@/components/V2Nav";
 import { ModelMasterConsole } from "@/components/ModelMasterConsole";
+import { AdminAccessConsole } from "@/components/AdminAccessConsole";
 import { WhatsAppStatusBadge } from "@/components/WhatsAppStatusBadge";
 import type { BranchEntry, FinancierEntry, UserRole } from "@/lib/types";
 import { DEFAULT_ADMIN_SETTINGS, fillWhatsAppTemplate, type AdminSettings } from "@/lib/admin-settings";
@@ -585,6 +586,11 @@ export default function AdminConsolePage() {
 
       {tab === "users" && (
         <div style={{ display: "grid", gap: 14 }}>
+        <AdminAccessConsole
+          currentRole={role}
+          branchNames={Object.values(branches).map((b) => b.name)}
+          onNotify={showNotice}
+        />
         <div className="v2-card" style={{ display: "grid", gap: 10 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <div>
