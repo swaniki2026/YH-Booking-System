@@ -102,7 +102,7 @@ export function V2Cockpit() {
   const [pricingTab, setPricingTab] = useState<"pricing" | "std" | "opt">("pricing");
   const [cockpitTab, setCockpitTab] = useState<
     "cockpit" | "customer" | "model" | "receipts" | "vault" | "pdi" | "hsrp" | "log"
-  >("cockpit");
+  >("customer");
   const [modalType, setModalType] = useState<ModalType>(null);
   const [viewerTarget, setViewerTarget] = useState<ViewerTarget | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
@@ -114,6 +114,7 @@ export function V2Cockpit() {
   const rcptFileRef = useRef<HTMLInputElement>(null);
   const [rcptUploadIdx, setRcptUploadIdx] = useState<number | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastOpenedBookingRef = useRef<string | null>(null);
 
   // Track explicit customer selection; preserve ?booking= across page refresh,
   // and reset to the Search window when the left-rail Cockpit tab is clicked.
@@ -126,10 +127,15 @@ export function V2Cockpit() {
           (c) => String(c.id) === explicit || c.bookingNo.toLowerCase() === explicit.toLowerCase()
         );
         if (idx >= 0) {
+          const targetBookingNo = customers[idx].bookingNo;
           setActiveIdx(idx);
           setHasSelectedCustomer(true);
+          if (lastOpenedBookingRef.current !== targetBookingNo) {
+            lastOpenedBookingRef.current = targetBookingNo;
+            setCockpitTab("customer");
+          }
           window.sessionStorage.removeItem("yh_cockpit_open_booking");
-          const targetUrl = `/?booking=${encodeURIComponent(customers[idx].bookingNo)}`;
+          const targetUrl = `/?booking=${encodeURIComponent(targetBookingNo)}`;
           if (window.location.pathname + window.location.search !== targetUrl) {
             window.history.replaceState(null, "", targetUrl);
           }
@@ -143,6 +149,8 @@ export function V2Cockpit() {
   useEffect(() => {
     const onReset = () => {
       setHasSelectedCustomer(false);
+      lastOpenedBookingRef.current = null;
+      setCockpitTab("customer");
       setSearchQuery("");
       setAcOpen(false);
       setQrOpen(false);
@@ -161,6 +169,8 @@ export function V2Cockpit() {
     if (!chosen) return;
     setActiveIdx(idx);
     setHasSelectedCustomer(true);
+    lastOpenedBookingRef.current = chosen.bookingNo;
+    setCockpitTab("customer");
     setSearchQuery("");
     setAcOpen(false);
     try {
