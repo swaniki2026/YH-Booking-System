@@ -11,6 +11,7 @@ import {
 } from "@/lib/access-control";
 import { IconView } from "@/components/Icons";
 import { uiConfirm } from "@/components/ConfirmDialog";
+import { BulkUserImportWizard, type AnalysisResponse } from "@/components/BulkUserImportWizard";
 
 interface AdminAccessConsoleProps {
   currentRole: string;
@@ -60,7 +61,8 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
   const [draft, setDraft] = useState(EMPTY_USER);
   const [resetTarget, setResetTarget] = useState<PublicUserRecord | null>(null);
   const [customPw, setCustomPw] = useState("");
-  const [bulkRows, setBulkRows] = useState<BulkPreviewRow[] | null>(null);
+  const [wizardState, setWizardState] = useState<{ fileName: string; analysis: AnalysisResponse } | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const authHeaders = useMemo(
@@ -236,24 +238,24 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "Yash-Honda-Booking-Users.xlsx";
+      a.download = "User-Excel.xlsx";
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-      onNotify(`Exported formatted workbook (${users.length} users).`);
+      onNotify(`Exported User Excel (${users.length} users).`);
     } catch {
       onNotify("Export failed. Please try again.");
     }
   }
 
   async function handleBulkFile(file: File) {
+    setAnalyzing(true);
     try {
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: "array" });
       const ws = wb.Sheets[wb.SheetNames[0]];
       const raw = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1 });
-      const parsed: BulkPreviewRow[] = [];
       // Auto-detect header row (Row 1 crude sheet OR Row 3 styled ExcelJS sheet)
       let startIdx = 1;
       for (let h = 0; h < Math.min(raw.length, 6); h++) {
@@ -263,54 +265,55 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
           break;
         }
       }
+      const rows: Array<{
+        rowNumber: number;
+        name: string;
+        phone: string;
+        email?: string;
+        role?: string;
+        branch?: string;
+        department?: string;
+        active?: string;
+        notes?: string;
+      }> = [];
       for (let i = startIdx; i < raw.length; i++) {
-        const r = raw[i] as string[];
-        if (!r || (!r[0] && !r[1])) continue;
-        const name = String(r[0] || "").trim();
-        const phone = String(r[1] || "").replace(/\D/g, "").slice(-10);
-        if (!name || phone.length !== 10) continue;
-        parsed.push({
-          name,
-          phone,
-          email: String(r[2] || "").trim() || undefined,
-          role: String(r[3] || "Sales Executive").trim(),
-          branch: String(r[4] || "All Branches").trim(),
-          department: String(r[5] || "").trim() || undefined,
-          active: String(r[6] || "Yes").trim().toLowerCase() !== "no",
-          notes: String(r[7] || "").trim() || undefined,
+        const r = raw[i] as unknown[];
+        if (!r) continue;
+        const hasAny = r.slice(0, 8).some((v) => String(v ?? "").trim() !== "");
+        if (!hasAny) continue;
+        rows.push({
+          rowNumber: i + 1,
+          name: String(r[0] ?? "").trim(),
+          phone: String(r[1] ?? "").trim(),
+          email: String(r[2] ?? "").trim() || undefined,
+          role: String(r[3] ?? "").trim() || undefined,
+          branch: String(r[4] ?? "").trim() || undefined,
+          department: String(r[5] ?? "").trim() || undefined,
+          active: String(r[6] ?? "Yes").trim(),
+          notes: String(r[7] ?? "").trim() || undefined,
         });
       }
-      if (parsed.length === 0) {
-        onNotify("No valid user rows found (need Name + 10-digit Mobile).");
+      if (rows.length === 0) {
+        onNotify("No data rows found in User Excel.");
         return;
       }
-      setBulkRows(parsed);
+      onNotify(`Analyzing ${rows.length} row(s) from ${file.name}…`);
+      const res = await fetch("/api/v2/admin/users/analyze", {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({ rows }),
+      });
+      const d = (await res.json()) as ({ ok?: boolean; error?: string } & Partial<AnalysisResponse>);
+      if (!res.ok || !d.ok || !d.summary || !d.rows) {
+        onNotify(d.error || "Could not analyze User Excel.");
+        return;
+      }
+      setWizardState({ fileName: file.name, analysis: { summary: d.summary, rows: d.rows } });
     } catch {
-      onNotify("Could not read Excel file.");
+      onNotify("Could not read User Excel file.");
+    } finally {
+      setAnalyzing(false);
     }
-  }
-
-  async function applyBulkImport() {
-    if (!bulkRows?.length) return;
-    const res = await fetch("/api/v2/admin/users", {
-      method: "POST",
-      headers: authHeaders,
-      body: JSON.stringify({ bulk: bulkRows }),
-    });
-    const d = (await res.json()) as {
-      ok?: boolean;
-      created?: number;
-      updated?: number;
-      errors?: string[];
-      users?: PublicUserRecord[];
-    };
-    if (!res.ok || !d.ok) {
-      onNotify("Bulk import failed.");
-      return;
-    }
-    if (d.users) setUsers(d.users);
-    setBulkRows(null);
-    onNotify(`Bulk import complete: ${d.created || 0} created, ${d.updated || 0} updated.`);
   }
 
   async function handleSaveMatrix() {
@@ -384,10 +387,15 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                   }}
                 />
                 <button type="button" className="btn-modal" onClick={handleExportExcel}>
-                  ↓ Export Excel
+                  ↓ User Excel
                 </button>
-                <button type="button" className="btn-modal" onClick={() => fileRef.current?.click()}>
-                  ↑ Bulk Upload (.xlsx)
+                <button
+                  type="button"
+                  className="btn-modal"
+                  disabled={analyzing}
+                  onClick={() => fileRef.current?.click()}
+                >
+                  {analyzing ? "Analyzing…" : "↑ Upload User Excel"}
                 </button>
                 <button
                   type="button"
@@ -406,7 +414,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
               <div style={{ padding: 24, textAlign: "center", color: "#64748b" }}>Loading users...</div>
             ) : filteredUsers.length === 0 ? (
               <div style={{ padding: 28, textAlign: "center", color: "#64748b" }}>
-                No users yet. Click <strong>+ Add User</strong> or <strong>↑ Bulk Upload (.xlsx)</strong> to import staff.
+                No users yet. Click <strong>+ Add User</strong> or <strong>↑ Upload User Excel</strong> to import staff.
               </div>
             ) : (
               <div style={{ overflowX: "auto" }}>
@@ -708,44 +716,18 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
         </div>
       )}
 
-      {/* Bulk Upload Preview Modal */}
-      {bulkRows && (
-        <div
-          className="modal-backdrop"
-          style={{ zIndex: 250 }}
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setBulkRows(null);
+      {/* Smart Bulk User Import Wizard */}
+      {wizardState && (
+        <BulkUserImportWizard
+          fileName={wizardState.fileName}
+          analysis={wizardState.analysis}
+          authHeaders={authHeaders}
+          onClose={() => setWizardState(null)}
+          onComplete={(updatedUsers, msg) => {
+            setUsers(updatedUsers);
+            onNotify(msg);
           }}
-        >
-          <div className="modal-card" style={{ maxWidth: 640, width: "calc(100vw - 24px)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", borderBottom: "1px solid #e2e8f0", fontWeight: 800 }}>
-              <span>Preview Bulk Upload ({bulkRows.length} rows)</span>
-              <button type="button" className="modal-close" onClick={() => setBulkRows(null)}>✕</button>
-            </div>
-            <div style={{ padding: "12px 16px", maxHeight: "55dvh", overflowY: "auto" }}>
-              <table className="modal-table" style={{ whiteSpace: "nowrap" }}>
-                <thead>
-                  <tr><th>Name</th><th>Mobile</th><th>Role</th><th>Branch</th><th>Active</th></tr>
-                </thead>
-                <tbody>
-                  {bulkRows.map((r, i) => (
-                    <tr key={`${r.phone}-${i}`}>
-                      <td><strong>{r.name}</strong></td>
-                      <td className="tabular">{r.phone}</td>
-                      <td>{r.role}</td>
-                      <td>{r.branch}</td>
-                      <td>{r.active ? "Yes" : "No"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div style={{ padding: "10px 16px", borderTop: "1px solid #e2e8f0", display: "flex", justifyContent: "flex-end", gap: 8 }}>
-              <button type="button" className="btn-modal" onClick={() => setBulkRows(null)}>Cancel</button>
-              <button type="button" className="btn-modal save" onClick={() => void applyBulkImport()}>Apply Bulk Import</button>
-            </div>
-          </div>
-        </div>
+        />
       )}
     </div>
   );

@@ -115,19 +115,29 @@ export async function POST(req: NextRequest) {
 
     if (Array.isArray(body.bulk)) {
       let created = 0;
-      let updated = 0;
+      let skipped = 0;
       const errors: string[] = [];
+      const existingPhones = new Set(users.map((u) => u.phone));
       for (const row of body.bulk) {
-        const res = upsertOne(users, row, caller);
+        const phone = normalizePhone10(row.phone);
+        if (existingPhones.has(phone)) {
+          // Strict policy: bulk upload NEVER overwrites existing records.
+          skipped++;
+          continue;
+        }
+        const res = upsertOne(users, { ...row, id: undefined }, caller);
         if (!res.ok) errors.push(`${row.name || row.phone || "Row"}: ${res.error}`);
-        else if (res.action === "created") created++;
-        else updated++;
+        else if (res.action === "created") {
+          created++;
+          existingPhones.add(phone);
+        }
       }
       await writeStoredUsers(users);
       return NextResponse.json({
         ok: true,
         created,
-        updated,
+        updated: 0,
+        skipped,
         errors,
         users: users.map(toPublicUser),
       });

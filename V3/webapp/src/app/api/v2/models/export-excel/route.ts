@@ -207,7 +207,7 @@ export async function GET() {
   }
 
   const buffer = await wb.xlsx.writeBuffer();
-  const fname = `Yash-Honda-Master-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const fname = "Model-Excel.xlsx";
 
   return new NextResponse(Buffer.from(buffer), {
     status: 200,

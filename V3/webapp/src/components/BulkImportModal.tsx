@@ -59,7 +59,7 @@ const NUMERIC_MODEL_FIELDS = new Set<string>([
 export function downloadMasterWorkbook(_models: ModelMasterEntry[], _accessories: AccessoryMasterEntry[]) {
   const a = document.createElement("a");
   a.href = `/api/v2/models/export-excel?t=${Date.now()}`;
-  a.download = `Yash-Honda-Master-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  a.download = "Model-Excel.xlsx";
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -396,7 +396,7 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
             onClick={() => downloadMasterWorkbook(models, accessories)}
             style={{ height: 32, padding: "0 12px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
           >
-            ↓ Download Master (.xlsx)
+            ↓ Model Excel
           </button>
           <button
             type="button"
@@ -404,7 +404,7 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
             onClick={() => fileRef.current?.click()}
             style={{ height: 32, padding: "0 12px", borderRadius: 8, border: "none", background: "#c80025", color: "#fff", fontSize: 12, fontWeight: 700, cursor: validating ? "wait" : "pointer" }}
           >
-            {validating ? "Checking with AI…" : "↑ Upload Sheet (.xlsx)"}
+            {validating ? "Checking with AI…" : "↑ Upload Model Excel"}
           </button>
           <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: "none" }} onChange={(e) => void handleFileChange(e)} />
           {fileName && <span style={{ fontSize: 11.5, color: "#475569", fontWeight: 600 }}>{fileName}</span>}
@@ -448,7 +448,7 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
           )}
           {diffs.length === 0 ? (
             <div style={{ padding: 36, textAlign: "center", fontSize: 13, color: "#64748b" }}>
-              Click <strong>↓ Download Master (.xlsx)</strong> to get all vehicles &amp; accessories with Auto-Filters enabled, edit in Excel, then click <strong>↑ Upload Sheet (.xlsx)</strong> to preview with AI checks.
+              Click <strong>↓ Model Excel</strong> to get all vehicles &amp; accessories with Auto-Filters enabled, edit in Excel, then click <strong>↑ Upload Model Excel</strong> to preview with AI checks.
             </div>
           ) : (
             <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", fontSize: 11.5 }}>
