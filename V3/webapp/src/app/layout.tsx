@@ -5,6 +5,7 @@ import { GlobalActivityBar } from "@/components/GlobalActivityBar";
 import { AppUpdateAndExtPrompt } from "@/components/AppUpdateAndExtPrompt";
 import { OfficeHoursGate } from "@/components/OfficeHoursGate";
 import { AppInputHelpers } from "@/components/AppInputHelpers";
+import { GlobalConfirmHost } from "@/components/ConfirmDialog";
 import "./globals.css";
 import "./redesign.css";
 
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <GlobalActivityBar />
         <AppUpdateAndExtPrompt />
         <AppInputHelpers />
+        <GlobalConfirmHost />
         <V2StoreProvider>
           <OfficeHoursGate>{children}</OfficeHoursGate>
         </V2StoreProvider>

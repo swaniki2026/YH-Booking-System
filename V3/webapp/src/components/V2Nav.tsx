@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { UserRole } from "@/lib/types";
 import { useV2Store } from "@/lib/v2-store";
+import { uiAlert } from "./ConfirmDialog";
 
 const FS_KEY = "yh_font_scale_v1";
 type FontScale = "s" | "m" | "l";
@@ -168,7 +169,7 @@ export function V2Rail() {
           onClick={(e) => {
             if (typeof navigator !== "undefined" && !/firefox/i.test(navigator.userAgent)) {
               e.preventDefault();
-              alert("BS Extn (.xpi) is a Firefox extension.\n\nOpen https://yhbs.swaniki.com in Mozilla Firefox and click 'Install Ext.' to install or update to v3.3.12 directly.");
+              void uiAlert("BS Extn (.xpi) is a Firefox extension. Open https://yhbs.swaniki.com in Mozilla Firefox and click 'Install Ext.' to install or update to v3.3.12 directly.", "Open in Firefox");
             }
           }}
         >

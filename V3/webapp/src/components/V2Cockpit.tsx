@@ -936,7 +936,12 @@ export function V2Cockpit() {
               boxShadow: "0 10px 28px rgba(15,23,42,0.06)",
             }}
           >
-            <div style={{ fontSize: 32, marginBottom: 8 }}>🔎</div>
+            <div style={{ width: 44, height: 44, borderRadius: 12, background: "#fde8ec", color: "#c80025", display: "grid", placeItems: "center", margin: "0 auto 10px" }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </div>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#0f172a" }}>
               Search for a Customer
             </h2>

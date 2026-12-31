@@ -2,7 +2,8 @@
 
 import React, { useRef, useState } from "react";
 import type { ApprovalsState, BookingRecord, ReceiptItem, ReceiptMode, UserRole } from "@/lib/types";
-import { formatDateDDMMYYYY, todayDDMMYYYY } from "@/lib/booking-utils";
+import { formatDateDDMMYYYY, todayDDMMYYYY, toISODate } from "@/lib/booking-utils";
+import { DatePicker } from "../DatePicker";
 import { IconDelete, IconDownload, IconUpload, IconView } from "../Icons";
 
 const fmtINR = (n: number) => `₹ ${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;
@@ -99,12 +100,11 @@ export function ReceiptsTab({
                     value={r.receiptNo ?? ""}
                     onChange={(e) => onReceiptChange(idx, { receiptNo: e.target.value })}
                   />
-                  <input
-                    className="d5-rcpt-in d5-mono"
-                    style={{ width: 92 }}
-                    placeholder="DD-MM-YYYY"
-                    value={formatDateDDMMYYYY(r.date) || todayDDMMYYYY()}
-                    onChange={(e) => onReceiptChange(idx, { date: e.target.value })}
+                  <DatePicker
+                    compact
+                    style={{ width: 98, height: 30 }}
+                    value={toISODate(r.date || todayDDMMYYYY())}
+                    onChange={(iso) => onReceiptChange(idx, { date: iso ? formatDateDDMMYYYY(iso) : "" })}
                   />
                   <select
                     className="d5-rcpt-in"

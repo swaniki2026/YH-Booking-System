@@ -11,6 +11,7 @@ import type {
 import { simplifyColourName } from "@/lib/model-master";
 import { ModelEditModal, computeModelTotals } from "@/components/ModelEditModal";
 import { BulkImportModal, downloadMasterWorkbook } from "@/components/BulkImportModal";
+import { uiConfirm } from "@/components/ConfirmDialog";
 
 type SubTab = "models" | "colours" | "groups" | "accessories";
 type DivisionFilter = "All" | "RedWing" | "BigWing" | "EV";
@@ -197,14 +198,14 @@ export function ModelMasterConsole({
     setEditing({ model: copy, isNew: true });
   }
 
-  function handleDeleteModel(m: ModelMasterEntry) {
-    if (!window.confirm(`Delete model "${m.name}" (${m.code}) from Model Master?`)) return;
+  async function handleDeleteModel(m: ModelMasterEntry) {
+    if (!(await uiConfirm(`Delete model "${m.name}" (${m.code}) from Model Master?`, { confirmLabel: "Delete" }))) return;
     deleteModel(m.code);
     onNotify(`Deleted model: ${m.code} (${m.name})`);
   }
 
-  function handleSimplifyAllModels() {
-    if (!window.confirm("Convert long Honda colour names on all models to simple names (Black, White, Grey, Red, Blue, etc.)?")) {
+  async function handleSimplifyAllModels() {
+    if (!(await uiConfirm("Convert long Honda colour names on all models to simple names (Black, White, Grey, Red, Blue, etc.)?", { title: "Simplify Colours", confirmLabel: "Convert All", danger: false }))) {
       return;
     }
     let updatedCount = 0;
@@ -797,8 +798,8 @@ export function ModelMasterConsole({
                             type="button"
                             className="btn-modal"
                             style={{ height: 26, fontSize: 11.5, padding: "0 7px", color: "#B91C1C" }}
-                            onClick={() => {
-                              if (!window.confirm(`Delete colour "${c.name}"?`)) return;
+                            onClick={async () => {
+                              if (!(await uiConfirm(`Delete colour "${c.name}"?`, { confirmLabel: "Delete" }))) return;
                               deleteColour(c.code);
                               onNotify(`Deleted colour: ${c.name}`);
                             }}
@@ -856,8 +857,8 @@ export function ModelMasterConsole({
                             type="button"
                             className="btn-modal"
                             style={{ height: 26, fontSize: 11.5, padding: "0 7px", color: "#B91C1C" }}
-                            onClick={() => {
-                              if (!window.confirm(`Delete model group "${g.name}"?`)) return;
+                            onClick={async () => {
+                              if (!(await uiConfirm(`Delete model group "${g.name}"?`, { confirmLabel: "Delete" }))) return;
                               deleteModelGroup(g.code);
                               onNotify(`Deleted model group: ${g.name}`);
                             }}
@@ -992,8 +993,8 @@ export function ModelMasterConsole({
                           type="button"
                           className="btn-modal"
                           style={{ height: 26, fontSize: 11.5, padding: "0 7px", color: "#B91C1C" }}
-                          onClick={() => {
-                            if (!window.confirm(`Delete accessory "${a.name}"?`)) return;
+                          onClick={async () => {
+                            if (!(await uiConfirm(`Delete accessory "${a.name}"?`, { confirmLabel: "Delete" }))) return;
                             deleteAccessoryMaster(a.id);
                             onNotify(`Deleted accessory: ${a.name}`);
                           }}

@@ -2,7 +2,8 @@
 
 import React from "react";
 import type { BookingRecord, BookingType, PassingTick } from "@/lib/types";
-import { todayDDMMYYYY } from "@/lib/booking-utils";
+import { formatDateDDMMYYYY, todayDDMMYYYY, toISODate } from "@/lib/booking-utils";
+import { DatePicker } from "../DatePicker";
 import { IconView } from "../Icons";
 
 interface CustomerDetailsTabProps {
@@ -48,10 +49,10 @@ export function CustomerDetailsTab({
         <div className="d5-inline-row">
           <label className="d5-hd-field">
             <span>Date</span>
-            <input
-              value={booking.bookingDate || todayDDMMYYYY()}
-              placeholder="DD-MM-YYYY"
-              onChange={(e) => onPatch({ bookingDate: e.target.value })}
+            <DatePicker
+              compact
+              value={toISODate(booking.bookingDate || todayDDMMYYYY())}
+              onChange={(iso) => onPatch({ bookingDate: iso ? formatDateDDMMYYYY(iso) : "" })}
             />
           </label>
           <label className="d5-hd-field">

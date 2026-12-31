@@ -10,6 +10,7 @@ import {
   type RolePermissionRow,
 } from "@/lib/access-control";
 import { IconView } from "@/components/Icons";
+import { uiConfirm } from "@/components/ConfirmDialog";
 
 interface AdminAccessConsoleProps {
   currentRole: string;
@@ -177,7 +178,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
   }
 
   async function handleDelete(u: PublicUserRecord) {
-    if (!window.confirm(`Permanently delete "${u.name}" (${u.phone})?`)) return;
+    if (!(await uiConfirm(`Permanently delete "${u.name}" (${u.phone})?`, { title: "Delete User", confirmLabel: "Delete User" }))) return;
     const res = await fetch(`/api/v2/admin/users?id=${encodeURIComponent(u.id)}`, {
       method: "DELETE",
       headers: authHeaders,

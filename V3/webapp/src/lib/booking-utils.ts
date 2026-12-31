@@ -20,6 +20,15 @@ export function formatDateDDMMYYYY(raw?: string | null): string {
   return s;
 }
 
+export function toISODate(raw?: string | null): string {
+  const s = (raw || "").trim();
+  if (!s) return "";
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const dmy = s.match(/^(\d{2})-(\d{2})-(\d{4})/);
+  if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+  return "";
+}
+
 export function isCashBooking(financier?: string | null): boolean {
   const f = (financier || "").trim().toLowerCase();
   return !f || f === "cash" || f === "self" || f === "cash / self" || f === "na" || f === "none";

@@ -373,9 +373,15 @@ export function ModelDetailsTab({
       {/* Conditional Waiting Period Banner — ONLY shown when vehicle has waiting days > 0 */}
       {waitDays > 0 && (
         <div className="d5-wait-card">
-          <div>
-            ⏳ <strong>Waiting Period:</strong> {waitDays} days · Tentative Delivery:{" "}
-            <strong className="d5-mono">{booking.tentativeDeliveryDate || computeTentativeDate(waitDays)}</strong>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>
+              <strong>Waiting Period:</strong> {waitDays} days · Tentative Delivery:{" "}
+              <strong className="d5-mono">{booking.tentativeDeliveryDate || computeTentativeDate(waitDays)}</strong>
+            </span>
           </div>
           <label>
             <input

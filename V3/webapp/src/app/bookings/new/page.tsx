@@ -9,6 +9,7 @@ import { calcTentativeDeliveryDate } from "@/lib/ui-helpers";
 import { checkBookingDuplicates } from "@/lib/duplicate-check";
 import type { BookingRecord, BookingType, RtoPassingType } from "@/lib/types";
 import { useV2Store } from "@/lib/v2-store";
+import { uiAlert } from "@/components/ConfirmDialog";
 
 const fmtINR = (n: number) => `₹${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;
 
@@ -181,7 +182,7 @@ export default function NewBookingPage() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedModel) {
-      alert("Please search and select a bike model first.");
+      void uiAlert("Please search and select a bike model first.", "Select a Model");
       return;
     }
     if (waitDays > 0 && !waitConfirmed) {

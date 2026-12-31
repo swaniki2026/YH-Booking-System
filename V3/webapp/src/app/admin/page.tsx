@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { V2PageShell } from "@/components/V2Nav";
 import { ModelMasterConsole } from "@/components/ModelMasterConsole";
 import { AdminAccessConsole } from "@/components/AdminAccessConsole";
+import { uiConfirm } from "@/components/ConfirmDialog";
 import { WhatsAppStatusBadge } from "@/components/WhatsAppStatusBadge";
 import type { BranchEntry, FinancierEntry, UserRole } from "@/lib/types";
 import { DEFAULT_ADMIN_SETTINGS, fillWhatsAppTemplate, type AdminSettings } from "@/lib/admin-settings";
@@ -160,7 +161,7 @@ export default function AdminConsolePage() {
   }
 
   async function clearWaLog() {
-    if (!window.confirm("Clear the WhatsApp send log? This cannot be undone.")) return;
+    if (!(await uiConfirm("Clear the WhatsApp send log? This cannot be undone.", { title: "Clear Log", confirmLabel: "Clear Log" }))) return;
     try {
       await fetch("/api/v2/whatsapp/log", { method: "DELETE" });
       await loadWaLog();
@@ -483,8 +484,8 @@ export default function AdminConsolePage() {
                         type="button"
                         className="btn-modal"
                         style={{ height: 28, fontSize: 12, padding: "0 10px", color: "#B91C1C" }}
-                        onClick={() => {
-                          if (!window.confirm(`Delete finance provider "${f.name}"?`)) return;
+                        onClick={async () => {
+                          if (!(await uiConfirm(`Delete finance provider "${f.name}"?`, { confirmLabel: "Delete" }))) return;
                           deleteFinancier(f.code);
                           showNotice(`Deleted finance provider: ${f.name}`);
                         }}
@@ -567,8 +568,8 @@ export default function AdminConsolePage() {
                         type="button"
                         className="btn-modal"
                         style={{ height: 28, fontSize: 12, padding: "0 10px", color: "#b91c1c", borderColor: "#fca5a5" }}
-                        onClick={() => {
-                          if (!confirm(`Delete branch "${br.name}"?`)) return;
+                        onClick={async () => {
+                          if (!(await uiConfirm(`Delete branch "${br.name}"?`, { confirmLabel: "Delete" }))) return;
                           deleteBranch(br.code);
                           showNotice(`Deleted branch: ${br.name}`);
                         }}

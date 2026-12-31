@@ -5,6 +5,7 @@ import type { BookingRecord, RtoPassingType } from "@/lib/types";
 import { MODEL_MASTER, findModelMaster } from "@/lib/model-master";
 import { useV2Store } from "@/lib/v2-store";
 import { IconClose, IconDelete, IconUpload, IconView } from "./Icons";
+import { DatePicker } from "./DatePicker";
 
 export type ModalType = "customer" | "vehicle" | "payment" | "approvals" | null;
 
@@ -100,7 +101,10 @@ export function DrillDownModal({ type, customer, onClose, onSave, onReceiptActio
               </div>
               <div className="form-field">
                 <label className="form-label">Booking Date</label>
-                <input type="date" className="form-input tabular" value={draft.bookingDate} onChange={(e) => setDraft({ ...draft, bookingDate: e.target.value })} />
+                <DatePicker
+                  value={draft.bookingDate}
+                  onChange={(val) => setDraft({ ...draft, bookingDate: val })}
+                />
               </div>
               <div className="form-field">
                 <label className="form-label">Branch</label>
@@ -456,23 +460,19 @@ export function DrillDownModal({ type, customer, onClose, onSave, onReceiptActio
               </div>
               <div className="form-field">
                 <label className="form-label">HSRP Order Date</label>
-                <input
-                  type="date"
-                  className="form-input tabular"
+                <DatePicker
                   value={draft.approvals.hsrpOrderDate}
-                  onChange={(e) =>
-                    setDraft({ ...draft, approvals: { ...draft.approvals, hsrpOrderDate: e.target.value } })
+                  onChange={(val) =>
+                    setDraft({ ...draft, approvals: { ...draft.approvals, hsrpOrderDate: val } })
                   }
                 />
               </div>
               <div className="form-field">
                 <label className="form-label">HSRP Received Date</label>
-                <input
-                  type="date"
-                  className="form-input tabular"
+                <DatePicker
                   value={draft.approvals.hsrpRecdDate}
-                  onChange={(e) =>
-                    setDraft({ ...draft, approvals: { ...draft.approvals, hsrpRecdDate: e.target.value } })
+                  onChange={(val) =>
+                    setDraft({ ...draft, approvals: { ...draft.approvals, hsrpRecdDate: val } })
                   }
                 />
               </div>

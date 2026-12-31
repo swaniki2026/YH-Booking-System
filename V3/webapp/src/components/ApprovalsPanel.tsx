@@ -3,6 +3,7 @@
 import React from "react";
 import type { ApprovalsState, UserRole } from "@/lib/types";
 import { IconCheck, IconClock, IconLock } from "./Icons";
+import { DatePicker } from "./DatePicker";
 
 interface Props {
   approvals: ApprovalsState;
@@ -156,12 +157,10 @@ export function ApprovalsPanel({ approvals: a, role, onUpdate, onToast }: Props)
               {a.hsrpOrdered ? <IconCheck /> : <IconClock />}
               <span>{a.hsrpOrdered ? "Ordered" : "Pending"}</span>
             </button>
-            <input
-              type="date"
-              className="ctrl-input tabular"
+            <DatePicker
+              compact
               value={a.hsrpOrderDate}
-              onChange={(e) => onUpdate({ hsrpOrderDate: e.target.value }, "HSRP order date updated")}
-              title="Default Date"
+              onChange={(val) => onUpdate({ hsrpOrderDate: val }, "HSRP order date updated")}
             />
           </div>
         </div>
@@ -169,18 +168,16 @@ export function ApprovalsPanel({ approvals: a, role, onUpdate, onToast }: Props)
         <div className="ctrl-row">
           <span className="ctrl-label">HSRP Recd</span>
           <div className="ctrl-right">
-            <input
-              type="date"
-              className="ctrl-input tabular"
+            <DatePicker
+              compact
               value={a.hsrpRecdDate}
-              onChange={(e) => {
+              onChange={(val) => {
                 if (!a.accountsOk) {
                   onToast("Blocked: Accounts 'OK for Passing' is mandatory before HSRP Recd!");
                   return;
                 }
-                onUpdate({ hsrpRecdDate: e.target.value }, "HSRP received date updated");
+                onUpdate({ hsrpRecdDate: val }, "HSRP received date updated");
               }}
-              title="Recd Date"
             />
             <span className="status-pill locked">Fixed Pic in Vault</span>
           </div>
