@@ -74,10 +74,10 @@ export function DuplicatePhoneModal({
               </svg>
             </div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 900, color: "#991b1b" }}>
+              <div style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 900, color: "#991b1b" }}>
                 Mobile Number Already Exists in System
               </div>
-              <div style={{ fontSize: 12, color: "#7f1d1d", marginTop: 1 }}>
+              <div style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#7f1d1d", marginTop: 1 }}>
                 <strong>{phone}</strong> is already linked to{" "}
                 <strong>
                   {matches.length} existing booking{matches.length > 1 ? "s" : ""}
@@ -108,8 +108,8 @@ export function DuplicatePhoneModal({
               {/* Top Row: Customer Name + Highlighted Model & Variant */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
                 <div>
-                  <div style={{ fontSize: 14.5, fontWeight: 900, color: "#0f172a" }}>{m.name}</div>
-                  <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 1 }}>
+                  <div style={{ fontSize: "calc(14.5px * var(--yh-scale))", fontWeight: 900, color: "#0f172a" }}>{m.name}</div>
+                  <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#64748b", marginTop: 1 }}>
                     Booking: <strong style={{ color: "#334155" }}>{m.bookingNo}</strong>
                     {m.bookingDate ? ` · Date: ${m.bookingDate}` : ""}
                   </div>
@@ -126,10 +126,10 @@ export function DuplicatePhoneModal({
                     boxShadow: "0 2px 8px rgba(200,0,37,0.22)",
                   }}
                 >
-                  <div style={{ fontSize: 9.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6, opacity: 0.88 }}>
+                  <div style={{ fontSize: "calc(9.5px * var(--yh-scale))", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6, opacity: 0.88 }}>
                     Previous Model / Variant
                   </div>
-                  <div style={{ fontSize: 14, fontWeight: 900, lineHeight: 1.2 }}>
+                  <div style={{ fontSize: "calc(14px * var(--yh-scale))", fontWeight: 900, lineHeight: 1.2 }}>
                     {m.model}
                     {m.variant ? ` · ${m.variant}` : ""}
                   </div>
@@ -146,23 +146,23 @@ export function DuplicatePhoneModal({
                   borderRadius: 8,
                   background: "#f8fafc",
                   border: "1px solid #e2e8f0",
-                  fontSize: 12,
+                  fontSize: "calc(12px * var(--yh-scale))",
                 }}
               >
                 <div>
-                  <span style={{ display: "block", fontSize: 10, fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>
+                  <span style={{ display: "block", fontSize: "calc(10px * var(--yh-scale))", fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>
                     Phone Number
                   </span>
                   <strong className="tabular" style={{ color: "#0f172a" }}>{m.phone}</strong>
                 </div>
                 <div>
-                  <span style={{ display: "block", fontSize: 10, fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>
+                  <span style={{ display: "block", fontSize: "calc(10px * var(--yh-scale))", fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>
                     Email Address
                   </span>
                   <strong style={{ color: "#0f172a" }}>{m.email || "—"}</strong>
                 </div>
                 <div>
-                  <span style={{ display: "block", fontSize: 10, fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>
+                  <span style={{ display: "block", fontSize: "calc(10px * var(--yh-scale))", fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>
                     Colour / Branch
                   </span>
                   <strong style={{ color: "#0f172a" }}>
@@ -172,7 +172,7 @@ export function DuplicatePhoneModal({
                 </div>
                 {m.salesExec && (
                   <div>
-                    <span style={{ display: "block", fontSize: 10, fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>
+                    <span style={{ display: "block", fontSize: "calc(10px * var(--yh-scale))", fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>
                       Sales Exec
                     </span>
                     <strong style={{ color: "#0f172a" }}>{m.salesExec}</strong>
@@ -184,7 +184,7 @@ export function DuplicatePhoneModal({
                 <button
                   type="button"
                   className="btn-modal"
-                  style={{ height: 28, fontSize: 11.5, padding: "0 11px" }}
+                  style={{ height: 28, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 11px" }}
                   onClick={() => onOpenExisting(m.bookingNo)}
                 >
                   Open Existing Booking ({m.bookingNo}) →
@@ -204,7 +204,7 @@ export function DuplicatePhoneModal({
               background: confirmed ? "#f0fdf4" : "#fffbeb",
               border: `1.5px solid ${confirmed ? "#86efac" : "#fcd34d"}`,
               cursor: "pointer",
-              fontSize: 12.5,
+              fontSize: "calc(12.5px * var(--yh-scale))",
               color: "#0f172a",
             }}
           >

@@ -85,7 +85,7 @@ export function AccessoryPickerModal({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-            <strong style={{ fontSize: 15, color: "#0f172a" }}>
+            <strong style={{ fontSize: "calc(15px * var(--yh-scale))", color: "#0f172a" }}>
               {kind === "std" ? "Select Standard Accessories" : "Select Optional Accessories"}
             </strong>
             <span className="d5-tag ok">{selectedCnt} / {filtered.length} selected</span>
@@ -111,7 +111,7 @@ export function AccessoryPickerModal({
           }}
         >
           {filtered.length === 0 ? (
-            <div style={{ color: "#64748b", fontSize: 13, textAlign: "center", padding: 24 }}>
+            <div style={{ color: "#64748b", fontSize: "calc(13px * var(--yh-scale))", textAlign: "center", padding: 24 }}>
               No {kind === "std" ? "standard" : "optional"} accessories mapped for this model.
             </div>
           ) : (
@@ -134,7 +134,7 @@ export function AccessoryPickerModal({
                     borderRadius: 9,
                     border: `1.5px solid ${a.checked ? "#86efac" : "#e2e8f0"}`,
                     background: a.checked ? "#f0fdf4" : "#ffffff",
-                    fontSize: 12.5,
+                    fontSize: "calc(12.5px * var(--yh-scale))",
                     minHeight: 38,
                   }}
                 >
@@ -168,7 +168,7 @@ export function AccessoryPickerModal({
                         display: "inline-flex",
                         alignItems: "center",
                         gap: 3,
-                        fontSize: 10.5,
+                        fontSize: "calc(10.5px * var(--yh-scale))",
                         fontWeight: 800,
                         color: "#b45309",
                         cursor: "pointer",
@@ -197,7 +197,7 @@ export function AccessoryPickerModal({
                         opacity: a.foc ? 0.6 : 1,
                       }}
                     >
-                      <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b" }}>₹</span>
+                      <span style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, color: "#64748b" }}>₹</span>
                       <input
                         type="number"
                         min={0}
@@ -217,7 +217,7 @@ export function AccessoryPickerModal({
                           outline: "none",
                           background: "transparent",
                           fontWeight: 700,
-                          fontSize: 12,
+                          fontSize: "calc(12px * var(--yh-scale))",
                           textAlign: "right",
                           textDecoration: a.foc ? "line-through" : "none",
                           color: a.foc ? "#94a3b8" : "#0f172a",
@@ -244,7 +244,7 @@ export function AccessoryPickerModal({
             flexShrink: 0,
           }}
         >
-          <strong className="d5-mono" style={{ fontSize: 13.5, color: "#0f172a" }}>
+          <strong className="d5-mono" style={{ fontSize: "calc(13.5px * var(--yh-scale))", color: "#0f172a" }}>
             Selected Total: {fmtINR(selectedSum)}
           </strong>
           <button type="button" className="d5-btn-red" onClick={onClose}>

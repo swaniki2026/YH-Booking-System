@@ -223,7 +223,7 @@ export default function BookingsDirectoryPage() {
               border: "1px solid #f3a6b4",
               background: "#fff1f3",
               color: "#c80025",
-              fontSize: 11.5,
+              fontSize: "calc(11.5px * var(--yh-scale))",
               fontWeight: 600,
               cursor: "pointer",
             }}
@@ -232,7 +232,7 @@ export default function BookingsDirectoryPage() {
           </button>
         )}
 
-        <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--yh-muted)", whiteSpace: "nowrap" }}>
+        <span style={{ marginLeft: "auto", fontSize: "calc(12px * var(--yh-scale))", color: "var(--yh-muted)", whiteSpace: "nowrap" }}>
           Showing <strong>{filtered.length}</strong> of {allBookings.length}
         </span>
       </div>
@@ -248,7 +248,7 @@ export default function BookingsDirectoryPage() {
           }}
         >
           <strong style={{ fontSize: "calc(13.5px * var(--yh-scale))" }}>All Bookings</strong>
-          <span style={{ fontSize: 11.5, color: "var(--yh-muted)" }}>Click any row to open Cockpit</span>
+          <span style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "var(--yh-muted)" }}>Click any row to open Cockpit</span>
         </div>
 
         <div style={{ overflowX: "auto" }}>

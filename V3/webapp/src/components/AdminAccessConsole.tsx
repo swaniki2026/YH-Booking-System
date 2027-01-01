@@ -364,8 +364,8 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
               { label: "Default PW", val: defaultPwCount, color: "#92400e" },
             ].map((k) => (
               <div key={k.label} className="v2-card" style={{ padding: "9px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: 10.5, fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>{k.label}</span>
-                <strong style={{ fontSize: 20, color: k.color }}>{k.val}</strong>
+                <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>{k.label}</span>
+                <strong style={{ fontSize: "calc(20px * var(--yh-scale))", color: k.color }}>{k.val}</strong>
               </div>
             ))}
           </div>
@@ -377,7 +377,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                 placeholder="Search name, mobile, role, branch..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                style={{ height: 30, width: 240, border: "1.5px solid #cbd5e1", borderRadius: 8, padding: "0 10px", fontSize: 12.5 }}
+                style={{ height: 30, width: 240, border: "1.5px solid #cbd5e1", borderRadius: 8, padding: "0 10px", fontSize: "calc(12.5px * var(--yh-scale))" }}
               />
               <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
                 <input
@@ -445,13 +445,13 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                           <td><strong>{u.name}</strong></td>
                           <td className="tabular">{u.phone}</td>
                           <td>
-                            <span style={{ fontSize: 10.5, fontWeight: 800, padding: "2px 8px", borderRadius: 99, ...roleBadgeStyle(u.role) }}>
+                            <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 800, padding: "2px 8px", borderRadius: 99, ...roleBadgeStyle(u.role) }}>
                               {u.role}
                             </span>
                             {u.extras?.length > 0 && (
                               <span
                                 title={u.extras.join(", ")}
-                                style={{ marginLeft: 5, fontSize: 10, fontWeight: 800, padding: "2px 7px", borderRadius: 99, background: "#fef3c7", color: "#92400e" }}
+                                style={{ marginLeft: 5, fontSize: "calc(10px * var(--yh-scale))", fontWeight: 800, padding: "2px 7px", borderRadius: 99, background: "#fef3c7", color: "#92400e" }}
                               >
                                 +{u.extras.length} extra
                               </span>
@@ -463,7 +463,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                                 <span
                                   key={loc}
                                   style={{
-                                    fontSize: 10,
+                                    fontSize: "calc(10px * var(--yh-scale))",
                                     fontWeight: 600,
                                     padding: "2px 7px",
                                     borderRadius: 99,
@@ -490,7 +490,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                               ))}
                             </div>
                             {u.department && (
-                              <div style={{ fontSize: 10.5, color: "#64748b", fontWeight: 500, marginTop: 2 }}>{u.department}</div>
+                              <div style={{ fontSize: "calc(10.5px * var(--yh-scale))", color: "#64748b", fontWeight: 500, marginTop: 2 }}>{u.department}</div>
                             )}
                           </td>
                           <td>
@@ -510,7 +510,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                                 </button>
                               </div>
                             ) : (
-                              <span style={{ fontSize: 10.5, fontWeight: 700, padding: "2px 8px", borderRadius: 99, background: "#f1f5f9", color: "#64748b" }}>
+                              <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 700, padding: "2px 8px", borderRadius: 99, background: "#f1f5f9", color: "#64748b" }}>
                                 🔒 Hidden
                               </span>
                             )}
@@ -530,7 +530,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                                 <button
                                   type="button"
                                   className="btn-modal"
-                                  style={{ height: 26, fontSize: 11, padding: "0 8px" }}
+                                  style={{ height: 26, fontSize: "calc(11px * var(--yh-scale))", padding: "0 8px" }}
                                   onClick={() => {
                                     setResetTarget(u);
                                     setCustomPw("");
@@ -542,7 +542,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                               <button
                                 type="button"
                                 className="btn-modal"
-                                style={{ height: 26, fontSize: 11, padding: "0 8px" }}
+                                style={{ height: 26, fontSize: "calc(11px * var(--yh-scale))", padding: "0 8px" }}
                                 onClick={() => {
                                   setDraft({
                                     id: u.id,
@@ -565,7 +565,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                                 <button
                                   type="button"
                                   className="btn-modal"
-                                  style={{ height: 26, fontSize: 11, padding: "0 7px", color: "#b91c1c" }}
+                                  style={{ height: 26, fontSize: "calc(11px * var(--yh-scale))", padding: "0 7px", color: "#b91c1c" }}
                                   onClick={() => void handleDelete(u)}
                                 >
                                   Del
@@ -585,7 +585,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
       ) : (
         <div className="v2-card" style={{ padding: 0, overflow: "hidden" }}>
           <div style={{ padding: "10px 14px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <strong style={{ fontSize: 13.5 }}>Base Role Access Matrix</strong>
+            <strong style={{ fontSize: "calc(13.5px * var(--yh-scale))" }}>Base Role Access Matrix</strong>
             <button type="button" className="btn-modal save" onClick={() => void handleSaveMatrix()}>
               Save Role Permissions
             </button>
@@ -621,7 +621,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                               minWidth: 54,
                               height: 24,
                               borderRadius: 99,
-                              fontSize: 11,
+                              fontSize: "calc(11px * var(--yh-scale))",
                               fontWeight: 800,
                               cursor: "pointer",
                               border: `1px solid ${on ? "#86efac" : "#cbd5e1"}`,
@@ -658,22 +658,22 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
             </div>
             <div style={{ padding: "14px 16px", display: "grid", gap: 10 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700 }}>
+                <label style={{ display: "grid", gap: 4, fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 700 }}>
                   Full Name *
                   <input required value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} style={{ height: 34, border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 10px" }} />
                 </label>
-                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700 }}>
+                <label style={{ display: "grid", gap: 4, fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 700 }}>
                   10-Digit Mobile (Login ID) *
                   <input required maxLength={10} value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })} style={{ height: 34, border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 10px" }} />
                 </label>
-                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700 }}>
+                <label style={{ display: "grid", gap: 4, fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 700 }}>
                   Base Role *
                   <select value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value as AppRole })} style={{ height: 34, border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 8px" }}>
                     {VISIBLE_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                   </select>
                 </label>
                 <div style={{ gridColumn: "1 / -1", display: "grid", gap: 6 }}>
-                  <div style={{ fontSize: 11.5, fontWeight: 700 }}>
+                  <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 700 }}>
                     Assigned Locations (All, 1, or multiple) *
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -692,7 +692,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                             borderRadius: 8,
                             border: `1px solid ${checked ? "#c80025" : "#cbd5e1"}`,
                             background: checked ? "#fff1f3" : "#ffffff",
-                            fontSize: 12,
+                            fontSize: "calc(12px * var(--yh-scale))",
                             fontWeight: checked ? 600 : 500,
                             color: checked ? "#c80025" : "#334155",
                             cursor: "pointer",
@@ -722,7 +722,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                 </div>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700 }}>
+                <label style={{ display: "grid", gap: 4, fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 700 }}>
                   Department (pick or type)
                   <input
                     list="yh-dept-list"
@@ -737,21 +737,21 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                     ))}
                   </datalist>
                 </label>
-                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700 }}>
+                <label style={{ display: "grid", gap: 4, fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 700 }}>
                   Email (Optional)
                   <input type="email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} style={{ height: 34, border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 10px" }} />
                 </label>
               </div>
 
               <div>
-                <div style={{ fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", marginBottom: 6 }}>
+                <div style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 800, color: "#64748b", textTransform: "uppercase", marginBottom: 6 }}>
                   Optional Extra Duties (Add-On Permissions)
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6 }}>
                   {EXTRA_DUTIES.map((duty) => {
                     const checked = draft.extras.includes(duty);
                     return (
-                      <label key={duty} style={{ display: "flex", alignItems: "center", gap: 7, padding: "6px 9px", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+                      <label key={duty} style={{ display: "flex", alignItems: "center", gap: 7, padding: "6px 9px", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: "calc(12px * var(--yh-scale))", fontWeight: 600, cursor: "pointer" }}>
                         <input
                           type="checkbox"
                           checked={checked}
@@ -797,7 +797,7 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
               <button type="button" className="btn-modal save" style={{ height: 36 }} onClick={() => void handleResetPw("default")}>
                 ↺ Reset to Default Mobile ({resetTarget.phone})
               </button>
-              <div style={{ textAlign: "center", fontSize: 11, color: "#64748b" }}>— OR set a custom password —</div>
+              <div style={{ textAlign: "center", fontSize: "calc(11px * var(--yh-scale))", color: "#64748b" }}>— OR set a custom password —</div>
               <input
                 type="text"
                 placeholder="Enter custom password (min 4 chars)"

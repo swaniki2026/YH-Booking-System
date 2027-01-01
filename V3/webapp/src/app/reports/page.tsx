@@ -66,7 +66,7 @@ export default function ReportsPage() {
       </div>
 
       <div className="v2-card" style={{ marginBottom: 14 }}>
-        <h2 style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>Location-Wise Performance Matrix</h2>
+        <h2 style={{ fontSize: "calc(14px * var(--yh-scale))", fontWeight: 600, marginBottom: 10 }}>Location-Wise Performance Matrix</h2>
         <table className="modal-table">
           <thead>
             <tr>
@@ -111,7 +111,7 @@ export default function ReportsPage() {
       </div>
 
       <div className="v2-card">
-        <h2 style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>Booking-Wise Financial &amp; Gate Summary</h2>
+        <h2 style={{ fontSize: "calc(14px * var(--yh-scale))", fontWeight: 600, marginBottom: 10 }}>Booking-Wise Financial &amp; Gate Summary</h2>
         <table className="modal-table">
           <thead>
             <tr>

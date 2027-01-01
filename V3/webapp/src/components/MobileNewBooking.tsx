@@ -40,7 +40,7 @@ const cardStyle: React.CSSProperties = {
 };
 
 const lblStyle: React.CSSProperties = {
-  fontSize: 10.5,
+  fontSize: "calc(10.5px * var(--yh-scale))",
   fontWeight: 600,
   color: "#475569",
   display: "flex",
@@ -54,7 +54,7 @@ const numBadgeStyle: React.CSSProperties = {
   borderRadius: 5,
   background: "#f1f5f9",
   color: "#64748b",
-  fontSize: 9.5,
+  fontSize: "calc(9.5px * var(--yh-scale))",
   display: "inline-grid",
   placeItems: "center",
   fontWeight: 600,
@@ -68,7 +68,7 @@ const baseInpStyle: React.CSSProperties = {
   borderRadius: 8,
   padding: "0 9px",
   fontFamily: "var(--yh-font)",
-  fontSize: 12.5,
+  fontSize: "calc(12.5px * var(--yh-scale))",
   fontWeight: 500,
   color: "#0f172a",
   background: "#ffffff",
@@ -404,23 +404,23 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
     <div style={{ height: "100dvh", overflowY: "auto", background: "#eef2f6", display: "flex", flexDirection: "column", fontFamily: "var(--yh-font)" }}>
       {step < 3 && (
         <header style={{ background: "linear-gradient(135deg, #a6001f 0%, #c80025 100%)", color: "#fff", padding: "12px 14px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11.5, fontWeight: 500, opacity: 0.94 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 500, opacity: 0.94 }}>
             <button
               type="button"
               onClick={() => (step === 1 ? onCancel() : setStep(1))}
-              style={{ background: "transparent", border: "none", color: "#fff", fontSize: 12, fontWeight: 500, cursor: "pointer", padding: 0 }}
+              style={{ background: "transparent", border: "none", color: "#fff", fontSize: "calc(12px * var(--yh-scale))", fontWeight: 500, cursor: "pointer", padding: 0 }}
             >
               ← {step === 1 ? "Back" : "Customer"}
             </button>
             <span>STEP {step} OF 2</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginTop: 4 }}>
-            <span style={{ fontSize: 17, fontWeight: 600 }}>
+            <span style={{ fontSize: "calc(17px * var(--yh-scale))", fontWeight: 600 }}>
               {step === 1 ? "Customer Details" : "Model & Accessories"}
             </span>
             <span
               style={{
-                fontSize: 10,
+                fontSize: "calc(10px * var(--yh-scale))",
                 fontWeight: 600,
                 padding: "2px 8px",
                 borderRadius: 99,
@@ -544,7 +544,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
               </div>
             </div>
 
-            {err && <div style={{ fontSize: 12, color: "#b91c1c", fontWeight: 600 }}>{err}</div>}
+            {err && <div style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#b91c1c", fontWeight: 600 }}>{err}</div>}
 
             <button
               type="button"
@@ -552,7 +552,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
                 setErr("");
                 setStep(2);
               }}
-              style={{ width: "100%", height: 44, borderRadius: 10, border: "none", background: "#c80025", color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}
+              style={{ width: "100%", height: 44, borderRadius: 10, border: "none", background: "#c80025", color: "#fff", fontSize: "calc(14px * var(--yh-scale))", fontWeight: 600, cursor: "pointer" }}
             >
               Next: Model &amp; Accessories →
             </button>
@@ -579,7 +579,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
                     alignItems: "center",
                     padding: "0 10px",
                     borderRadius: 8,
-                    fontSize: 11,
+                    fontSize: "calc(11px * var(--yh-scale))",
                     fontWeight: 600,
                     background: isBigWingModel ? "#eff6ff" : "#fff1f3",
                     color: isBigWingModel ? "#1d4ed8" : "#c80025",
@@ -614,7 +614,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
                           background: sel ? "#fff1f3" : "#fff",
                           display: "flex",
                           justifyContent: "space-between",
-                          fontSize: 12.5,
+                          fontSize: "calc(12.5px * var(--yh-scale))",
                           cursor: "pointer",
                         }}
                       >
@@ -652,7 +652,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
                     onChange={(e) => setChassisNo(e.target.value.toUpperCase())}
                   />
                   {vehDup.chassisConflict && (
-                    <span style={{ fontSize: 10.5, color: "#b91c1c" }}>Dup: {vehDup.chassisConflict.bookingNo}</span>
+                    <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", color: "#b91c1c" }}>Dup: {vehDup.chassisConflict.bookingNo}</span>
                   )}
                 </div>
                 <div style={{ display: "grid", gap: 3 }}>
@@ -664,7 +664,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
                     onChange={(e) => setEngineNo(e.target.value.toUpperCase())}
                   />
                   {vehDup.engineConflict && (
-                    <span style={{ fontSize: 10.5, color: "#b91c1c" }}>Dup: {vehDup.engineConflict.bookingNo}</span>
+                    <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", color: "#b91c1c" }}>Dup: {vehDup.engineConflict.bookingNo}</span>
                   )}
                 </div>
               </div>
@@ -679,14 +679,14 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
                     setPayMode("cash");
                     setFinancier("");
                   }}
-                  style={{ border: "none", background: payMode === "cash" ? "#0f172a" : "#fff", color: payMode === "cash" ? "#fff" : "#334155", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+                  style={{ border: "none", background: payMode === "cash" ? "#0f172a" : "#fff", color: payMode === "cash" ? "#fff" : "#334155", fontSize: "calc(12px * var(--yh-scale))", fontWeight: 600, cursor: "pointer" }}
                 >
                   Cash
                 </button>
                 <button
                   type="button"
                   onClick={() => setPayMode("finance")}
-                  style={{ border: "none", background: payMode === "finance" ? "#0f172a" : "#fff", color: payMode === "finance" ? "#fff" : "#334155", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+                  style={{ border: "none", background: payMode === "finance" ? "#0f172a" : "#fff", color: payMode === "finance" ? "#fff" : "#334155", fontSize: "calc(12px * var(--yh-scale))", fontWeight: 600, cursor: "pointer" }}
                 >
                   Finance
                 </button>
@@ -715,7 +715,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
               <button
                 type="button"
                 onClick={() => setAccModal("std")}
-                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 10px", borderRadius: 9, border: "1px solid #f3a6b4", background: "#fff5f6", color: "#c80025", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 10px", borderRadius: 9, border: "1px solid #f3a6b4", background: "#fff5f6", color: "#c80025", fontSize: "calc(12.5px * var(--yh-scale))", fontWeight: 500, cursor: "pointer" }}
               >
                 <span>Standard Accessories ({stdSelCnt} sel.)</span>
                 <strong style={{ color: "#0f172a" }}>{fmtINR(stdAccTotal)} ›</strong>
@@ -723,7 +723,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
               <button
                 type="button"
                 onClick={() => setAccModal("opt")}
-                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 10px", borderRadius: 9, border: "1px solid #f3a6b4", background: "#fff5f6", color: "#c80025", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 10px", borderRadius: 9, border: "1px solid #f3a6b4", background: "#fff5f6", color: "#c80025", fontSize: "calc(12.5px * var(--yh-scale))", fontWeight: 500, cursor: "pointer" }}
               >
                 <span>Optional Accessories ({optSelCnt} sel.)</span>
                 <strong style={{ color: "#0f172a" }}>{fmtINR(optAccTotal)} ›</strong>
@@ -754,7 +754,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
             </div>
 
             {waitDays > 0 && (
-              <div style={{ padding: "9px 11px", borderRadius: 10, background: "#fffbeb", border: "1px solid #f59e0b", fontSize: 12, color: "#92400e", display: "grid", gap: 6 }}>
+              <div style={{ padding: "9px 11px", borderRadius: 10, background: "#fffbeb", border: "1px solid #f59e0b", fontSize: "calc(12px * var(--yh-scale))", color: "#92400e", display: "grid", gap: 6 }}>
                 <div>
                   <strong>BigWing Waiting Period:</strong> Approx {waitDays} days · Tentative Delivery: <strong>{tentativeDeliveryDate}</strong>
                 </div>
@@ -765,10 +765,10 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
               </div>
             )}
 
-            {err && <div style={{ fontSize: 12, color: "#b91c1c", fontWeight: 600 }}>{err}</div>}
+            {err && <div style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#b91c1c", fontWeight: 600 }}>{err}</div>}
 
             <div style={{ ...cardStyle, gap: 6 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, fontWeight: 600 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(13.5px * var(--yh-scale))", fontWeight: 600 }}>
                 <span>Est. Total On-Road</span>
                 <span>{fmtINR(totalOnRoad)}</span>
               </div>
@@ -776,7 +776,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSaveAndFinish()}
-                style={{ width: "100%", height: 44, borderRadius: 10, border: "none", background: "#c80025", color: "#fff", fontSize: 14, fontWeight: 600, cursor: saving ? "wait" : "pointer" }}
+                style={{ width: "100%", height: 44, borderRadius: 10, border: "none", background: "#c80025", color: "#fff", fontSize: "calc(14px * var(--yh-scale))", fontWeight: 600, cursor: saving ? "wait" : "pointer" }}
               >
                 {saving ? "Saving…" : "Save & Finish →"}
               </button>
@@ -788,11 +788,11 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
         {step === 3 && savedRecord && (
           <>
             <div style={{ ...cardStyle, textAlign: "center", padding: "22px 14px", justifyItems: "center" }}>
-              <div style={{ width: 50, height: 50, borderRadius: 99, background: "#dcfce7", border: "2px solid #16a34a", color: "#16a34a", display: "grid", placeItems: "center", fontSize: 24, fontWeight: 700 }}>
+              <div style={{ width: 50, height: 50, borderRadius: 99, background: "#dcfce7", border: "2px solid #16a34a", color: "#16a34a", display: "grid", placeItems: "center", fontSize: "calc(24px * var(--yh-scale))", fontWeight: 700 }}>
                 ✓
               </div>
-              <div style={{ fontSize: 17, fontWeight: 600 }}>Booking Saved!</div>
-              <div style={{ fontSize: 12.5, color: "#475569" }}>
+              <div style={{ fontSize: "calc(17px * var(--yh-scale))", fontWeight: 600 }}>Booking Saved!</div>
+              <div style={{ fontSize: "calc(12.5px * var(--yh-scale))", color: "#475569" }}>
                 <strong>{savedRecord.bookingNo}</strong> · {savedRecord.name} {savedRecord.lastName}
                 <br />
                 {savedRecord.model || "Model pending"} · {savedRecord.branch}
@@ -805,7 +805,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
               <button
                 type="button"
                 onClick={() => onScanNow(savedRecord.bookingNo)}
-                style={{ width: "100%", height: 44, borderRadius: 10, border: "none", background: "#15803d", color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}
+                style={{ width: "100%", height: 44, borderRadius: 10, border: "none", background: "#15803d", color: "#fff", fontSize: "calc(14px * var(--yh-scale))", fontWeight: 600, cursor: "pointer" }}
               >
                 Scan KYC / Upload Docs Now
               </button>
@@ -820,14 +820,14 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
                     setSendingKyc(false);
                   }
                 }}
-                style={{ width: "100%", height: 42, borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a", fontSize: 13.5, fontWeight: 500, cursor: "pointer" }}
+                style={{ width: "100%", height: 42, borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a", fontSize: "calc(13.5px * var(--yh-scale))", fontWeight: 500, cursor: "pointer" }}
               >
                 {sendingKyc ? "Sending Link…" : "Send WhatsApp KYC Link"}
               </button>
               <button
                 type="button"
                 onClick={onCancel}
-                style={{ width: "100%", height: 42, borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#475569", fontSize: 13.5, fontWeight: 500, cursor: "pointer" }}
+                style={{ width: "100%", height: 42, borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#475569", fontSize: "calc(13.5px * var(--yh-scale))", fontWeight: 500, cursor: "pointer" }}
               >
                 Done — Back to Mobile Home
               </button>

@@ -41,27 +41,27 @@ const STEPS: Array<{ num: WizardStep; label: string }> = [
 function StatusBadge({ status }: { status: RowStatus }) {
   if (status === "new") {
     return (
-      <span style={{ fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 99, background: "#dcfce7", color: "#166534", border: "1px solid #86efac" }}>
+      <span style={{ fontSize: "calc(10px * var(--yh-scale))", fontWeight: 800, padding: "2px 8px", borderRadius: 99, background: "#dcfce7", color: "#166534", border: "1px solid #86efac" }}>
         NEW · ADD
       </span>
     );
   }
   if (status === "existing") {
     return (
-      <span style={{ fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 99, background: "#fef3c7", color: "#92400e", border: "1px solid #fcd34d" }}>
+      <span style={{ fontSize: "calc(10px * var(--yh-scale))", fontWeight: 800, padding: "2px 8px", borderRadius: 99, background: "#fef3c7", color: "#92400e", border: "1px solid #fcd34d" }}>
         PROTECTED · SKIP
       </span>
     );
   }
   if (status === "duplicate_in_file") {
     return (
-      <span style={{ fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 99, background: "#ffedd5", color: "#9a3412", border: "1px solid #fdba74" }}>
+      <span style={{ fontSize: "calc(10px * var(--yh-scale))", fontWeight: 800, padding: "2px 8px", borderRadius: 99, background: "#ffedd5", color: "#9a3412", border: "1px solid #fdba74" }}>
         DUPLICATE IN FILE
       </span>
     );
   }
   return (
-    <span style={{ fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 99, background: "#fee2e2", color: "#991b1b", border: "1px solid #fca5a5" }}>
+    <span style={{ fontSize: "calc(10px * var(--yh-scale))", fontWeight: 800, padding: "2px 8px", borderRadius: 99, background: "#fee2e2", color: "#991b1b", border: "1px solid #fca5a5" }}>
       INVALID
     </span>
   );
@@ -194,10 +194,10 @@ export function BulkUserImportWizard({
           }}
         >
           <div>
-            <div style={{ fontSize: 15, fontWeight: 900, color: "#0f172a" }}>
+            <div style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 900, color: "#0f172a" }}>
               Smart User Excel Import Wizard
             </div>
-            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 1 }}>
+            <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#64748b", marginTop: 1 }}>
               File: <strong style={{ color: "#334155" }}>{fileName}</strong> · Existing records are strictly protected from overwrite
             </div>
           </div>
@@ -242,7 +242,7 @@ export function BulkUserImportWizard({
                     width: 22,
                     height: 22,
                     borderRadius: 99,
-                    fontSize: 11,
+                    fontSize: "calc(11px * var(--yh-scale))",
                     fontWeight: 900,
                     display: "inline-flex",
                     alignItems: "center",
@@ -256,7 +256,7 @@ export function BulkUserImportWizard({
                 </span>
                 <span
                   style={{
-                    fontSize: 12,
+                    fontSize: "calc(12px * var(--yh-scale))",
                     fontWeight: active || done ? 800 : 600,
                     color: active ? "#0f172a" : done ? "#166534" : "#64748b",
                   }}
@@ -302,10 +302,10 @@ export function BulkUserImportWizard({
                   </svg>
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 800, color: "#1d4ed8", textTransform: "uppercase", letterSpacing: 0.4 }}>
+                  <div style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 800, color: "#1d4ed8", textTransform: "uppercase", letterSpacing: 0.4 }}>
                     Smart Analysis Summary
                   </div>
-                  <div style={{ fontSize: 13.5, fontWeight: 800, color: "#0f172a", marginTop: 2 }}>
+                  <div style={{ fontSize: "calc(13.5px * var(--yh-scale))", fontWeight: 800, color: "#0f172a", marginTop: 2 }}>
                     {analysis.summary.headline}
                   </div>
                 </div>
@@ -337,21 +337,21 @@ export function BulkUserImportWizard({
                       gap: 4,
                     }}
                   >
-                    <span style={{ fontSize: 10.5, fontWeight: 800, color: c.fg, textTransform: "uppercase" }}>
+                    <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 800, color: c.fg, textTransform: "uppercase" }}>
                       {c.label}
                     </span>
-                    <strong style={{ fontSize: 26, color: c.fg, lineHeight: 1 }}>{c.val}</strong>
-                    <span style={{ fontSize: 10.5, color: "#475569", fontWeight: 600 }}>Click to inspect →</span>
+                    <strong style={{ fontSize: "calc(26px * var(--yh-scale))", color: c.fg, lineHeight: 1 }}>{c.val}</strong>
+                    <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", color: "#475569", fontWeight: 600 }}>Click to inspect →</span>
                   </button>
                 ))}
               </div>
 
               {/* Key Insights */}
               <div style={{ border: "1px solid #e2e8f0", borderRadius: 12, padding: "12px 14px", background: "#ffffff" }}>
-                <div style={{ fontSize: 11.5, fontWeight: 800, color: "#334155", textTransform: "uppercase", marginBottom: 8 }}>
+                <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 800, color: "#334155", textTransform: "uppercase", marginBottom: 8 }}>
                   What We Found
                 </div>
-                <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6, fontSize: 12.5, color: "#334155" }}>
+                <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6, fontSize: "calc(12.5px * var(--yh-scale))", color: "#334155" }}>
                   {analysis.summary.insights.map((line, i) => (
                     <li key={i}>{line}</li>
                   ))}
@@ -365,14 +365,14 @@ export function BulkUserImportWizard({
                   borderRadius: 10,
                   background: "#f8fafc",
                   border: "1px solid #cbd5e1",
-                  fontSize: 12,
+                  fontSize: "calc(12px * var(--yh-scale))",
                   color: "#334155",
                   display: "flex",
                   alignItems: "center",
                   gap: 10,
                 }}
               >
-                <span style={{ fontWeight: 900, color: "#92400e", fontSize: 14 }}>!</span>
+                <span style={{ fontWeight: 900, color: "#92400e", fontSize: "calc(14px * var(--yh-scale))" }}>!</span>
                 <span>
                   <strong>No-Overwrite Policy:</strong> Bulk upload can only <strong>add new employees</strong>. Any row matching an existing mobile number will be shown with its differences and <strong>automatically skipped</strong>. To update an existing employee, edit them individually from the Users list.
                 </span>
@@ -396,7 +396,7 @@ export function BulkUserImportWizard({
                       key={t.k}
                       type="button"
                       className={`btn-modal ${filter === t.k ? "save" : ""}`}
-                      style={{ height: 28, fontSize: 11.5, padding: "0 10px" }}
+                      style={{ height: 28, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 10px" }}
                       onClick={() => setFilter(t.k)}
                     >
                       {t.label}
@@ -404,7 +404,7 @@ export function BulkUserImportWizard({
                   ))}
                 </div>
                 {newRows.length > 0 && (
-                  <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "calc(12px * var(--yh-scale))", fontWeight: 700, cursor: "pointer" }}>
                     <input
                       type="checkbox"
                       checked={chosenNewRows.length === newRows.length}
@@ -416,7 +416,7 @@ export function BulkUserImportWizard({
               </div>
 
               <div style={{ border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }}>
-                <table className="modal-table" style={{ fontSize: 12 }}>
+                <table className="modal-table" style={{ fontSize: "calc(12px * var(--yh-scale))" }}>
                   <thead>
                     <tr>
                       <th style={{ width: 34 }}>Add</th>
@@ -449,24 +449,24 @@ export function BulkUserImportWizard({
                                   aria-label={`Include ${r.name}`}
                                 />
                               ) : (
-                                <span style={{ color: "#94a3b8", fontSize: 11 }}>—</span>
+                                <span style={{ color: "#94a3b8", fontSize: "calc(11px * var(--yh-scale))" }}>—</span>
                               )}
                             </td>
                             <td className="tabular" style={{ color: "#64748b" }}>#{r.rowNumber}</td>
                             <td><StatusBadge status={r.status} /></td>
                             <td>
                               <div style={{ fontWeight: 800, color: "#0f172a" }}>{r.name}</div>
-                              <div className="tabular" style={{ fontSize: 11, color: "#64748b" }}>{r.phone}</div>
+                              <div className="tabular" style={{ fontSize: "calc(11px * var(--yh-scale))", color: "#64748b" }}>{r.phone}</div>
                             </td>
                             <td>
                               <div style={{ fontWeight: 700, color: "#334155" }}>{r.role}</div>
-                              <div style={{ fontSize: 11, color: "#64748b" }}>{r.branch}{r.department ? ` · ${r.department}` : ""}</div>
+                              <div style={{ fontSize: "calc(11px * var(--yh-scale))", color: "#64748b" }}>{r.branch}{r.department ? ` · ${r.department}` : ""}</div>
                             </td>
                             <td style={{ whiteSpace: "normal", minWidth: 220 }}>
                               {r.diffs.length > 0 && (
                                 <div style={{ display: "grid", gap: 3, marginBottom: 4 }}>
                                   {r.diffs.map((d, di) => (
-                                    <div key={di} style={{ fontSize: 11, background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: "2px 6px" }}>
+                                    <div key={di} style={{ fontSize: "calc(11px * var(--yh-scale))", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: "2px 6px" }}>
                                       <strong>{d.field}:</strong>{" "}
                                       <span style={{ color: "#64748b" }}>{d.existingValue}</span> →{" "}
                                       <span style={{ color: "#92400e", fontWeight: 700 }}>{d.excelValue}</span>
@@ -475,22 +475,22 @@ export function BulkUserImportWizard({
                                 </div>
                               )}
                               {r.autoNormalized.map((n, ni) => (
-                                <div key={ni} style={{ fontSize: 10.5, color: "#1d4ed8", fontWeight: 700 }}>
+                                <div key={ni} style={{ fontSize: "calc(10.5px * var(--yh-scale))", color: "#1d4ed8", fontWeight: 700 }}>
                                   Auto-matched: {n}
                                 </div>
                               ))}
                               {r.issues.map((iss, ii) => (
-                                <div key={ii} style={{ fontSize: 11, color: "#991b1b", fontWeight: 700 }}>
+                                <div key={ii} style={{ fontSize: "calc(11px * var(--yh-scale))", color: "#991b1b", fontWeight: 700 }}>
                                   {iss}
                                 </div>
                               ))}
                               {r.warnings.map((w, wi) => (
-                                <div key={wi} style={{ fontSize: 11, color: "#92400e" }}>
+                                <div key={wi} style={{ fontSize: "calc(11px * var(--yh-scale))", color: "#92400e" }}>
                                   {w}
                                 </div>
                               ))}
                               {r.diffs.length === 0 && r.autoNormalized.length === 0 && r.issues.length === 0 && r.warnings.length === 0 && (
-                                <span style={{ fontSize: 11, color: "#166534", fontWeight: 700 }}>Clean — ready to create</span>
+                                <span style={{ fontSize: "calc(11px * var(--yh-scale))", color: "#166534", fontWeight: 700 }}>Clean — ready to create</span>
                               )}
                             </td>
                           </tr>
@@ -508,32 +508,32 @@ export function BulkUserImportWizard({
             <>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
                 <div style={{ padding: "14px", borderRadius: 12, background: "#f0fdf4", border: "1.5px solid #86efac" }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 800, color: "#166534", textTransform: "uppercase" }}>Will Create (New)</div>
-                  <strong style={{ fontSize: 28, color: "#166534" }}>{chosenNewRows.length}</strong>
-                  <div style={{ fontSize: 11, color: "#166534" }}>Default password = Mobile</div>
+                  <div style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 800, color: "#166534", textTransform: "uppercase" }}>Will Create (New)</div>
+                  <strong style={{ fontSize: "calc(28px * var(--yh-scale))", color: "#166534" }}>{chosenNewRows.length}</strong>
+                  <div style={{ fontSize: "calc(11px * var(--yh-scale))", color: "#166534" }}>Default password = Mobile</div>
                 </div>
                 <div style={{ padding: "14px", borderRadius: 12, background: "#fffbeb", border: "1.5px solid #fcd34d" }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 800, color: "#92400e", textTransform: "uppercase" }}>Will Skip (Protected)</div>
-                  <strong style={{ fontSize: 28, color: "#92400e" }}>{counts.existing}</strong>
-                  <div style={{ fontSize: 11, color: "#92400e" }}>Zero records overwritten</div>
+                  <div style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 800, color: "#92400e", textTransform: "uppercase" }}>Will Skip (Protected)</div>
+                  <strong style={{ fontSize: "calc(28px * var(--yh-scale))", color: "#92400e" }}>{counts.existing}</strong>
+                  <div style={{ fontSize: "calc(11px * var(--yh-scale))", color: "#92400e" }}>Zero records overwritten</div>
                 </div>
                 <div style={{ padding: "14px", borderRadius: 12, background: "#f8fafc", border: "1.5px solid #cbd5e1" }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 800, color: "#475569", textTransform: "uppercase" }}>Will Ignore</div>
-                  <strong style={{ fontSize: 28, color: "#334155" }}>{counts.duplicates + counts.invalid + (newRows.length - chosenNewRows.length)}</strong>
-                  <div style={{ fontSize: 11, color: "#64748b" }}>Dupes, invalid, or unchecked</div>
+                  <div style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 800, color: "#475569", textTransform: "uppercase" }}>Will Ignore</div>
+                  <strong style={{ fontSize: "calc(28px * var(--yh-scale))", color: "#334155" }}>{counts.duplicates + counts.invalid + (newRows.length - chosenNewRows.length)}</strong>
+                  <div style={{ fontSize: "calc(11px * var(--yh-scale))", color: "#64748b" }}>Dupes, invalid, or unchecked</div>
                 </div>
               </div>
 
               {chosenNewRows.length === 0 ? (
-                <div style={{ padding: "14px 16px", borderRadius: 10, background: "#fef2f2", border: "1px solid #fca5a5", color: "#991b1b", fontSize: 12.5, fontWeight: 700 }}>
+                <div style={{ padding: "14px 16px", borderRadius: 10, background: "#fef2f2", border: "1px solid #fca5a5", color: "#991b1b", fontSize: "calc(12.5px * var(--yh-scale))", fontWeight: 700 }}>
                   No new users are selected to add. Go back to Step 2 and check at least one new row, or close this wizard.
                 </div>
               ) : (
                 <div style={{ border: "1px solid #e2e8f0", borderRadius: 12, padding: "14px 16px", display: "grid", gap: 10, background: "#ffffff" }}>
-                  <div style={{ fontSize: 12, fontWeight: 900, color: "#0f172a", textTransform: "uppercase" }}>
+                  <div style={{ fontSize: "calc(12px * var(--yh-scale))", fontWeight: 900, color: "#0f172a", textTransform: "uppercase" }}>
                     Admin Disclaimer &amp; Approval
                   </div>
-                  <label style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer", fontSize: 12.5, color: "#334155" }}>
+                  <label style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer", fontSize: "calc(12.5px * var(--yh-scale))", color: "#334155" }}>
                     <input
                       type="checkbox"
                       checked={ackNoOverwrite}
@@ -544,7 +544,7 @@ export function BulkUserImportWizard({
                       I understand that <strong>existing user records will NOT be overwritten</strong> ({counts.existing} existing user{counts.existing === 1 ? "" : "s"} skipped). To modify an existing user, I will edit them individually from the Users list.
                     </span>
                   </label>
-                  <label style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer", fontSize: 12.5, color: "#334155" }}>
+                  <label style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer", fontSize: "calc(12.5px * var(--yh-scale))", color: "#334155" }}>
                     <input
                       type="checkbox"
                       checked={ackReviewed}
@@ -559,7 +559,7 @@ export function BulkUserImportWizard({
               )}
 
               {errorMsg && (
-                <div style={{ padding: "10px 12px", borderRadius: 8, background: "#fef2f2", border: "1px solid #fca5a5", color: "#991b1b", fontSize: 12, fontWeight: 700 }}>
+                <div style={{ padding: "10px 12px", borderRadius: 8, background: "#fef2f2", border: "1px solid #fca5a5", color: "#991b1b", fontSize: "calc(12px * var(--yh-scale))", fontWeight: 700 }}>
                   {errorMsg}
                 </div>
               )}
@@ -580,21 +580,21 @@ export function BulkUserImportWizard({
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: 26,
+                  fontSize: "calc(26px * var(--yh-scale))",
                   fontWeight: 900,
                 }}
               >
                 ✓
               </div>
-              <div style={{ fontSize: 18, fontWeight: 900, color: "#0f172a" }}>
+              <div style={{ fontSize: "calc(18px * var(--yh-scale))", fontWeight: 900, color: "#0f172a" }}>
                 Import Complete
               </div>
-              <div style={{ fontSize: 13, color: "#475569", maxWidth: 480 }}>
+              <div style={{ fontSize: "calc(13px * var(--yh-scale))", color: "#475569", maxWidth: 480 }}>
                 Successfully added <strong>{result.created}</strong> new employee{result.created === 1 ? "" : "s"} (default password = mobile number).{" "}
                 <strong>{counts.existing}</strong> existing record{counts.existing === 1 ? " was" : "s were"} protected and skipped with zero overwrites.
               </div>
               {result.errors.length > 0 && (
-                <div style={{ textAlign: "left", width: "100%", maxWidth: 540, padding: "10px 14px", borderRadius: 10, background: "#fef2f2", border: "1px solid #fca5a5", fontSize: 12, color: "#991b1b" }}>
+                <div style={{ textAlign: "left", width: "100%", maxWidth: 540, padding: "10px 14px", borderRadius: 10, background: "#fef2f2", border: "1px solid #fca5a5", fontSize: "calc(12px * var(--yh-scale))", color: "#991b1b" }}>
                   <strong>Some rows could not be saved:</strong>
                   <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
                     {result.errors.map((e, i) => <li key={i}>{e}</li>)}
@@ -617,7 +617,7 @@ export function BulkUserImportWizard({
             gap: 10,
           }}
         >
-          <div style={{ fontSize: 11.5, color: "#64748b" }}>
+          <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#64748b" }}>
             {step < 4 ? `Step ${step} of 3 before saving` : "Finished — Users list updated live"}
           </div>
           <div style={{ display: "flex", gap: 8 }}>

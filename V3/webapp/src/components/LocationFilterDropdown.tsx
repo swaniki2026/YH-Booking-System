@@ -67,7 +67,7 @@ export function LocationFilterDropdown() {
           background: isFiltered ? "#fff1f3" : "#ffffff",
           color: isFiltered ? "#c80025" : "#0f172a",
           fontFamily: "var(--yh-font)",
-          fontSize: 12,
+          fontSize: "calc(12px * var(--yh-scale))",
           fontWeight: isFiltered ? 600 : 500,
           display: "inline-flex",
           alignItems: "center",
@@ -81,7 +81,7 @@ export function LocationFilterDropdown() {
           <circle cx="12" cy="10" r="3" />
         </svg>
         <span>{label}</span>
-        {!isLockedSingle && <span style={{ fontSize: 10, opacity: 0.7 }}>▾</span>}
+        {!isLockedSingle && <span style={{ fontSize: "calc(10px * var(--yh-scale))", opacity: 0.7 }}>▾</span>}
       </button>
 
       {open && (
@@ -109,7 +109,7 @@ export function LocationFilterDropdown() {
               alignItems: "center",
               padding: "3px 6px 6px",
               borderBottom: "1px solid #e2e8f0",
-              fontSize: 10.5,
+              fontSize: "calc(10.5px * var(--yh-scale))",
               fontWeight: 600,
               color: "#64748b",
               textTransform: "uppercase",
@@ -125,7 +125,7 @@ export function LocationFilterDropdown() {
                   border: "none",
                   background: "none",
                   color: "#c80025",
-                  fontSize: 10.5,
+                  fontSize: "calc(10.5px * var(--yh-scale))",
                   fontWeight: 600,
                   cursor: "pointer",
                   padding: 0,
@@ -144,7 +144,7 @@ export function LocationFilterDropdown() {
               padding: "6px 8px",
               borderRadius: 7,
               cursor: "pointer",
-              fontSize: 12.5,
+              fontSize: "calc(12.5px * var(--yh-scale))",
               fontWeight: 500,
               color: "#0f172a",
             }}
@@ -158,7 +158,7 @@ export function LocationFilterDropdown() {
               />
               <span>All Locations</span>
             </span>
-            <span style={{ fontSize: 10.5, fontWeight: 600, padding: "1px 7px", borderRadius: 99, background: "#f1f5f9", color: "#475569" }}>
+            <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 600, padding: "1px 7px", borderRadius: 99, background: "#f1f5f9", color: "#475569" }}>
               {bookings.length}
             </span>
           </label>
@@ -181,7 +181,7 @@ export function LocationFilterDropdown() {
                     padding: "6px 8px",
                     borderRadius: 7,
                     cursor: "pointer",
-                    fontSize: 12.5,
+                    fontSize: "calc(12.5px * var(--yh-scale))",
                     fontWeight: 500,
                     color: "#334155",
                   }}
@@ -197,7 +197,7 @@ export function LocationFilterDropdown() {
                       {loc}
                     </span>
                   </span>
-                  <span style={{ fontSize: 10.5, fontWeight: 600, padding: "1px 7px", borderRadius: 99, background: "#f1f5f9", color: "#475569", flexShrink: 0 }}>
+                  <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 600, padding: "1px 7px", borderRadius: 99, background: "#f1f5f9", color: "#475569", flexShrink: 0 }}>
                     {cnt}
                   </span>
                 </label>

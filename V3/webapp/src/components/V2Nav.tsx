@@ -196,7 +196,7 @@ export function V2Rail() {
             Switch
             <span
               style={{
-                fontSize: 9,
+                fontSize: "calc(9px * var(--yh-scale))",
                 fontWeight: 600,
                 padding: "0 5px",
                 borderRadius: 99,
@@ -230,7 +230,7 @@ export function V2Rail() {
             >
               <div
                 style={{
-                  fontSize: 10.5,
+                  fontSize: "calc(10.5px * var(--yh-scale))",
                   fontWeight: 600,
                   color: "#64748b",
                   textTransform: "uppercase",
@@ -260,7 +260,7 @@ export function V2Rail() {
                       border: `1px solid ${isActive ? "#f3a6b4" : "transparent"}`,
                       background: isActive ? "#fff1f3" : "transparent",
                       color: isActive ? "#c80025" : "#0f172a",
-                      fontSize: 12.5,
+                      fontSize: "calc(12.5px * var(--yh-scale))",
                       fontWeight: isActive ? 600 : 500,
                       cursor: "pointer",
                       fontFamily: "var(--yh-font)",
@@ -276,7 +276,7 @@ export function V2Rail() {
                 href="/login"
                 onClick={() => setSwitchOpen(false)}
                 style={{
-                  fontSize: 11.5,
+                  fontSize: "calc(11.5px * var(--yh-scale))",
                   fontWeight: 500,
                   color: "#475569",
                   padding: "6px 9px",
@@ -471,7 +471,7 @@ export function V2PageShell({
                           cursor: "pointer",
                           display: "flex",
                           justifyContent: "space-between",
-                          fontSize: 12.5,
+                          fontSize: "calc(12.5px * var(--yh-scale))",
                           color: "#111827",
                           fontFamily: "var(--yh-font)",
                         }}
@@ -482,7 +482,7 @@ export function V2PageShell({
                           </strong>{" "}
                           · {c.phone}
                         </span>
-                        <span style={{ color: "#64748b", fontSize: 11.5 }}>{c.bookingNo}</span>
+                        <span style={{ color: "#64748b", fontSize: "calc(11.5px * var(--yh-scale))" }}>{c.bookingNo}</span>
                       </button>
                     );
                   })}

@@ -174,7 +174,7 @@ export default function WorkQueuePage() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
                   <span
                     style={{
-                      fontSize: 10,
+                      fontSize: "calc(10px * var(--yh-scale))",
                       fontWeight: 800,
                       padding: "2px 7px",
                       borderRadius: 99,
@@ -186,14 +186,14 @@ export default function WorkQueuePage() {
                   >
                     {s.team}
                   </span>
-                  <span style={{ fontSize: 10.5, fontWeight: hot ? 800 : 600, color: hot ? "#dc2626" : "#64748b" }}>
+                  <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: hot ? 800 : 600, color: hot ? "#dc2626" : "#64748b" }}>
                     {st.count > 0 ? `Max ${st.maxAge}d` : "Clear"}
                   </span>
                 </div>
-                <strong style={{ fontSize: 28, lineHeight: 1, color: active ? "#c80025" : "#0f172a" }}>
+                <strong style={{ fontSize: "calc(28px * var(--yh-scale))", lineHeight: 1, color: active ? "#c80025" : "#0f172a" }}>
                   {st.count}
                 </strong>
-                <span style={{ fontSize: 12, fontWeight: 700, color: "#334155", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                <span style={{ fontSize: "calc(12px * var(--yh-scale))", fontWeight: 700, color: "#334155", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                   {s.title}
                 </span>
                 <div style={{ height: 5, borderRadius: 99, background: "#f1f5f9", overflow: "hidden" }}>
@@ -218,7 +218,7 @@ export default function WorkQueuePage() {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-              <strong style={{ fontSize: 13.5 }}>
+              <strong style={{ fontSize: "calc(13.5px * var(--yh-scale))" }}>
                 {filter === "all"
                   ? `All Open Bookings (${visibleList.length})`
                   : `${STAGES.find((s) => s.id === filter)?.team} Queue (${visibleList.length})`}
@@ -234,7 +234,7 @@ export default function WorkQueuePage() {
                     border: "1px solid #cbd5e1",
                     background: "#0f172a",
                     color: "#fff",
-                    fontSize: 11,
+                    fontSize: "calc(11px * var(--yh-scale))",
                     fontWeight: 600,
                     cursor: "pointer",
                   }}
@@ -263,7 +263,7 @@ export default function WorkQueuePage() {
                       border: `1px solid ${selectedBranches.length === 0 ? "#c80025" : "#cbd5e1"}`,
                       background: selectedBranches.length === 0 ? "#fff1f3" : "#ffffff",
                       color: selectedBranches.length === 0 ? "#c80025" : "#475569",
-                      fontSize: 11,
+                      fontSize: "calc(11px * var(--yh-scale))",
                       fontWeight: selectedBranches.length === 0 ? 600 : 500,
                       cursor: "pointer",
                     }}
@@ -290,7 +290,7 @@ export default function WorkQueuePage() {
                           border: `1px solid ${active ? "#c80025" : "#cbd5e1"}`,
                           background: active ? "#fff1f3" : "#ffffff",
                           color: active ? "#c80025" : "#475569",
-                          fontSize: 11,
+                          fontSize: "calc(11px * var(--yh-scale))",
                           fontWeight: active ? 600 : 500,
                           cursor: "pointer",
                           whiteSpace: "nowrap",
@@ -314,7 +314,7 @@ export default function WorkQueuePage() {
                 border: "1.5px solid #cbd5e1",
                 borderRadius: 8,
                 padding: "0 10px",
-                fontSize: 12.5,
+                fontSize: "calc(12.5px * var(--yh-scale))",
               }}
             />
           </div>
@@ -357,7 +357,7 @@ export default function WorkQueuePage() {
                         <td style={tableCellStyle}>
                           <span
                             style={{
-                              fontSize: 10.5,
+                              fontSize: "calc(10.5px * var(--yh-scale))",
                               fontWeight: 500,
                               padding: "2px 8px",
                               borderRadius: 99,
@@ -381,7 +381,7 @@ export default function WorkQueuePage() {
                         <td style={tableCellStyle}>
                           <span
                             style={{
-                              fontSize: 10.5,
+                              fontSize: "calc(10.5px * var(--yh-scale))",
                               fontWeight: 800,
                               padding: "2px 8px",
                               borderRadius: 99,
@@ -422,7 +422,7 @@ export default function WorkQueuePage() {
                               padding: "0 10px",
                               borderRadius: 7,
                               border: "1px solid #cbd5e1",
-                              fontSize: 11.5,
+                              fontSize: "calc(11.5px * var(--yh-scale))",
                               fontWeight: 700,
                               color: "#0f172a",
                               background: "#fff",
