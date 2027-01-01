@@ -93,14 +93,22 @@ export function V2StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const allowedBranches = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const bk of bookings) {
+      const key = String(bk.branch || "").trim().toLowerCase();
+      if (key) counts.set(key, (counts.get(key) || 0) + 1);
+    }
     return Array.from(
       new Set(
         Object.values(branches)
           .filter((b) => b && b.active !== false && b.name)
           .map((b) => b.name.trim())
       )
-    );
-  }, [branches]);
+    ).sort((a, b) => {
+      const diff = (counts.get(b.toLowerCase()) || 0) - (counts.get(a.toLowerCase()) || 0);
+      return diff !== 0 ? diff : a.localeCompare(b);
+    });
+  }, [branches, bookings]);
 
   function setSelectedBranches(next: string[]) {
     const clean = Array.from(new Set(next.map((s) => s.trim()).filter(Boolean)));
