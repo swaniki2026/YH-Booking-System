@@ -31,9 +31,11 @@ const BookingAuditLogTab = dynamic(
 import { checkBookingDuplicates, isRealVehicleId } from "@/lib/duplicate-check";
 import {
   buildAccessoriesForBooking,
+  buildDocs,
   evaluateSmartKycAndRto,
   findModelMaster,
   formatDateDDMMYYYY,
+  generateBookingNo,
   isCashBooking,
   syncDocsForBookingType,
   todayDDMMYYYY,
@@ -87,6 +89,7 @@ export function V2Cockpit() {
     setActiveIdx,
     role,
     setRole,
+    addBooking,
     updateBooking,
     replaceBookingLocal,
   } = useV2Store();
@@ -115,12 +118,104 @@ export function V2Cockpit() {
   const [rcptUploadIdx, setRcptUploadIdx] = useState<number | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastOpenedBookingRef = useRef<string | null>(null);
+  const [newDraft, setNewDraft] = useState<BookingRecord | null>(null);
+  const isNewDraft = newDraft !== null;
+  const creatingRef = useRef(false);
+
+  function makeBlankDraft(): BookingRecord {
+    const today = todayDDMMYYYY();
+    let loggedName = "";
+    try {
+      loggedName = window.localStorage.getItem("yh_v2_logged_in_user_v1") || "";
+    } catch {
+      // ignore
+    }
+    return {
+      id: Date.now(),
+      bookingNo: "NEW DRAFT",
+      bookingDate: today,
+      bookingType: "Normal",
+      branch: "",
+      businessLine: "Red Wing",
+      salesExec: loggedName,
+      ageingDays: 0,
+      name: "",
+      middleName: "",
+      lastName: "",
+      email: "",
+      pan: "",
+      city: "",
+      address: "",
+      pinCode: "",
+      age: 0,
+      phone: "",
+      nominee: "",
+      nomineeRelationship: "",
+      mode: "CASH",
+      financier: "CASH",
+      loanAmount: 0,
+      downPayment: 0,
+      hypothecation: "No",
+      selfInsurance: false,
+      model: "",
+      variant: "",
+      color: "",
+      chassisNo: "",
+      engineNo: "",
+      keyNo: "",
+      rtoCode: "MH-61",
+      rtoType: "Individual",
+      passingType: "MH-61",
+      stageHistory: `Draft started ${today}`,
+      auditLog: [],
+      pricing: [
+        { key: "ex", label: "Ex-Showroom", val: 0 },
+        { key: "rto", label: "RTO", val: 0 },
+        { key: "ins", label: "Insurance", val: 0 },
+        { key: "hp", label: "HP", val: 0 },
+      ],
+      accessories: buildAccessoriesForBooking("", "Red Wing"),
+      receipts: [],
+      docs: buildDocs("", [], "Normal"),
+      approvals: {
+        passingOk: false,
+        passingName: "",
+        accountsOk: false,
+        taxPressName: "",
+        taxPaid: false,
+        hsrpOrdered: false,
+        hsrpOrderDate: "",
+        hsrpRecdDate: "",
+      },
+    };
+  }
+
+  function startNewBooking() {
+    creatingRef.current = false;
+    setNewDraft(makeBlankDraft());
+    setHasSelectedCustomer(true);
+    setShowFullPhone(true);
+    setCockpitTab("customer");
+    setSearchQuery("");
+    setAcOpen(false);
+    try {
+      window.history.replaceState(null, "", "/cockpit?new=1");
+    } catch {
+      // ignore
+    }
+  }
 
   // Restore explicit booking (?booking= or sessionStorage) -> always Tab 1,
+  // or ?new=1 -> fresh blank draft on Tab 1,
   // or fall back to the user's last opened booking (never show blank search card).
   useEffect(() => {
     try {
-      const urlBooking = new URLSearchParams(window.location.search).get("booking");
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("new") === "1") {
+        if (!newDraft) startNewBooking();
+        return;
+      }
+      const urlBooking = sp.get("booking");
       const explicit = window.sessionStorage.getItem("yh_cockpit_open_booking") || urlBooking;
       const lastSaved = window.localStorage.getItem("yh_last_booking_no");
       const target = explicit || lastSaved;
@@ -130,6 +225,7 @@ export function V2Cockpit() {
         );
         if (idx >= 0) {
           const targetBookingNo = customers[idx].bookingNo;
+          setNewDraft(null);
           setActiveIdx(idx);
           setHasSelectedCustomer(true);
           window.localStorage.setItem("yh_last_booking_no", targetBookingNo);
@@ -140,7 +236,7 @@ export function V2Cockpit() {
             lastOpenedBookingRef.current = targetBookingNo;
           }
           window.sessionStorage.removeItem("yh_cockpit_open_booking");
-          const targetUrl = `/?booking=${encodeURIComponent(targetBookingNo)}`;
+          const targetUrl = `/cockpit?booking=${encodeURIComponent(targetBookingNo)}`;
           if (window.location.pathname + window.location.search !== targetUrl) {
             window.history.replaceState(null, "", targetUrl);
           }
@@ -157,11 +253,62 @@ export function V2Cockpit() {
     } catch {
       // ignore storage errors
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customers, setActiveIdx]);
+
+  // Listen for "+ New booking" clicks when already on /cockpit
+  useEffect(() => {
+    const onNew = () => startNewBooking();
+    window.addEventListener("yh:new-booking", onNew);
+    return () => window.removeEventListener("yh:new-booking", onNew);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Option B Auto-Save: as soon as Name + 10-digit Mobile are entered on Tab 1,
+  // create the real booking in the database immediately while keeping user on Tab 1.
+  useEffect(() => {
+    if (!newDraft || creatingRef.current) return;
+    const cleanName = (newDraft.name || "").trim();
+    const cleanPhone = (newDraft.phone || "").replace(/\D/g, "");
+    if (!cleanName || cleanPhone.length !== 10) return;
+
+    const timer = setTimeout(() => {
+      if (creatingRef.current) return;
+      creatingRef.current = true;
+      const realBookingNo = generateBookingNo(
+        customers.length + 1,
+        newDraft.bookingDate || todayDDMMYYYY(),
+        newDraft.lastName || cleanName
+      );
+      const realRecord: BookingRecord = {
+        ...newDraft,
+        id: Date.now(),
+        bookingNo: realBookingNo,
+        name: cleanName.toUpperCase(),
+        phone: cleanPhone,
+        stageHistory: `Created ${newDraft.bookingDate || todayDDMMYYYY()} (Tab 1 auto-saved)`,
+      };
+      addBooking(realRecord);
+      lastOpenedBookingRef.current = realBookingNo;
+      setNewDraft(null);
+      try {
+        window.localStorage.setItem("yh_last_booking_no", realBookingNo);
+        window.history.replaceState(null, "", `/cockpit?booking=${encodeURIComponent(realBookingNo)}`);
+      } catch {
+        // ignore
+      }
+      showToast(`✅ Booking ${realBookingNo} created! Continue filling the red highlighted fields.`);
+      creatingRef.current = false;
+    }, 450);
+
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newDraft?.name, newDraft?.phone]);
 
   function selectCustomer(idx: number) {
     const chosen = customers[idx];
     if (!chosen) return;
+    setNewDraft(null);
     setActiveIdx(idx);
     setHasSelectedCustomer(true);
     lastOpenedBookingRef.current = chosen.bookingNo;
@@ -170,13 +317,13 @@ export function V2Cockpit() {
     setAcOpen(false);
     try {
       window.localStorage.setItem("yh_last_booking_no", chosen.bookingNo);
-      window.history.replaceState(null, "", `/?booking=${encodeURIComponent(chosen.bookingNo)}`);
+      window.history.replaceState(null, "", `/cockpit?booking=${encodeURIComponent(chosen.bookingNo)}`);
     } catch {
       // ignore history errors
     }
   }
 
-  const active = customers[activeIdx] ?? customers[0];
+  const active = newDraft ?? customers[activeIdx] ?? customers[0];
   const activeDisplay = hasSelectedCustomer
     ? `${active.name} ${active.middleName} ${active.lastName} — ${active.phone}`
     : "";
@@ -212,6 +359,7 @@ export function V2Cockpit() {
   // Auto-fill today's date (DD-MM-YYYY) & logged-in Sales Exec if missing
   const todayStr = todayDDMMYYYY();
   useEffect(() => {
+    if (isNewDraft) return;
     let loggedName = "";
     try {
       loggedName = window.localStorage.getItem("yh_v2_logged_in_user_v1") || "";
@@ -228,7 +376,7 @@ export function V2Cockpit() {
   // automatically (every 4s while Cockpit is open and tab is visible, silent so
   // the global red progress bar never flashes).
   useEffect(() => {
-    if (!hasSelectedCustomer) return;
+    if (!hasSelectedCustomer || isNewDraft) return;
     let inFlight = false;
     async function syncActiveDocs() {
       if (inFlight || document.hidden) return;
@@ -419,7 +567,7 @@ export function V2Cockpit() {
   }, [active.pricing, masterTop4]);
 
   useEffect(() => {
-    if (!hasSelectedCustomer || !isModelMapped || isPricingLockedByAccounts || masterDriftCount === 0) return;
+    if (!hasSelectedCustomer || isNewDraft || !isModelMapped || isPricingLockedByAccounts || masterDriftCount === 0) return;
     const nextPricing = active.pricing.map((p) => {
       if (p.key === "ex") return { ...p, val: masterTop4.ex };
       if (p.key === "rto") return { ...p, val: masterTop4.rto };
@@ -432,6 +580,10 @@ export function V2Cockpit() {
   }, [hasSelectedCustomer, isPricingLockedByAccounts, masterDriftCount, active.bookingNo, masterTop4.ex, masterTop4.rto, masterTop4.ins, masterTop4.hp]);
 
   function patchActive(patch: Partial<BookingRecord>) {
+    if (newDraft) {
+      setNewDraft((prev) => (prev ? { ...prev, ...patch } : prev));
+      return;
+    }
     updateBooking(activeIdx, (prev) => ({ ...prev, ...patch }));
   }
 
@@ -543,7 +695,7 @@ export function V2Cockpit() {
 
   // Ensure newly added post-passing slot (Disha Portal Pic) appears on older bookings too
   useEffect(() => {
-    if (!hasSelectedCustomer) return;
+    if (!hasSelectedCustomer || isNewDraft) return;
     if (active.docs.some((d) => d.key === "disha_pic")) return;
     const ch = (active.chassisNo || "PENDING").trim() || "PENDING";
     const dishaSlot: DocumentItem = {
@@ -889,9 +1041,9 @@ export function V2Cockpit() {
               )}
             </div>
 
-            <Link href="/bookings/new" className="yh-btn-new">
+            <button type="button" className="yh-btn-new" onClick={startNewBooking}>
               + New booking
-            </Link>
+            </button>
 
             <select
               className="yh-role-sel"
@@ -993,6 +1145,7 @@ export function V2Cockpit() {
             <CustomerDetailsTab
               booking={active}
               showFullPhone={showFullPhone}
+              isNewBooking={isNewDraft}
               onTogglePhone={() => setShowFullPhone((v) => !v)}
               onPatch={patchActive}
               onBookingTypeChange={handleBookingTypeChange}

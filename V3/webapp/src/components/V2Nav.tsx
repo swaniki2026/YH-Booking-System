@@ -12,7 +12,7 @@ type FontScale = "s" | "m" | "l";
 
 const RAIL_ITEMS = [
   {
-    href: "/home",
+    href: "/",
     label: "Home",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
@@ -21,7 +21,7 @@ const RAIL_ITEMS = [
     ),
   },
   {
-    href: "/",
+    href: "/cockpit",
     label: "Cockpit",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
@@ -122,24 +122,15 @@ export function V2Rail() {
         <span>YASH</span>HONDA
       </Link>
       {RAIL_ITEMS.map((item) => {
-        const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+        const active =
+          item.href === "/"
+            ? pathname === "/" || pathname === "/home"
+            : pathname?.startsWith(item.href);
         return (
           <Link
             key={item.href}
             href={item.href}
             className={`yh-rail-link${active ? " active" : ""}`}
-            onClick={() => {
-              if (item.href === "/" && pathname === "/") {
-                try {
-                  const last = window.localStorage.getItem("yh_last_booking_no");
-                  if (last) {
-                    window.history.replaceState(null, "", `/?booking=${encodeURIComponent(last)}`);
-                  }
-                } catch {
-                  // ignore storage errors
-                }
-              }
-            }}
           >
             {item.icon}
             {item.label}
@@ -386,7 +377,15 @@ export function V2PageShell({
               )}
             </div>
 
-            <Link href="/bookings/new" className="yh-btn-new">
+            <Link
+              href="/cockpit?new=1"
+              className="yh-btn-new"
+              onClick={() => {
+                if (typeof window !== "undefined" && window.location.pathname === "/cockpit") {
+                  window.dispatchEvent(new CustomEvent("yh:new-booking"));
+                }
+              }}
+            >
               + New booking
             </Link>
 

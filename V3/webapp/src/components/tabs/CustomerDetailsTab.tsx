@@ -34,6 +34,18 @@ export function CustomerDetailsTab({
       ? `${"•".repeat(Math.max(0, rawPhone.length - 4))}${rawPhone.slice(-4)}`
       : rawPhone;
 
+  const missStyle = (missing: boolean): React.CSSProperties | undefined =>
+    missing
+      ? {
+          borderColor: "#f87171",
+          background: "#fef2f2",
+        }
+      : undefined;
+
+  const passingVal = (booking.passingType as string) === "MH-12" ? "MH-61" : (booking.passingType ?? "");
+  const isPhoneMissing = rawPhone.replace(/\D/g, "").length !== 10;
+  const isPinMissing = (booking.pinCode || "").replace(/\D/g, "").length !== 6;
+
   return (
     <div className="d5-chamber">
       <div className="d5-chamber-hd">
@@ -63,7 +75,9 @@ export function CustomerDetailsTab({
               onChange={(e) => onPatch({ salesExec: e.target.value })}
             />
           </label>
-          <span className="d5-tag">{booking.bookingNo}</span>
+          <span className="d5-tag" style={isNewBooking ? { background: "#fef3c7", color: "#92400e", border: "1px solid #fcd34d" } : undefined}>
+            {isNewBooking ? "NEW DRAFT · Enter Name + Mobile to auto-save" : booking.bookingNo}
+          </span>
         </div>
       </div>
 
@@ -73,7 +87,8 @@ export function CustomerDetailsTab({
           <div className="d5-sheet-row">
             <label className="d5-row-lbl"><span className="d5-step-num">1</span>Type of Passing</label>
             <select
-              value={(booking.passingType as string) === "MH-12" ? "MH-61" : (booking.passingType ?? "")}
+              value={passingVal}
+              style={missStyle(!passingVal)}
               onChange={(e) => onPassingChange(e.target.value as PassingTick)}
             >
               <option value="" disabled>Select passing type...</option>
@@ -88,6 +103,7 @@ export function CustomerDetailsTab({
             <label className="d5-row-lbl"><span className="d5-step-num">2</span>Type of Purchase</label>
             <select
               value={booking.bookingType ?? ""}
+              style={missStyle(!booking.bookingType)}
               onChange={(e) => onBookingTypeChange(e.target.value as BookingType)}
             >
               <option value="" disabled>Select purchase type...</option>
@@ -104,6 +120,7 @@ export function CustomerDetailsTab({
               <input
                 value={booking.name || ""}
                 placeholder="First name"
+                style={missStyle(!(booking.name || "").trim())}
                 onChange={(e) => onPatch({ name: e.target.value.toUpperCase() })}
               />
               <input
@@ -124,6 +141,7 @@ export function CustomerDetailsTab({
             <input
               value={booking.address || ""}
               placeholder="e.g. Flat 402, Koregaon Park, Pune"
+              style={missStyle(!(booking.address || "").trim())}
               onChange={(e) => onPatch({ address: e.target.value })}
             />
           </div>
@@ -138,7 +156,7 @@ export function CustomerDetailsTab({
                 placeholder="e.g. 9876543210"
                 readOnly={!phoneVisible}
                 onChange={(e) => onPatch({ phone: e.target.value.replace(/\D/g, "").slice(0, 10) })}
-                style={{ flex: 1 }}
+                style={{ flex: 1, ...missStyle(isPhoneMissing) }}
               />
               {!isNewBooking && (
                 <button
@@ -173,6 +191,7 @@ export function CustomerDetailsTab({
               maxLength={6}
               value={booking.pinCode || ""}
               placeholder="e.g. 411001"
+              style={missStyle(isPinMissing)}
               onChange={(e) => onPatch({ pinCode: e.target.value.replace(/\D/g, "").slice(0, 6) })}
             />
           </div>
@@ -186,6 +205,7 @@ export function CustomerDetailsTab({
               max={99}
               value={booking.age ? String(booking.age) : ""}
               placeholder="e.g. 28"
+              style={missStyle(!booking.age)}
               onChange={(e) => onPatch({ age: e.target.value ? Number(e.target.value) : 0 })}
             />
           </div>
@@ -197,6 +217,7 @@ export function CustomerDetailsTab({
               maxLength={10}
               value={booking.pan || ""}
               placeholder="e.g. ABCDE1234F"
+              style={missStyle(!(booking.pan || "").trim())}
               onChange={(e) => onPatch({ pan: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) })}
             />
           </div>
@@ -206,6 +227,7 @@ export function CustomerDetailsTab({
             <input
               value={booking.nominee || ""}
               placeholder="e.g. Full name of nominee"
+              style={missStyle(!(booking.nominee || "").trim())}
               onChange={(e) => onPatch({ nominee: e.target.value.toUpperCase() })}
             />
           </div>
@@ -214,6 +236,7 @@ export function CustomerDetailsTab({
             <label className="d5-row-lbl"><span className="d5-step-num">11</span>Relationship</label>
             <select
               value={booking.nomineeRelationship || ""}
+              style={missStyle(!(booking.nomineeRelationship || "").trim())}
               onChange={(e) => onPatch({ nomineeRelationship: e.target.value })}
             >
               <option value="">Select relationship...</option>
