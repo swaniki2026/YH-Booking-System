@@ -25,6 +25,7 @@ import { PdiTab } from "./tabs/PdiTab";
 import { ReceiptsTab } from "./tabs/ReceiptsTab";
 import { DuplicatePhoneModal } from "./DuplicatePhoneModal";
 import { LocationFilterDropdown } from "./LocationFilterDropdown";
+import { useBackHandler } from "@/lib/useBackButton";
 
 const BookingAuditLogTab = dynamic(
   () => import("./BookingAuditLogTab").then((m) => m.BookingAuditLogTab),
@@ -371,11 +372,22 @@ export function V2Cockpit() {
     setAcOpen(false);
     try {
       window.localStorage.setItem("yh_last_booking_no", chosen.bookingNo);
-      window.history.replaceState(null, "", `/cockpit?booking=${encodeURIComponent(chosen.bookingNo)}`);
+      window.history.pushState(null, "", `/cockpit?booking=${encodeURIComponent(chosen.bookingNo)}`);
     } catch {
       // ignore history errors
     }
   }
+
+  // Back-button support: close overlays first, then step Tabs 2–6 back to Tab 1
+  useBackHandler(Boolean(viewerTarget), () => setViewerTarget(null));
+  useBackHandler(qrOpen, () => setQrOpen(false));
+  useBackHandler(Boolean(dupModal), () => {
+    setDupModal(null);
+    confirmedDupPhoneRef.current = null;
+  });
+  useBackHandler(cockpitTab !== "customer" && !viewerTarget && !qrOpen && !dupModal, () => {
+    setCockpitTab("customer");
+  });
 
   const active = newDraft ?? customers[activeIdx] ?? customers[0];
   const activeDisplay = hasSelectedCustomer

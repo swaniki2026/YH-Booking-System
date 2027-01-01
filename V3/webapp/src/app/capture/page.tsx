@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { DocCornerCropper } from "@/components/DocCornerCropper";
 import { MobileNewBooking } from "@/components/MobileNewBooking";
+import { useBackHandler } from "@/lib/useBackButton";
 import type { BookingRecord } from "@/lib/types";
 import { evaluateSmartKycAndRto, getClientFolderName } from "@/lib/model-master";
 import { packageFilesAsPdfUnder200KB } from "@/lib/pdf-packager";
@@ -54,6 +55,25 @@ function PhoneCaptureInner() {
   const [showKycGuide, setShowKycGuide] = useState(false);
   const [dontShowAgain, setDontShowAgain] = useState(false);
   const [showNewBooking, setShowNewBooking] = useState(false);
+
+  // Back-button support for Mobile Assist: step back through overlays & screens before exiting
+  useBackHandler(pendingCrop !== null, () => setPendingCrop(null));
+  useBackHandler(showKycGuide, () => setShowKycGuide(false));
+  useBackHandler(capturedFiles.length > 0 && pendingCrop === null, () => {
+    setCapturedFiles([]);
+    setPreviewUrls([]);
+    setPdfDataUrl("");
+    setSizeKB(0);
+    setSelectedDocKey("");
+  });
+  useBackHandler(showNewBooking, () => setShowNewBooking(false));
+  useBackHandler(
+    isStaffSearchMode && Boolean(booking) && !showNewBooking && capturedFiles.length === 0 && pendingCrop === null && !showKycGuide,
+    () => {
+      setBooking(null);
+      setSelectedBookingNo("");
+    }
+  );
 
   const camRef = useRef<HTMLInputElement>(null);
   const addPageCamRef = useRef<HTMLInputElement>(null);

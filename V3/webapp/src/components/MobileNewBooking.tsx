@@ -20,6 +20,7 @@ import type {
 import { useV2Store } from "@/lib/v2-store";
 import { AccessoryPickerModal } from "./tabs/AccessoryPickerModal";
 import { DuplicatePhoneModal } from "./DuplicatePhoneModal";
+import { useBackHandler } from "@/lib/useBackButton";
 
 const fmtINR = (n: number) => `₹${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;
 const RELATIONSHIPS = ["Spouse", "Father", "Mother", "Son", "Daughter", "Brother", "Sister", "Other"];
@@ -396,6 +397,11 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
       setSaving(false);
     }
   }
+
+  // Back-button support: close sheets first, then step back cleanly inside Mobile New Booking
+  useBackHandler(accModal !== null, () => setAccModal(null));
+  useBackHandler(dupModal !== null, () => setDupModal(null));
+  useBackHandler(step === 2 && accModal === null && dupModal === null, () => setStep(1));
 
   const stdSelCnt = accessories.filter((a) => a.kind === "std" && a.checked).length;
   const optSelCnt = accessories.filter((a) => a.kind === "opt" && a.checked).length;

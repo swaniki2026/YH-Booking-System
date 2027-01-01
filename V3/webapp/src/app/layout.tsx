@@ -6,6 +6,7 @@ import { AppUpdateAndExtPrompt } from "@/components/AppUpdateAndExtPrompt";
 import { OfficeHoursGate } from "@/components/OfficeHoursGate";
 import { AppInputHelpers } from "@/components/AppInputHelpers";
 import { GlobalConfirmHost } from "@/components/ConfirmDialog";
+import { DoubleBackExitGuard } from "@/components/DoubleBackExitGuard";
 import "./globals.css";
 import "./redesign.css";
 
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <AppUpdateAndExtPrompt />
         <AppInputHelpers />
         <GlobalConfirmHost />
+        <DoubleBackExitGuard />
         <V2StoreProvider>
           <OfficeHoursGate>{children}</OfficeHoursGate>
         </V2StoreProvider>
