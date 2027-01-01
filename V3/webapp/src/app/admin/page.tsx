@@ -50,7 +50,7 @@ export default function AdminConsolePage() {
     deleteFinancier,
     role,
   } = useV2Store();
-  const [tab, setTab] = useState<AdminTab>("masters");
+  const [tab, setTab] = useState<AdminTab>("users");
   const [editingBranch, setEditingBranch] = useState<{ entry: BranchEntry; previousCode?: string } | null>(null);
   const [editingFinancier, setEditingFinancier] = useState<{ entry: FinancierEntry; previousCode?: string } | null>(null);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
@@ -376,10 +376,10 @@ export default function AdminConsolePage() {
     >
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {[
+          { id: "users" as const, label: `Users & Roles (${users.length})` },
           { id: "masters" as const, label: `Model Master (${modelList.length})` },
           { id: "financiers" as const, label: `Finance Providers (${financierList.length})` },
           { id: "branches" as const, label: `Locations (${branchList.length})` },
-          { id: "users" as const, label: `Users & Roles (${users.length})` },
           { id: "whatsapp" as const, label: "WhatsApp" },
           { id: "parivahan" as const, label: "Parivahan & AI Rules" },
         ].map((t) => (
