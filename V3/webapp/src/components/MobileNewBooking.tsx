@@ -55,7 +55,7 @@ const inpStyle: React.CSSProperties = {
 };
 
 export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
-  const { bookings: existingBookings, models: modelsMap, branches: branchesMap, financiers: financiersMap } = useV2Store();
+  const { bookings: existingBookings, models: modelsMap, branches: branchesMap, financiers: financiersMap, accessoryMaster } = useV2Store();
   const models = useMemo(
     () => Object.values(modelsMap).filter((m) => m.active),
     [modelsMap]
@@ -230,7 +230,7 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
           bookingAmt > 0
             ? [{ receiptNo: "R1", label: "R1", date: today, mode: "Online", amount: bookingAmt, uploaded: false }]
             : [],
-        accessories: buildAccessoriesForBooking(model.code, model.segment),
+        accessories: buildAccessoriesForBooking(model.code, model.segment, accessoryMaster),
         docs: buildDocs(ch, [], bookingType),
         approvals: {
           passingOk: false,

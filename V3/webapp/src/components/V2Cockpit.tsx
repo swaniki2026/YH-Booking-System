@@ -86,6 +86,7 @@ export function V2Cockpit() {
     bookings: customers,
     models,
     financiers,
+    accessoryMaster,
     activeIdx,
     setActiveIdx,
     role,
@@ -180,7 +181,7 @@ export function V2Cockpit() {
         { key: "ins", label: "Insurance", val: 0 },
         { key: "hp", label: "HP", val: 0 },
       ],
-      accessories: buildAccessoriesForBooking("", "Red Wing"),
+      accessories: buildAccessoriesForBooking("", "Red Wing", accessoryMaster),
       receipts: [],
       docs: buildDocs("", [], "Normal"),
       approvals: {
@@ -387,7 +388,7 @@ export function V2Cockpit() {
     const base =
       existing.length > 0 && !hasStaleRedWingAcc
         ? existing
-        : buildAccessoriesForBooking(active.model, active.businessLine);
+        : buildAccessoriesForBooking(active.model, active.businessLine, accessoryMaster);
     // Ensure Service Charges (₹1,000) is always present in Standard Accessories & checked by default
     const hasSrv = base.some(
       (a) => a.kind === "std" && (a.id === "rw_srv" || a.id === "bw_srv" || a.name.toLowerCase().includes("service charge"))
@@ -406,7 +407,7 @@ export function V2Cockpit() {
       ];
     }
     return base;
-  }, [active.accessories, active.model, active.businessLine]);
+  }, [active.accessories, active.model, active.businessLine, accessoryMaster]);
 
   // Auto-fill today's date (DD-MM-YYYY) & logged-in Sales Exec if missing
   const todayStr = todayDDMMYYYY();

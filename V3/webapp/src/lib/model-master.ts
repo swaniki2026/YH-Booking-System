@@ -4518,7 +4518,11 @@ export function buildDefaultAccessories(stdCheckedIds?: string[]): AccessoryItem
   ];
 }
 
-export function buildAccessoriesForBooking(modelCode?: string, businessLine?: string): AccessoryItem[] {
+export function buildAccessoriesForBooking(
+  modelCode?: string,
+  businessLine?: string,
+  liveMaster?: Record<string, AccessoryMasterEntry>
+): AccessoryItem[] {
   const code = (modelCode || "").trim().toUpperCase();
   const mm = code ? findModelMaster(code) : undefined;
   // ADV160RW (RedWing) intentionally inherits BigWing accessories & colors
@@ -4527,7 +4531,73 @@ export function buildAccessoriesForBooking(modelCode?: string, businessLine?: st
     (businessLine || "").toLowerCase().includes("bigwing") ||
     (mm?.segment || "").toLowerCase().includes("bigwing") ||
     (mm?.group || "").toLowerCase().includes("bigbikes");
+  const isScooter = isRedWingScooter(code, mm?.name, mm?.group);
 
+  // Use live Accessories Master from DB when available (respects new items, edited prices & ↑/↓ sort order)
+  const masterEntries = liveMaster ? Object.values(liveMaster).filter((a) => a && a.active !== false) : [];
+  if (masterEntries.length > 0) {
+    const matchesDivision = (a: AccessoryMasterEntry) => {
+      const div = (a.division || "Both").toLowerCase().replace(/\s+/g, "");
+      if (div === "both" || div === "") return true;
+      return isBwOrAdv ? div.includes("bigwing") : div.includes("redwing");
+    };
+    const matchesModel = (a: AccessoryMasterEntry) => {
+      const app = (a.modelApplicability || "").trim().toLowerCase();
+      if (!app || app === "all" || app === "all models") return true;
+      if (app === "scooter" || app === "scooters") return !isBwOrAdv && isScooter;
+      if (app === "motorcycle" || app === "motorcycles" || app === "bikes") return !isBwOrAdv && !isScooter;
+      if (!code) return true;
+      const tokens = app.split(/[,;/|]+/).map((t) => t.trim().toUpperCase()).filter(Boolean);
+      return tokens.includes(code);
+    };
+
+    const sorted = masterEntries
+      .filter((a) => matchesDivision(a) && matchesModel(a))
+      .sort((a, b) => {
+        if (a.kind !== b.kind) return a.kind === "std" ? -1 : 1;
+        const sa = typeof a.sortOrder === "number" ? a.sortOrder : 9999;
+        const sb = typeof b.sortOrder === "number" ? b.sortOrder : 9999;
+        if (sa !== sb) return sa - sb;
+        return a.name.localeCompare(b.name);
+      });
+
+    const mapped: AccessoryItem[] = sorted.map((a) => {
+      const label = a.partNo && !a.name.includes(`(${a.partNo})`) ? `${a.name} (${a.partNo})` : a.name;
+      const isSrv =
+        (a.partNo || "").toUpperCase() === "SRV" || a.name.toLowerCase().includes("service charge");
+      const defaultChecked =
+        a.kind === "std"
+          ? isBwOrAdv
+            ? (a.partNo || "").toUpperCase() === "LGS" || isSrv
+            : true
+          : false;
+      return {
+        id: a.id,
+        name: label,
+        kind: a.kind,
+        amount: Number(a.amount) || 0,
+        checked: defaultChecked,
+        foc: false,
+      };
+    });
+
+    const hasSrv = mapped.some(
+      (a) => a.kind === "std" && (a.id === "rw_srv" || a.id === "bw_srv" || a.name.toLowerCase().includes("service charge"))
+    );
+    if (!hasSrv) {
+      mapped.push({
+        id: isBwOrAdv ? "bw_srv" : "rw_srv",
+        name: "Service Charges (SRV)",
+        kind: "std",
+        amount: 1000,
+        checked: true,
+        foc: false,
+      });
+    }
+    return mapped;
+  }
+
+  // Fallback to hardcoded starter lists if live master is not loaded yet
   if (isBwOrAdv) {
     const bwStd = BIGWING_STANDARD_ACCESSORIES.map((a) => ({
       id: a.id,
@@ -4563,7 +4633,6 @@ export function buildAccessoriesForBooking(modelCode?: string, businessLine?: st
     ];
   }
 
-  const isScooter = isRedWingScooter(code, mm?.name, mm?.group);
   const matchType = (applies: "all" | "scooter" | "motorcycle") =>
     applies === "all" || (isScooter ? applies === "scooter" : applies === "motorcycle");
 
