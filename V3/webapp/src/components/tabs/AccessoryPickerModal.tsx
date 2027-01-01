@@ -11,6 +11,7 @@ interface AccessoryPickerModalProps {
   items: AccessoryItem[];
   onToggle: (id: string, checked: boolean) => void;
   onToggleFoc: (id: string, foc: boolean) => void;
+  onChangeAmount: (id: string, amount: number) => void;
   onClose: () => void;
 }
 
@@ -20,6 +21,7 @@ export function AccessoryPickerModal({
   items,
   onToggle,
   onToggleFoc,
+  onChangeAmount,
   onClose,
 }: AccessoryPickerModalProps) {
   useEffect(() => {
@@ -181,18 +183,48 @@ export function AccessoryPickerModal({
                       />
                       FOC
                     </label>
-                    <span
-                      className="d5-mono"
+                    <label
+                      title="Edit amount for this booking"
                       style={{
-                        fontWeight: 700,
-                        minWidth: 64,
-                        textAlign: "right",
-                        textDecoration: a.foc ? "line-through" : "none",
-                        color: a.foc ? "#94a3b8" : "#0f172a",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 2,
+                        padding: "0 6px",
+                        height: 26,
+                        borderRadius: 6,
+                        border: "1px solid #cbd5e1",
+                        background: a.foc ? "#f1f5f9" : "#ffffff",
+                        opacity: a.foc ? 0.6 : 1,
                       }}
                     >
-                      {fmtINR(a.amount)}
-                    </span>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b" }}>₹</span>
+                      <input
+                        type="number"
+                        min={0}
+                        inputMode="numeric"
+                        value={a.amount === 0 ? "0" : String(a.amount)}
+                        disabled={a.foc}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          const num = raw === "" ? 0 : Math.max(0, Number(raw) || 0);
+                          onChangeAmount(a.id, num);
+                        }}
+                        className="d5-mono"
+                        style={{
+                          width: 62,
+                          border: "none",
+                          outline: "none",
+                          background: "transparent",
+                          fontWeight: 700,
+                          fontSize: 12,
+                          textAlign: "right",
+                          textDecoration: a.foc ? "line-through" : "none",
+                          color: a.foc ? "#94a3b8" : "#0f172a",
+                          padding: 0,
+                        }}
+                      />
+                    </label>
                   </div>
                 </div>
               ))}

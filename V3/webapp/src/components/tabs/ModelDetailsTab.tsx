@@ -414,6 +414,9 @@ export function ModelDetailsTab({
         onToggleFoc={(id, foc) =>
           onUpdateAccessories(accessories.map((a) => (a.id === id ? { ...a, foc } : a)))
         }
+        onChangeAmount={(id, amount) =>
+          onUpdateAccessories(accessories.map((a) => (a.id === id ? { ...a, amount } : a)))
+        }
         onClose={() => setAccModal(null)}
       />
     </div>
