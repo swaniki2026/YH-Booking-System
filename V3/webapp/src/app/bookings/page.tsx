@@ -17,26 +17,23 @@ import {
 } from "@/lib/ui-helpers";
 
 export default function BookingsDirectoryPage() {
-  const { bookings, setActiveIdx } = useV2Store();
+  const { filteredBookings: bookings, setActiveIdx, selectedBranches } = useV2Store();
   const [q, setQ] = useState("");
-  const [branchFilter, setBranchFilter] = useState("ALL");
   const router = useRouter();
 
-  const branches = Array.from(new Set(bookings.map((b) => b.branch)));
   const filtered = bookings
     .filter((b) => {
-      const matchBranch = branchFilter === "ALL" || b.branch === branchFilter;
       const s = q.trim().toLowerCase().replace(/^#/, "");
       const ch = (b.chassisNo || "").toLowerCase();
-      const matchQ =
+      return (
         !s ||
         `${b.name} ${b.middleName} ${b.lastName}`.toLowerCase().includes(s) ||
         b.phone.includes(s) ||
         b.bookingNo.toLowerCase().includes(s) ||
         ch.includes(s) ||
         ch.slice(-4).includes(s) ||
-        b.model.toLowerCase().includes(s);
-      return matchBranch && matchQ;
+        b.model.toLowerCase().includes(s)
+      );
     })
     .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
 
@@ -73,29 +70,9 @@ export default function BookingsDirectoryPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <select
-          style={{
-            height: 36,
-            border: "1px solid var(--yh-border)",
-            borderRadius: 9,
-            padding: "0 12px",
-            background: "#fff",
-            fontFamily: "var(--yh-font)",
-            fontSize: "calc(12.5px * var(--yh-scale))",
-            color: "var(--yh-ink-2)",
-          }}
-          value={branchFilter}
-          onChange={(e) => setBranchFilter(e.target.value)}
-        >
-          <option value="ALL">All Branches</option>
-          {branches.map((br) => (
-            <option key={br} value={br}>
-              {br}
-            </option>
-          ))}
-        </select>
         <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--yh-muted)" }}>
           Showing <strong>{filtered.length}</strong> bookings
+          {selectedBranches.length > 0 ? ` · ${selectedBranches.join(", ")}` : ""}
         </span>
       </div>
 

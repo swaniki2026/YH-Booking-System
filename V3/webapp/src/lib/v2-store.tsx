@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type {
   AccessoryMasterEntry,
   BookingRecord,
@@ -29,9 +29,15 @@ const COLOURS_KEY = "yh_v2_colours_v1";
 const MODEL_GROUPS_KEY = "yh_v2_model_groups_v1";
 const ACCESSORIES_KEY = "yh_v2_accessories_master_v1";
 const ROLE_KEY = "yh_v2_role_v1";
+const SELECTED_BRANCHES_KEY = "yh_selected_branches_v1";
 
 interface V2StoreContextValue {
   bookings: BookingRecord[];
+  filteredBookings: BookingRecord[];
+  selectedBranches: string[];
+  allowedBranches: string[];
+  setSelectedBranches: (next: string[]) => void;
+  matchesSelectedBranch: (branch?: string) => boolean;
   models: Record<string, ModelMasterEntry>;
   branches: Record<string, BranchEntry>;
   financiers: Record<string, FinancierEntry>;
@@ -72,6 +78,51 @@ export function V2StoreProvider({ children }: { children: React.ReactNode }) {
   const [accessoryMaster, setAccessoryMaster] = useState<Record<string, AccessoryMasterEntry>>(INITIAL_ACCESSORY_MASTER);
   const [role, setRoleState] = useState<UserRole>("Manager");
   const [activeIdx, setActiveIdx] = useState(0);
+  const [selectedBranches, setSelectedBranchesState] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SELECTED_BRANCHES_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setSelectedBranchesState(parsed.filter((s) => typeof s === "string"));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const allowedBranches = useMemo(() => {
+    const fromMaster = Object.values(branches)
+      .filter((b) => b && b.active !== false && b.name)
+      .map((b) => b.name);
+    const fromBookings = bookings.map((b) => (b.branch || "").trim()).filter(Boolean);
+    return Array.from(new Set([...fromMaster, ...fromBookings]));
+  }, [branches, bookings]);
+
+  function setSelectedBranches(next: string[]) {
+    const clean = Array.from(new Set(next.map((s) => s.trim()).filter(Boolean)));
+    const normalized =
+      allowedBranches.length > 0 && clean.length >= allowedBranches.length ? [] : clean;
+    setSelectedBranchesState(normalized);
+    try {
+      window.localStorage.setItem(SELECTED_BRANCHES_KEY, JSON.stringify(normalized));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function matchesSelectedBranch(branch?: string): boolean {
+    if (selectedBranches.length === 0) return true;
+    const b = String(branch || "").trim().toLowerCase();
+    return selectedBranches.some((s) => s.toLowerCase() === b);
+  }
+
+  const filteredBookings = useMemo(() => {
+    if (selectedBranches.length === 0) return bookings;
+    const wanted = new Set(selectedBranches.map((s) => s.toLowerCase()));
+    return bookings.filter((b) => wanted.has(String(b.branch || "").trim().toLowerCase()));
+  }, [bookings, selectedBranches]);
 
   useEffect(() => {
     let cancelled = false;
@@ -453,6 +504,11 @@ export function V2StoreProvider({ children }: { children: React.ReactNode }) {
     <V2StoreContext.Provider
       value={{
         bookings,
+        filteredBookings,
+        selectedBranches,
+        allowedBranches,
+        setSelectedBranches,
+        matchesSelectedBranch,
         models,
         branches,
         financiers,

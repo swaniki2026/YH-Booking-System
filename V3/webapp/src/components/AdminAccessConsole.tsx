@@ -4,11 +4,14 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import {
   EXTRA_DUTIES,
+  parseUserBranches,
+  userHasBranchAccess,
   VISIBLE_ROLES,
   type AppRole,
   type PublicUserRecord,
   type RolePermissionRow,
 } from "@/lib/access-control";
+import { useV2Store } from "@/lib/v2-store";
 import { IconView } from "@/components/Icons";
 import { uiConfirm } from "@/components/ConfirmDialog";
 import { BulkUserImportWizard, type AnalysisResponse } from "@/components/BulkUserImportWizard";
@@ -50,6 +53,7 @@ function roleBadgeStyle(role: AppRole): React.CSSProperties {
 }
 
 export function AdminAccessConsole({ currentRole, branchNames, onNotify }: AdminAccessConsoleProps) {
+  const { selectedBranches } = useV2Store();
   const [subTab, setSubTab] = useState<"users" | "roles">("users");
   const [users, setUsers] = useState<PublicUserRecord[]>([]);
   const [roleMatrix, setRoleMatrix] = useState<RolePermissionRow[]>([]);
@@ -92,10 +96,11 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
 
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return users.filter(
-      (u) => !q || `${u.name} ${u.phone} ${u.role} ${u.branch} ${u.department || ""} ${u.email || ""}`.toLowerCase().includes(q)
-    );
-  }, [users, search]);
+    return users.filter((u) => {
+      if (!userHasBranchAccess(u.branch, selectedBranches)) return false;
+      return !q || `${u.name} ${u.phone} ${u.role} ${u.branch} ${u.department || ""} ${u.email || ""}`.toLowerCase().includes(q);
+    });
+  }, [users, search, selectedBranches]);
 
   const activeCount = users.filter((u) => u.active).length;
   const disabledCount = users.length - activeCount;
@@ -453,9 +458,39 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                             )}
                           </td>
                           <td>
-                            <div>{u.branch}</div>
+                            <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                              {parseUserBranches(u.branch).map((loc) => (
+                                <span
+                                  key={loc}
+                                  style={{
+                                    fontSize: 10,
+                                    fontWeight: 600,
+                                    padding: "2px 7px",
+                                    borderRadius: 99,
+                                    background:
+                                      loc === "All Branches"
+                                        ? "#0f172a"
+                                        : loc.toLowerCase().includes("bw")
+                                        ? "#eff6ff"
+                                        : "#f1f5f9",
+                                    color:
+                                      loc === "All Branches"
+                                        ? "#ffffff"
+                                        : loc.toLowerCase().includes("bw")
+                                        ? "#1d4ed8"
+                                        : "#334155",
+                                    border:
+                                      loc === "All Branches"
+                                        ? "1px solid #0f172a"
+                                        : `1px solid ${loc.toLowerCase().includes("bw") ? "#bfdbfe" : "#cbd5e1"}`,
+                                  }}
+                                >
+                                  {loc}
+                                </span>
+                              ))}
+                            </div>
                             {u.department && (
-                              <div style={{ fontSize: 10.5, color: "#64748b", fontWeight: 600 }}>{u.department}</div>
+                              <div style={{ fontSize: 10.5, color: "#64748b", fontWeight: 500, marginTop: 2 }}>{u.department}</div>
                             )}
                           </td>
                           <td>
@@ -637,13 +672,54 @@ export function AdminAccessConsole({ currentRole, branchNames, onNotify }: Admin
                     {VISIBLE_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                   </select>
                 </label>
-                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700 }}>
-                  Branch (pick or type) *
-                  <input list="yh-branch-list" value={draft.branch} onChange={(e) => setDraft({ ...draft, branch: e.target.value })} style={{ height: 34, border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 10px" }} />
-                  <datalist id="yh-branch-list">
-                    {branchOptions.map((b) => <option key={b} value={b} />)}
-                  </datalist>
-                </label>
+                <div style={{ gridColumn: "1 / -1", display: "grid", gap: 6 }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 700 }}>
+                    Assigned Locations (All, 1, or multiple) *
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {branchOptions.map((loc) => {
+                      const currentLocs = parseUserBranches(draft.branch);
+                      const isAll = currentLocs.includes("All Branches");
+                      const checked = loc === "All Branches" ? isAll : !isAll && currentLocs.includes(loc);
+                      return (
+                        <label
+                          key={loc}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 6,
+                            padding: "5px 10px",
+                            borderRadius: 8,
+                            border: `1px solid ${checked ? "#c80025" : "#cbd5e1"}`,
+                            background: checked ? "#fff1f3" : "#ffffff",
+                            fontSize: 12,
+                            fontWeight: checked ? 600 : 500,
+                            color: checked ? "#c80025" : "#334155",
+                            cursor: "pointer",
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            style={{ accentColor: "#c80025" }}
+                            onChange={(e) => {
+                              if (loc === "All Branches") {
+                                setDraft({ ...draft, branch: "All Branches" });
+                                return;
+                              }
+                              const base = isAll ? [] : currentLocs.filter((x) => x !== "All Branches");
+                              const next = e.target.checked
+                                ? Array.from(new Set([...base, loc]))
+                                : base.filter((x) => x !== loc);
+                              setDraft({ ...draft, branch: next.length === 0 ? "All Branches" : next.join(", ") });
+                            }}
+                          />
+                          {loc}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                 <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700 }}>

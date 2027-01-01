@@ -196,3 +196,41 @@ export async function writeRoleMatrix(rows: RolePermissionRow[]): Promise<boolea
     return false;
   }
 }
+
+/**
+ * Parse a user's stored `branch` field (supports "All Branches", single branch,
+ * or comma-separated multi-branch strings like "Hadapsar RW, Hadapsar BW").
+ */
+export function parseUserBranches(branchStr?: string | null): string[] {
+  const raw = String(branchStr || "").trim();
+  if (!raw || raw.toLowerCase() === "all" || raw.toLowerCase() === "all branches") {
+    return ["All Branches"];
+  }
+  const parts = Array.from(
+    new Set(
+      raw
+        .split(/[,;|]+/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    )
+  );
+  if (parts.length === 0 || parts.some((p) => p.toLowerCase() === "all branches" || p.toLowerCase() === "all")) {
+    return ["All Branches"];
+  }
+  return parts;
+}
+
+/**
+ * Check whether a user assigned to `userBranchStr` matches the active global
+ * location filter (`selectedBranches` empty = All Locations).
+ */
+export function userHasBranchAccess(
+  userBranchStr: string | undefined | null,
+  selectedBranches: string[]
+): boolean {
+  if (!selectedBranches || selectedBranches.length === 0) return true;
+  const userBranches = parseUserBranches(userBranchStr);
+  if (userBranches.includes("All Branches")) return true;
+  const wanted = new Set(selectedBranches.map((b) => b.trim().toLowerCase()));
+  return userBranches.some((ub) => wanted.has(ub.toLowerCase()));
+}

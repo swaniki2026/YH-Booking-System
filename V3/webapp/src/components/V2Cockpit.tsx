@@ -24,6 +24,7 @@ import { ModelDetailsTab } from "./tabs/ModelDetailsTab";
 import { PdiTab } from "./tabs/PdiTab";
 import { ReceiptsTab } from "./tabs/ReceiptsTab";
 import { DuplicatePhoneModal } from "./DuplicatePhoneModal";
+import { LocationFilterDropdown } from "./LocationFilterDropdown";
 
 const BookingAuditLogTab = dynamic(
   () => import("./BookingAuditLogTab").then((m) => m.BookingAuditLogTab),
@@ -1094,25 +1095,11 @@ export function V2Cockpit() {
               )}
             </div>
 
+            <LocationFilterDropdown />
+
             <button type="button" className="yh-btn-new" onClick={startNewBooking}>
               + New booking
             </button>
-
-            <select
-              className="yh-role-sel"
-              value={role}
-              onChange={(e) => setRole(e.target.value as UserRole)}
-              aria-label="Switch Role"
-            >
-              <option value="Admin">Admin</option>
-              <option value="Manager">Manager</option>
-              <option value="Accounts">Accounts</option>
-              <option value="Staff">Staff</option>
-            </select>
-
-            <span className="yh-ext-pill">
-              <span className="yh-dot-g" /> Vahan ext. connected
-            </span>
 
             <FontScaleToggle />
 

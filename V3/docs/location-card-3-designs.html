@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Yash Honda BS Desk — 3 Location Card Designs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --rw: #c80025;
+      --rw-soft: #fff4f5;
+      --rw-bd: #f7c7cf;
+      --bw: #1d4ed8;
+      --bw-soft: #f0f6ff;
+      --bw-bd: #c7ddfb;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bg: #f1f5f9;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 26px 28px 40px; font-family: var(--font);
+      background: var(--bg); color: var(--ink); font-size: 13px;
+    }
+    h1 { margin: 0 0 4px; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+    .intro { margin: 0 0 24px; color: var(--muted); font-size: 13px; }
+    .opt-block { margin-bottom: 28px; }
+    .opt-hd {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+    }
+    .opt-num {
+      font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 99px;
+      background: #0f172a; color: #fff;
+    }
+    .opt-num.rec { background: var(--rw); }
+    .opt-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .opt-desc { font-size: 12px; color: var(--muted); }
+    .grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+    }
+    @media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+    .seg {
+      font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 99px;
+      letter-spacing: .03em; text-transform: uppercase;
+    }
+    .seg.rw { background: var(--rw-soft); color: var(--rw); border: 1px solid var(--rw-bd); }
+    .seg.bw { background: var(--bw-soft); color: var(--bw); border: 1px solid var(--bw-bd); }
+    .tabnum { font-variant-numeric: tabular-nums; }
+
+    /* =======================================================
+       OPTION 1 — STUDIO METRIC TILES (RECOMMENDED)
+       ======================================================= */
+    .c1 {
+      background: #fff; border: 1px solid var(--line); border-radius: 13px;
+      padding: 13px 14px 12px; cursor: pointer; position: relative; overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15,23,42,.04); transition: all .16s ease;
+    }
+    .c1::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px; background: var(--rw);
+    }
+    .c1.bw::before { background: var(--bw); }
+    .c1:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -6px rgba(15,23,42,.10); border-color: #cbd5e1; }
+    .c1.active { border-color: var(--rw); box-shadow: 0 0 0 2px rgba(200,0,37,.12), 0 8px 20px -6px rgba(15,23,42,.10); }
+    .c1.bw.active { border-color: var(--bw); box-shadow: 0 0 0 2px rgba(29,78,216,.12), 0 8px 20px -6px rgba(15,23,42,.10); }
+
+    .c1-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 11px; }
+    .c1-name { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .c1-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9;
+      padding: 8px 0; margin-bottom: 9px;
+    }
+    .c1-st { padding: 0 6px; border-right: 1px solid #f1f5f9; }
+    .c1-st:first-child { padding-left: 0; }
+    .c1-st:last-child { border-right: none; padding-right: 0; }
+    .c1-st label { display: block; font-size: 10px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+    .c1-st strong { display: block; font-size: 19px; font-weight: 600; margin-top: 1px; line-height: 1.1; }
+    .c1-st strong.open { color: #b45309; }
+    .c1-st strong.done { color: #15803d; }
+    .c1-ft { display: flex; align-items: center; gap: 9px; }
+    .c1-bar { flex: 1; height: 5px; border-radius: 99px; background: #fef3c7; overflow: hidden; }
+    .c1-bar i { display: block; height: 100%; background: #16a34a; border-radius: 99px; }
+    .c1-age {
+      font-size: 11px; font-weight: 500; color: #475569; background: #f8fafc;
+      border: 1px solid var(--line); padding: 1px 7px; border-radius: 99px; white-space: nowrap;
+    }
+
+    /* =======================================================
+       OPTION 2 — GLASS DONUT PROGRESS
+       ======================================================= */
+    .c2 {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px;
+      padding: 14px 15px; cursor: pointer; display: flex; justify-content: space-between;
+      align-items: center; gap: 12px;
+      box-shadow: 0 2px 10px rgba(15,23,42,.04); transition: all .16s ease;
+    }
+    .c2:hover { transform: translateY(-1px); border-color: #cbd5e1; box-shadow: 0 10px 22px -8px rgba(15,23,42,.12); }
+    .c2.active { border-color: var(--rw); box-shadow: 0 0 0 2px rgba(200,0,37,.12); }
+    .c2.bw.active { border-color: var(--bw); box-shadow: 0 0 0 2px rgba(29,78,216,.12); }
+    .c2-left { display: grid; gap: 7px; min-width: 0; }
+    .c2-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .c2-name { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .c2-total { font-size: 23px; font-weight: 600; line-height: 1; color: var(--ink); }
+    .c2-total span { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-left: 3px; }
+    .c2-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+    .mini-p {
+      font-size: 10.5px; font-weight: 500; padding: 2px 7px; border-radius: 6px;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .mp-open { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .mp-done { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+    .mp-age { background: #f8fafc; color: #475569; border-color: var(--line); }
+
+    .ring { width: 58px; height: 58px; flex-shrink: 0; position: relative; display: grid; place-items: center; }
+    .ring svg { transform: rotate(-90deg); width: 58px; height: 58px; }
+    .ring-txt { position: absolute; font-size: 11.5px; font-weight: 600; color: var(--ink); text-align: center; line-height: 1.05; }
+    .ring-txt small { display: block; font-size: 8.5px; font-weight: 500; color: var(--muted); }
+
+    /* =======================================================
+       OPTION 3 — SLEEK EXECUTIVE BAND
+       ======================================================= */
+    .c3 {
+      background: #fff; border: 1px solid var(--line); border-radius: 13px;
+      overflow: hidden; cursor: pointer;
+      box-shadow: 0 2px 10px rgba(15,23,42,.04); transition: all .16s ease;
+    }
+    .c3:hover { transform: translateY(-1px); border-color: #cbd5e1; box-shadow: 0 10px 22px -8px rgba(15,23,42,.12); }
+    .c3.active { border-color: var(--rw); box-shadow: 0 0 0 2px rgba(200,0,37,.12); }
+    .c3.bw.active { border-color: var(--bw); box-shadow: 0 0 0 2px rgba(29,78,216,.12); }
+    .c3-band {
+      padding: 8px 13px; display: flex; justify-content: space-between; align-items: center;
+      background: var(--rw-soft); border-bottom: 1px solid var(--rw-bd);
+    }
+    .c3.bw .c3-band { background: var(--bw-soft); border-bottom-color: var(--bw-bd); }
+    .c3-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .c3-body {
+      padding: 12px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .c3-hero strong { display: block; font-size: 26px; font-weight: 600; line-height: 1; color: var(--ink); }
+    .c3-hero span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: .04em; }
+    .c3-stack { display: grid; gap: 4px; text-align: right; }
+    .c3-row { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 11.5px; color: #475569; }
+    .c3-row b { font-weight: 600; color: var(--ink); min-width: 18px; text-align: right; }
+    .dot { width: 6px; height: 6px; border-radius: 99px; display: inline-block; }
+    .d-open { background: #f59e0b; }
+    .d-done { background: #16a34a; }
+    .d-age { background: #64748b; }
+  </style>
+</head>
+<body>
+  <h1>3 Location Snapshot Card Designs</h1>
+  <p class="intro">Click any card to preview the <strong>selected / active filter</strong> state. Every option keeps the thin, crisp Inter font (400/500/600) and automatically scales for any number of branches.</p>
+
+  <!-- OPTION 1 -->
+  <div class="opt-block">
+    <div class="opt-hd">
+      <span class="opt-num rec">Option 1 · Recommended</span>
+      <span class="opt-title">Studio Metric Tiles</span>
+      <span class="opt-desc">Subtle RedWing/BigWing left accent bar, 3 hairline-split numbers (Total · Open · Delivered), green-vs-amber bar + avg ageing pill.</span>
+    </div>
+    <div class="grid" id="opt1"></div>
+  </div>
+
+  <!-- OPTION 2 -->
+  <div class="opt-block">
+    <div class="opt-hd">
+      <span class="opt-num">Option 2</span>
+      <span class="opt-title">Glass Donut Progress</span>
+      <span class="opt-desc">Clean SVG completion ring on the right showing % Delivered, with soft mini pills for Open, Delivered &amp; Avg Ageing.</span>
+    </div>
+    <div class="grid" id="opt2"></div>
+  </div>
+
+  <!-- OPTION 3 -->
+  <div class="opt-block">
+    <div class="opt-hd">
+      <span class="opt-num">Option 3</span>
+      <span class="opt-title">Sleek Executive Band</span>
+      <span class="opt-desc">Soft tinted header band (RedWing rose / BigWing ice-blue), big calm booking count on the left, clean dot-aligned stats on the right.</span>
+    </div>
+    <div class="grid" id="opt3"></div>
+  </div>
+
+  <script>
+    const DATA = [
+      { name: "Hadapsar RW", seg: "RedWing", total: 3, open: 2, done: 1, avg: 4 },
+      { name: "Hadapsar BW", seg: "BigWing", total: 3, open: 3, done: 0, avg: 10 },
+      { name: "Fursungi",    seg: "RedWing", total: 2, open: 2, done: 0, avg: 8 },
+      { name: "Wadki",       seg: "RedWing", total: 2, open: 1, done: 1, avg: 8 },
+    ];
+
+    function toggle(el) {
+      el.classList.toggle("active");
+    }
+
+    document.getElementById("opt1").innerHTML = DATA.map((d, i) => {
+      const bw = d.seg === "BigWing";
+      const pct = d.total ? Math.round((d.done / d.total) * 100) : 0;
+      return `<div class="c1 ${bw ? "bw" : ""} ${i === 0 ? "active" : ""}" onclick="toggle(this)">
+        <div class="c1-top">
+          <span class="c1-name">${d.name}</span>
+          <span class="seg ${bw ? "bw" : "rw"}">${d.seg}</span>
+        </div>
+        <div class="c1-stats">
+          <div class="c1-st"><label>Total</label><strong class="tabnum">${d.total}</strong></div>
+          <div class="c1-st"><label>Open</label><strong class="tabnum open">${d.open}</strong></div>
+          <div class="c1-st"><label>Delivered</label><strong class="tabnum done">${d.done}</strong></div>
+        </div>
+        <div class="c1-ft">
+          <div class="c1-bar" title="${pct}% delivered"><i style="width:${pct}%"></i></div>
+          <span class="c1-age tabnum">${d.avg}d avg</span>
+        </div>
+      </div>`;
+    }).join("");
+
+    document.getElementById("opt2").innerHTML = DATA.map((d, i) => {
+      const bw = d.seg === "BigWing";
+      const pct = d.total ? Math.round((d.done / d.total) * 100) : 0;
+      const r = 23, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
+      return `<div class="c2 ${bw ? "bw" : ""} ${i === 0 ? "active" : ""}" onclick="toggle(this)">
+        <div class="c2-left">
+          <div class="c2-head">
+            <span class="c2-name">${d.name}</span>
+            <span class="seg ${bw ? "bw" : "rw"}">${d.seg}</span>
+          </div>
+          <div class="c2-total tabnum">${d.total}<span>bookings</span></div>
+          <div class="c2-pills">
+            <span class="mini-p mp-open tabnum">${d.open} open</span>
+            <span class="mini-p mp-done tabnum">${d.done} done</span>
+            <span class="mini-p mp-age tabnum">${d.avg}d avg</span>
+          </div>
+        </div>
+        <div class="ring">
+          <svg viewBox="0 0 58 58">
+            <circle cx="29" cy="29" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="5.5" />
+            <circle cx="29" cy="29" r="${r}" fill="none" stroke="${bw ? "#1d4ed8" : "#16a34a"}" stroke-width="5.5"
+              stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" />
+          </svg>
+          <div class="ring-txt tabnum">${pct}%<small>done</small></div>
+        </div>
+      </div>`;
+    }).join("");
+
+    document.getElementById("opt3").innerHTML = DATA.map((d, i) => {
+      const bw = d.seg === "BigWing";
+      return `<div class="c3 ${bw ? "bw" : ""} ${i === 0 ? "active" : ""}" onclick="toggle(this)">
+        <div class="c3-band">
+          <span class="c3-name">${d.name}</span>
+          <span class="seg ${bw ? "bw" : "rw"}">${d.seg}</span>
+        </div>
+        <div class="c3-body">
+          <div class="c3-hero">
+            <strong class="tabnum">${d.total}</strong>
+            <span>Bookings</span>
+          </div>
+          <div class="c3-stack">
+            <div class="c3-row"><i class="dot d-open"></i> Open <b class="tabnum">${d.open}</b></div>
+            <div class="c3-row"><i class="dot d-done"></i> Delivered <b class="tabnum">${d.done}</b></div>
+            <div class="c3-row"><i class="dot d-age"></i> Avg Age <b class="tabnum">${d.avg}d</b></div>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+  </script>
+</body>
+</html>

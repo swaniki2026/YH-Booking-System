@@ -37,8 +37,32 @@ function calcAgeDays(dateStr?: string): number | null {
 }
 
 export default function HomeDashboardPage() {
-  const { bookings, setActiveIdx } = useV2Store();
+  const {
+    bookings: allBookings,
+    filteredBookings: bookings,
+    branches,
+    allowedBranches,
+    selectedBranches,
+    setSelectedBranches,
+    setActiveIdx,
+  } = useV2Store();
   const router = useRouter();
+
+  const branchSegMap = new Map<string, string>();
+  Object.values(branches).forEach((br) => {
+    if (br?.name) branchSegMap.set(br.name.trim().toLowerCase(), br.segment || "RedWing");
+  });
+
+  function toggleCardLoc(loc: string) {
+    if (allowedBranches.length <= 1) return;
+    if (selectedBranches.includes(loc)) {
+      setSelectedBranches(selectedBranches.filter((b) => b !== loc));
+    } else if (selectedBranches.length === 0) {
+      setSelectedBranches([loc]);
+    } else {
+      setSelectedBranches([...selectedBranches, loc]);
+    }
+  }
 
   const totalDue = bookings.reduce(
     (s, b) => s + b.pricing.reduce((ps, p) => (p.key === "disc" ? ps - p.val : ps + p.val), 0),
@@ -50,7 +74,7 @@ export default function HomeDashboardPage() {
   const pctCollected = totalDue > 0 ? Math.min(100, Math.round((totalPaid / totalDue) * 100)) : 0;
 
   function openInCockpit(idx: number) {
-    const picked = bookings[idx];
+    const picked = allBookings[idx];
     setActiveIdx(idx);
     if (picked) {
       try {
@@ -58,21 +82,118 @@ export default function HomeDashboardPage() {
       } catch {
         // ignore
       }
-      router.push(`/?booking=${encodeURIComponent(picked.bookingNo)}`);
+      router.push(`/cockpit?booking=${encodeURIComponent(picked.bookingNo)}`);
       return;
     }
-    router.push("/");
+    router.push("/cockpit");
   }
 
   const recentSorted = bookings
-    .map((b, idx) => ({ b, idx }))
+    .map((b) => ({ b, idx: allBookings.findIndex((ab) => ab.bookingNo === b.bookingNo) }))
     .sort((a, b) => (Number(b.b.id) || 0) - (Number(a.b.id) || 0));
 
   return (
     <V2PageShell title="Dealership Home">
+      {/* Compact Option 1: Studio Metric Tiles for EVERY branch */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))",
+          gap: 9,
+          marginBottom: 12,
+        }}
+      >
+        {allowedBranches.map((loc) => {
+          const rows = allBookings.filter(
+            (b) => String(b.branch || "").trim().toLowerCase() === loc.toLowerCase()
+          );
+          const del = rows.filter((b) => Boolean(b.approvals.hsrpRecdDate)).length;
+          const open = rows.length - del;
+          const ages = rows.map((b) => calcAgeDays(b.bookingDate)).filter((a): a is number => a !== null);
+          const avg = ages.length ? Math.round(ages.reduce((s, a) => s + a, 0) / ages.length) : 0;
+          const pct = rows.length ? Math.round((del / rows.length) * 100) : 0;
+          const isBw = (branchSegMap.get(loc.toLowerCase()) || loc).toLowerCase().includes("big");
+          const isSel = selectedBranches.includes(loc);
+          return (
+            <button
+              key={loc}
+              type="button"
+              onClick={() => toggleCardLoc(loc)}
+              title={`Click to filter by ${loc}`}
+              style={{
+                textAlign: "left",
+                background: "#ffffff",
+                border: `1px solid ${isSel ? (isBw ? "#1d4ed8" : "#c80025") : "#e2e8f0"}`,
+                borderLeft: `3px solid ${isBw ? "#1d4ed8" : "#c80025"}`,
+                borderRadius: 11,
+                padding: "8px 11px 7px 11px",
+                cursor: allowedBranches.length > 1 ? "pointer" : "default",
+                boxShadow: isSel
+                  ? `0 0 0 2px ${isBw ? "rgba(29,78,216,0.12)" : "rgba(200,0,37,0.12)"}`
+                  : "0 1px 4px rgba(15,23,42,0.03)",
+                fontFamily: "var(--yh-font)",
+                display: "grid",
+                gap: 5,
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: "#0f172a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {loc}
+                </span>
+                <span
+                  style={{
+                    fontSize: 9,
+                    fontWeight: 600,
+                    padding: "1px 6px",
+                    borderRadius: 99,
+                    textTransform: "uppercase",
+                    background: isBw ? "#f0f6ff" : "#fff4f5",
+                    color: isBw ? "#1d4ed8" : "#c80025",
+                    border: `1px solid ${isBw ? "#c7ddfb" : "#f7c7cf"}`,
+                    flexShrink: 0,
+                  }}
+                >
+                  {isBw ? "BigWing" : "RedWing"}
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, 1fr)",
+                  borderTop: "1px solid #f1f5f9",
+                  borderBottom: "1px solid #f1f5f9",
+                  padding: "4px 0",
+                }}
+              >
+                <div style={{ borderRight: "1px solid #f1f5f9", paddingRight: 5 }}>
+                  <div style={{ fontSize: 9, color: "#64748b", textTransform: "uppercase", fontWeight: 500 }}>Total</div>
+                  <div className="tabular" style={{ fontSize: 15, fontWeight: 600, color: "#0f172a", lineHeight: 1.15 }}>{rows.length}</div>
+                </div>
+                <div style={{ borderRight: "1px solid #f1f5f9", padding: "0 6px" }}>
+                  <div style={{ fontSize: 9, color: "#64748b", textTransform: "uppercase", fontWeight: 500 }}>Open</div>
+                  <div className="tabular" style={{ fontSize: 15, fontWeight: 600, color: "#b45309", lineHeight: 1.15 }}>{open}</div>
+                </div>
+                <div style={{ paddingLeft: 6 }}>
+                  <div style={{ fontSize: 9, color: "#64748b", textTransform: "uppercase", fontWeight: 500 }}>Done</div>
+                  <div className="tabular" style={{ fontSize: 15, fontWeight: 600, color: "#15803d", lineHeight: 1.15 }}>{del}</div>
+                </div>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ flex: 1, height: 4, borderRadius: 99, background: "#fef3c7", overflow: "hidden" }}>
+                  <div style={{ width: `${pct}%`, height: "100%", background: "#16a34a", borderRadius: 99 }} />
+                </div>
+                <span className="tabular" style={{ fontSize: 10, fontWeight: 500, color: "#475569", whiteSpace: "nowrap" }}>
+                  {avg}d avg
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
       <div
         className="v2-grid-4"
-        style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 12, marginBottom: 14 }}
+        style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10, marginBottom: 12 }}
       >
         <div
           style={{
@@ -179,6 +300,7 @@ export default function HomeDashboardPage() {
               <tr style={{ background: "#f8fafc" }}>
                 <th style={{ padding: "8px 12px", fontSize: 10.5, letterSpacing: "0.04em", color: "var(--yh-muted)" }}>Booking No.</th>
                 <th style={{ padding: "8px 12px", fontSize: 10.5, letterSpacing: "0.04em", color: "var(--yh-muted)" }}>Customer</th>
+                <th style={{ padding: "8px 12px", fontSize: 10.5, letterSpacing: "0.04em", color: "var(--yh-muted)" }}>Location</th>
                 <th style={{ padding: "8px 12px", fontSize: 10.5, letterSpacing: "0.04em", color: "var(--yh-muted)" }}>Model &amp; Chassis</th>
                 <th style={{ padding: "8px 12px", fontSize: 10.5, letterSpacing: "0.04em", color: "var(--yh-muted)", textAlign: "center" }}>AGEING</th>
                 <th style={{ padding: "8px 12px", fontSize: 10.5, letterSpacing: "0.04em", color: "var(--yh-muted)" }}>Docs</th>
@@ -206,6 +328,22 @@ export default function HomeDashboardPage() {
                     <td style={{ padding: "8px 12px", fontSize: "calc(12px * var(--yh-scale))" }}>
                       <strong style={{ fontWeight: 600 }}>{b.name} {b.middleName} {b.lastName}</strong>{" "}
                       <span style={{ color: "var(--yh-muted)" }}>· {b.phone}</span>
+                    </td>
+                    <td style={{ padding: "8px 12px" }}>
+                      <span
+                        style={{
+                          fontSize: 10.5,
+                          fontWeight: 500,
+                          padding: "2px 8px",
+                          borderRadius: 99,
+                          background: (b.branch || "").toLowerCase().includes("bw") ? "#eff6ff" : "#f1f5f9",
+                          color: (b.branch || "").toLowerCase().includes("bw") ? "#1d4ed8" : "#334155",
+                          border: `1px solid ${(b.branch || "").toLowerCase().includes("bw") ? "#bfdbfe" : "#cbd5e1"}`,
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {b.branch || "—"}
+                      </span>
                     </td>
                     <td style={{ padding: "8px 12px", fontSize: "calc(12px * var(--yh-scale))" }}>
                       {b.model} · <span style={{ color: "var(--yh-muted)" }}>{simpleColor(b.color)} · #{ch4 || "—"}</span>

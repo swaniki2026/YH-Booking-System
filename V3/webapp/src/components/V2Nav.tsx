@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { UserRole } from "@/lib/types";
 import { useV2Store } from "@/lib/v2-store";
 import { uiAlert } from "./ConfirmDialog";
+import { LocationFilterDropdown } from "./LocationFilterDropdown";
 
 const FS_KEY = "yh_font_scale_v1";
 type FontScale = "s" | "m" | "l";
@@ -109,6 +110,26 @@ export function FontScaleToggle() {
 
 export function V2Rail() {
   const pathname = usePathname();
+  const { role, setRole } = useV2Store();
+  const [switchOpen, setSwitchOpen] = useState(false);
+  const switchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!switchOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (switchRef.current && !switchRef.current.contains(e.target as Node)) setSwitchOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSwitchOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [switchOpen]);
+
   return (
     <aside className="yh-rail" aria-label="Primary Navigation">
       <Link href="/home" className="yh-rail-brand" style={{ gap: 3 }}>
@@ -172,13 +193,117 @@ export function V2Rail() {
           <br />
           Ext.
         </a>
-        <Link className="yh-rail-link" href="/login">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-            <circle cx="8.5" cy="7" r="4" />
-          </svg>
-          Switch
-        </Link>
+        <div ref={switchRef} style={{ position: "relative" }}>
+          <button
+            type="button"
+            className={`yh-rail-link${switchOpen ? " active" : ""}`}
+            onClick={() => setSwitchOpen((v) => !v)}
+            title="Switch Active Role"
+            style={{ width: "100%", border: "none", background: switchOpen ? "#fff1f3" : "transparent", cursor: "pointer" }}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="8.5" cy="7" r="4" />
+            </svg>
+            Switch
+            <span
+              style={{
+                fontSize: 9,
+                fontWeight: 600,
+                padding: "0 5px",
+                borderRadius: 99,
+                background: "#f1f5f9",
+                color: "#334155",
+                border: "1px solid #cbd5e1",
+                marginTop: 1,
+              }}
+            >
+              {role}
+            </span>
+          </button>
+
+          {switchOpen && (
+            <div
+              style={{
+                position: "absolute",
+                left: 66,
+                bottom: 0,
+                width: 210,
+                background: "#ffffff",
+                border: "1px solid #cbd5e1",
+                borderRadius: 12,
+                padding: 8,
+                boxShadow: "0 18px 42px rgba(15,23,42,0.18)",
+                display: "grid",
+                gap: 3,
+                zIndex: 220,
+                fontFamily: "var(--yh-font)",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 600,
+                  color: "#64748b",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.04em",
+                  padding: "3px 6px 6px",
+                  borderBottom: "1px solid #e2e8f0",
+                }}
+              >
+                Switch Active Role
+              </div>
+              {(["Admin", "Manager", "Accounts", "Staff"] as UserRole[]).map((r) => {
+                const isActive = role === r;
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => {
+                      setRole(r);
+                      setSwitchOpen(false);
+                    }}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "7px 9px",
+                      borderRadius: 8,
+                      border: `1px solid ${isActive ? "#f3a6b4" : "transparent"}`,
+                      background: isActive ? "#fff1f3" : "transparent",
+                      color: isActive ? "#c80025" : "#0f172a",
+                      fontSize: 12.5,
+                      fontWeight: isActive ? 600 : 500,
+                      cursor: "pointer",
+                      fontFamily: "var(--yh-font)",
+                    }}
+                  >
+                    <span>{r}</span>
+                    {isActive && <span>✓</span>}
+                  </button>
+                );
+              })}
+              <div style={{ height: 1, background: "#e2e8f0", margin: "2px 0" }} />
+              <Link
+                href="/login"
+                onClick={() => setSwitchOpen(false)}
+                style={{
+                  fontSize: 11.5,
+                  fontWeight: 500,
+                  color: "#475569",
+                  padding: "6px 9px",
+                  borderRadius: 7,
+                  textDecoration: "none",
+                  display: "flex",
+                  justifyContent: "space-between",
+                }}
+              >
+                <span>Sign in / Account</span>
+                <span>→</span>
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
     </aside>
   );
@@ -377,6 +502,8 @@ export function V2PageShell({
               )}
             </div>
 
+            <LocationFilterDropdown />
+
             <Link
               href="/cockpit?new=1"
               className="yh-btn-new"
@@ -388,22 +515,6 @@ export function V2PageShell({
             >
               + New booking
             </Link>
-
-            <select
-              className="yh-role-sel"
-              value={role}
-              onChange={(e) => setRole(e.target.value as UserRole)}
-              aria-label="Switch Role"
-            >
-              <option value="Admin">Admin</option>
-              <option value="Manager">Manager</option>
-              <option value="Accounts">Accounts</option>
-              <option value="Staff">Staff</option>
-            </select>
-
-            <span className="yh-ext-pill">
-              <span className="yh-dot-g" /> Vahan ext. connected
-            </span>
 
             <FontScaleToggle />
 

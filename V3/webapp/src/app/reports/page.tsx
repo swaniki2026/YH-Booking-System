@@ -7,8 +7,9 @@ import { useV2Store } from "@/lib/v2-store";
 const fmtINR = (n: number) => `₹${(Number(n) || 0).toLocaleString("en-IN")}`;
 
 export default function ReportsPage() {
-  const { bookings } = useV2Store();
+  const { filteredBookings: bookings, allowedBranches, selectedBranches } = useV2Store();
 
+  const activeLocs = selectedBranches.length === 0 ? allowedBranches : selectedBranches;
   const totalDue = bookings.reduce(
     (s, b) => s + b.pricing.reduce((ps, p) => (p.key === "disc" ? ps - p.val : ps + p.val), 0),
     0
@@ -64,8 +65,53 @@ export default function ReportsPage() {
         </div>
       </div>
 
+      <div className="v2-card" style={{ marginBottom: 14 }}>
+        <h2 style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>Location-Wise Performance Matrix</h2>
+        <table className="modal-table">
+          <thead>
+            <tr>
+              <th>Location</th>
+              <th style={{ textAlign: "right" }}>Total</th>
+              <th style={{ textAlign: "right" }}>Open</th>
+              <th style={{ textAlign: "right" }}>Accounts Pending</th>
+              <th style={{ textAlign: "right" }}>Delivered</th>
+              <th style={{ textAlign: "right" }}>Avg Ageing</th>
+              <th style={{ textAlign: "right" }}>Collected</th>
+            </tr>
+          </thead>
+          <tbody>
+            {activeLocs.map((loc) => {
+              const rows = bookings.filter(
+                (b) => String(b.branch || "").trim().toLowerCase() === loc.toLowerCase()
+              );
+              const del = rows.filter((b) => Boolean(b.approvals.hsrpRecdDate)).length;
+              const open = rows.length - del;
+              const accPend = rows.filter((b) => !b.approvals.accountsOk).length;
+              const avg = rows.length
+                ? (rows.reduce((s, b) => s + (b.ageingDays || 0), 0) / rows.length).toFixed(1)
+                : "0";
+              const paid = rows.reduce(
+                (s, b) => s + b.receipts.reduce((rs, r) => rs + r.amount, 0),
+                0
+              );
+              return (
+                <tr key={loc}>
+                  <td><strong>{loc}</strong></td>
+                  <td className="tabular" style={{ textAlign: "right" }}>{rows.length}</td>
+                  <td className="tabular" style={{ textAlign: "right", color: "#b45309" }}>{open}</td>
+                  <td className="tabular" style={{ textAlign: "right", color: "#dc2626" }}>{accPend}</td>
+                  <td className="tabular" style={{ textAlign: "right", color: "#15803d" }}>{del}</td>
+                  <td className="tabular" style={{ textAlign: "right" }}>{avg}d</td>
+                  <td className="tabular" style={{ textAlign: "right" }}><strong>{fmtINR(paid)}</strong></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
       <div className="v2-card">
-        <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 10 }}>Booking-Wise Financial &amp; Gate Summary</h2>
+        <h2 style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>Booking-Wise Financial &amp; Gate Summary</h2>
         <table className="modal-table">
           <thead>
             <tr>

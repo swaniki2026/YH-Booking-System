@@ -83,21 +83,22 @@ function calcStageAgeDays(b: BookingRecord, fallbackAge: number): number {
 }
 
 export default function WorkQueuePage() {
-  const { bookings, setActiveIdx } = useV2Store();
+  const { bookings: allBookings, filteredBookings: bookings, setActiveIdx } = useV2Store();
   const [filter, setFilter] = useState<"all" | TeamStage>("all");
   const [query, setQuery] = useState("");
   const router = useRouter();
 
   const openItems = useMemo(() => {
     return bookings
-      .map((b, idx) => {
+      .map((b) => {
+        const idx = allBookings.findIndex((ab) => ab.bookingNo === b.bookingNo);
         const age = Math.max(0, Number(b.ageingDays) || 0);
         const stageAge = calcStageAgeDays(b, age);
-        return { b, idx, ...classifyBooking(b), age, stageAge };
+        return { b, idx: idx >= 0 ? idx : 0, ...classifyBooking(b), age, stageAge };
       })
       .filter((x) => !x.b.approvals.deliveredAt)
       .sort((a, b) => b.stageAge - a.stageAge || b.age - a.age);
-  }, [bookings]);
+  }, [bookings, allBookings]);
 
   const counts = useMemo(() => {
     const map: Record<TeamStage, { count: number; maxAge: number }> = {
