@@ -97,13 +97,13 @@ export default function CaptureInstallPage() {
             style={{ borderRadius: 12, background: "#fff", padding: 3, flexShrink: 0 }}
           />
           <div>
-            <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.9 }}>
+            <div style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.9 }}>
               Employees Only · Staff PIN Required
             </div>
-            <h1 style={{ fontSize: 19, fontWeight: 700, margin: "2px 0 0", lineHeight: 1.2 }}>
+            <h1 style={{ fontSize: "calc(19px * var(--yh-scale))", fontWeight: 700, margin: "2px 0 0", lineHeight: 1.2 }}>
               Yash Honda Staff Assist
             </h1>
-            <div style={{ fontSize: 12, opacity: 0.9, marginTop: 2 }}>
+            <div style={{ fontSize: "calc(12px * var(--yh-scale))", opacity: 0.9, marginTop: 2 }}>
               Install on Android or iPhone home screen
             </div>
           </div>
@@ -118,7 +118,7 @@ export default function CaptureInstallPage() {
                 color: "#166534",
                 borderRadius: 10,
                 padding: "10px 12px",
-                fontSize: 13,
+                fontSize: "calc(13px * var(--yh-scale))",
                 fontWeight: 600,
                 textAlign: "center",
               }}
@@ -135,7 +135,7 @@ export default function CaptureInstallPage() {
                 border: "none",
                 background: "#c80025",
                 color: "#fff",
-                fontSize: 14,
+                fontSize: "calc(14px * var(--yh-scale))",
                 fontWeight: 700,
                 cursor: "pointer",
               }}
@@ -150,7 +150,7 @@ export default function CaptureInstallPage() {
                 borderRadius: 10,
                 background: "#c80025",
                 color: "#fff",
-                fontSize: 14,
+                fontSize: "calc(14px * var(--yh-scale))",
                 fontWeight: 700,
                 textDecoration: "none",
                 display: "flex",
@@ -175,13 +175,13 @@ export default function CaptureInstallPage() {
               gap: 10,
             }}
           >
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: "#334155", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+            <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 700, color: "#334155", textTransform: "uppercase", letterSpacing: "0.04em" }}>
               Scan on Employee Phone
             </div>
             {qrUrl ? (
               <img src={qrUrl} alt="Install YH Assist QR Code" width={160} height={160} style={{ borderRadius: 8, background: "#fff", padding: 6, border: "1px solid #e2e8f0" }} />
             ) : (
-              <div style={{ width: 160, height: 160, display: "grid", placeItems: "center", color: "#94a3b8", fontSize: 12 }}>
+              <div style={{ width: 160, height: 160, display: "grid", placeItems: "center", color: "#94a3b8", fontSize: "calc(12px * var(--yh-scale))" }}>
                 Generating QR…
               </div>
             )}
@@ -195,7 +195,7 @@ export default function CaptureInstallPage() {
                   borderRadius: 8,
                   border: "1px solid #cbd5e1",
                   padding: "0 9px",
-                  fontSize: 11.5,
+                  fontSize: "calc(11.5px * var(--yh-scale))",
                   color: "#334155",
                   background: "#fff",
                 }}
@@ -210,7 +210,7 @@ export default function CaptureInstallPage() {
                   border: "1px solid #cbd5e1",
                   background: copied ? "#dcfce7" : "#fff",
                   color: copied ? "#166534" : "#0f172a",
-                  fontSize: 12,
+                  fontSize: "calc(12px * var(--yh-scale))",
                   fontWeight: 600,
                   cursor: "pointer",
                 }}
@@ -222,7 +222,7 @@ export default function CaptureInstallPage() {
 
           {/* 3-Step Install Instructions */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-            <div style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 11px", fontSize: 11.5, color: "#334155" }}>
+            <div style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 11px", fontSize: "calc(11.5px * var(--yh-scale))", color: "#334155" }}>
               <div style={{ fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>Android (Chrome / Firefox)</div>
               <ol style={{ margin: 0, paddingLeft: 16, lineHeight: 1.5 }}>
                 <li>Open the link above</li>
@@ -230,7 +230,7 @@ export default function CaptureInstallPage() {
                 <li>Tap <strong>Add to Home screen / Install app</strong></li>
               </ol>
             </div>
-            <div style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 11px", fontSize: 11.5, color: "#334155" }}>
+            <div style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 11px", fontSize: "calc(11.5px * var(--yh-scale))", color: "#334155" }}>
               <div style={{ fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>iPhone (Safari)</div>
               <ol style={{ margin: 0, paddingLeft: 16, lineHeight: 1.5 }}>
                 <li>Open in <strong>Safari</strong></li>
@@ -240,7 +240,7 @@ export default function CaptureInstallPage() {
             </div>
           </div>
 
-          <div style={{ fontSize: 11, color: "#64748b", textAlign: "center", lineHeight: 1.45 }}>
+          <div style={{ fontSize: "calc(11px * var(--yh-scale))", color: "#64748b", textAlign: "center", lineHeight: 1.45 }}>
             Customers should <strong>not</strong> use this link — use the <strong>Customer KYC</strong> button inside a booking to send them their private upload link.
           </div>
         </div>

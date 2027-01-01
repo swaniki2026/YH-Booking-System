@@ -375,15 +375,15 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
           }}
         >
           <div>
-            <div style={{ fontSize: 14.5, fontWeight: 700 }}>AI Bulk Update — Models &amp; Accessories</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>
+            <div style={{ fontSize: "calc(14.5px * var(--yh-scale))", fontWeight: 700 }}>AI Bulk Update — Models &amp; Accessories</div>
+            <div style={{ fontSize: "calc(11px * var(--yh-scale))", opacity: 0.8 }}>
               Filtered uploads never delete other models · Automatic backup before saving
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            style={{ width: 28, height: 28, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.16)", color: "#fff", cursor: "pointer", fontSize: 16 }}
+            style={{ width: 28, height: 28, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.16)", color: "#fff", cursor: "pointer", fontSize: "calc(16px * var(--yh-scale))" }}
           >
             ×
           </button>
@@ -394,7 +394,7 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
           <button
             type="button"
             onClick={() => downloadMasterWorkbook(models, accessories)}
-            style={{ height: 32, padding: "0 12px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+            style={{ height: 32, padding: "0 12px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a", fontSize: "calc(12px * var(--yh-scale))", fontWeight: 700, cursor: "pointer" }}
           >
             ↓ Model Excel
           </button>
@@ -402,14 +402,14 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
             type="button"
             disabled={validating}
             onClick={() => fileRef.current?.click()}
-            style={{ height: 32, padding: "0 12px", borderRadius: 8, border: "none", background: "#c80025", color: "#fff", fontSize: 12, fontWeight: 700, cursor: validating ? "wait" : "pointer" }}
+            style={{ height: 32, padding: "0 12px", borderRadius: 8, border: "none", background: "#c80025", color: "#fff", fontSize: "calc(12px * var(--yh-scale))", fontWeight: 700, cursor: validating ? "wait" : "pointer" }}
           >
             {validating ? "Checking with AI…" : "↑ Upload Model Excel"}
           </button>
           <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: "none" }} onChange={(e) => void handleFileChange(e)} />
-          {fileName && <span style={{ fontSize: 11.5, color: "#475569", fontWeight: 600 }}>{fileName}</span>}
+          {fileName && <span style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#475569", fontWeight: 600 }}>{fileName}</span>}
           {aiActive && (
-            <span style={{ marginLeft: "auto", fontSize: 10.5, fontWeight: 700, padding: "2px 8px", borderRadius: 99, background: "#dcfce7", color: "#166534" }}>
+            <span style={{ marginLeft: "auto", fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 700, padding: "2px 8px", borderRadius: 99, background: "#dcfce7", color: "#166534" }}>
               ✨ AI Sanity Check Active
             </span>
           )}
@@ -418,7 +418,7 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
         {/* Mode Bar */}
         {diffs.length > 0 && (
           <div style={{ padding: "8px 16px", borderBottom: "1px solid #e2e8f0", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase" }}>Apply Mode:</span>
+            <span style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, color: "#64748b", textTransform: "uppercase" }}>Apply Mode:</span>
             {([
               ["delta", "Add Delta Only (Safest)"],
               ["overwrite", "Overwrite Changed"],
@@ -433,7 +433,7 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
                 {lbl}
               </button>
             ))}
-            <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#334155", fontWeight: 700 }}>
+            <span style={{ marginLeft: "auto", fontSize: "calc(11.5px * var(--yh-scale))", color: "#334155", fontWeight: 700 }}>
               {applicableDiffs.length} change(s) ready to apply
             </span>
           </div>
@@ -442,16 +442,16 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
         {/* Single-Row Diff Preview Table */}
         <div style={{ flex: 1, overflowY: "auto", overflowX: "auto", minHeight: 220 }}>
           {error && (
-            <div style={{ padding: "10px 16px", background: "#fef2f2", color: "#991b1b", fontSize: 12.5, fontWeight: 600, borderBottom: "1px solid #fecaca" }}>
+            <div style={{ padding: "10px 16px", background: "#fef2f2", color: "#991b1b", fontSize: "calc(12.5px * var(--yh-scale))", fontWeight: 600, borderBottom: "1px solid #fecaca" }}>
               {error}
             </div>
           )}
           {diffs.length === 0 ? (
-            <div style={{ padding: 36, textAlign: "center", fontSize: 13, color: "#64748b" }}>
+            <div style={{ padding: 36, textAlign: "center", fontSize: "calc(13px * var(--yh-scale))", color: "#64748b" }}>
               Click <strong>↓ Model Excel</strong> to get all vehicles &amp; accessories with Auto-Filters enabled, edit in Excel, then click <strong>↑ Upload Model Excel</strong> to preview with AI checks.
             </div>
           ) : (
-            <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", fontSize: 11.5 }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", fontSize: "calc(11.5px * var(--yh-scale))" }}>
               <thead>
                 <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
                   {mode === "pick" && <th style={{ width: 34, padding: "6px 8px" }} />}
@@ -501,7 +501,7 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
                             <button
                               type="button"
                               onClick={() => acceptSuggestion(d.id)}
-                              style={{ flexShrink: 0, height: 20, padding: "0 7px", borderRadius: 5, border: "1px solid #86efac", background: "#dcfce7", color: "#166534", fontSize: 10, fontWeight: 700, cursor: "pointer" }}
+                              style={{ flexShrink: 0, height: 20, padding: "0 7px", borderRadius: 5, border: "1px solid #86efac", background: "#dcfce7", color: "#166534", fontSize: "calc(10px * var(--yh-scale))", fontWeight: 700, cursor: "pointer" }}
                             >
                               Fix: {d.suggestedVal}
                             </button>
@@ -518,7 +518,7 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
 
         {/* Footer */}
         <div style={{ padding: "10px 16px", borderTop: "1px solid #e2e8f0", background: "#f8fafc", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontSize: 11.5, color: "#64748b" }}>
+          <span style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#64748b" }}>
             {diffs.filter((d) => d.severity === "error").length} errors · {diffs.filter((d) => d.severity === "warn").length} AI/rule warnings
           </span>
           <div style={{ display: "flex", gap: 8 }}>
@@ -535,7 +535,7 @@ export function BulkImportModal({ open, models, accessories, onClose, onApplied 
                 background: applicableDiffs.length === 0 ? "#cbd5e1" : "#166534",
                 color: "#fff",
                 fontWeight: 700,
-                fontSize: 12.5,
+                fontSize: "calc(12.5px * var(--yh-scale))",
                 cursor: applying || applicableDiffs.length === 0 ? "not-allowed" : "pointer",
               }}
             >
@@ -552,7 +552,7 @@ const thS = (width: string): React.CSSProperties => ({
   width,
   textAlign: "left",
   padding: "6px 10px",
-  fontSize: 10,
+  fontSize: "calc(10px * var(--yh-scale))",
   fontWeight: 700,
   textTransform: "uppercase",
   letterSpacing: "0.04em",

@@ -142,8 +142,8 @@ export function CustomerKycModal({ open, booking, waState, waLabel, onClose, onT
           }}
         >
           <div>
-            <div style={{ fontSize: 14, fontWeight: 700 }}>Customer KYC Upload</div>
-            <div style={{ fontSize: 11, opacity: 0.9 }}>
+            <div style={{ fontSize: "calc(14px * var(--yh-scale))", fontWeight: 700 }}>Customer KYC Upload</div>
+            <div style={{ fontSize: "calc(11px * var(--yh-scale))", opacity: 0.9 }}>
               {customerName || "Customer"} · {booking.bookingNo}
             </div>
           </div>
@@ -157,7 +157,7 @@ export function CustomerKycModal({ open, booking, waState, waLabel, onClose, onT
               border: "none",
               background: "rgba(255,255,255,0.2)",
               color: "#fff",
-              fontSize: 16,
+              fontSize: "calc(16px * var(--yh-scale))",
               cursor: "pointer",
               lineHeight: 1,
             }}
@@ -168,7 +168,7 @@ export function CustomerKycModal({ open, booking, waState, waLabel, onClose, onT
         </div>
 
         <div style={{ padding: 16, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
-          <div style={{ fontSize: 12, color: "#475569", textAlign: "center" }}>
+          <div style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#475569", textAlign: "center" }}>
             Customer scans this QR or opens the WhatsApp link to upload their KYC documents directly.
           </div>
 
@@ -188,7 +188,7 @@ export function CustomerKycModal({ open, booking, waState, waLabel, onClose, onT
             {qrDataUrl ? (
               <img src={qrDataUrl} alt="Customer KYC QR Code" width={180} height={180} />
             ) : (
-              <span style={{ fontSize: 12, color: "#94a3b8" }}>Generating QR…</span>
+              <span style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#94a3b8" }}>Generating QR…</span>
             )}
           </div>
 
@@ -207,7 +207,7 @@ export function CustomerKycModal({ open, booking, waState, waLabel, onClose, onT
             <span
               style={{
                 flex: 1,
-                fontSize: 11.5,
+                fontSize: "calc(11.5px * var(--yh-scale))",
                 color: "#0f172a",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -226,7 +226,7 @@ export function CustomerKycModal({ open, booking, waState, waLabel, onClose, onT
                 border: "1px solid #cbd5e1",
                 background: "#fff",
                 color: "#0f172a",
-                fontSize: 11,
+                fontSize: "calc(11px * var(--yh-scale))",
                 fontWeight: 600,
                 cursor: "pointer",
               }}
@@ -246,7 +246,7 @@ export function CustomerKycModal({ open, booking, waState, waLabel, onClose, onT
               border: "none",
               background: sendingWa ? "#15803d" : "#16a34a",
               color: "#fff",
-              fontSize: 13,
+              fontSize: "calc(13px * var(--yh-scale))",
               fontWeight: 700,
               cursor: sendingWa ? "wait" : "pointer",
               display: "inline-flex",
@@ -269,7 +269,7 @@ export function CustomerKycModal({ open, booking, waState, waLabel, onClose, onT
             )}
           </button>
 
-          <div style={{ fontSize: 11, color: "#64748b", textAlign: "center" }}>{waLabel}</div>
+          <div style={{ fontSize: "calc(11px * var(--yh-scale))", color: "#64748b", textAlign: "center" }}>{waLabel}</div>
         </div>
       </div>
     </div>

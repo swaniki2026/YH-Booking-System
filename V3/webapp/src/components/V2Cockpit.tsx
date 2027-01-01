@@ -1076,7 +1076,7 @@ export function V2Cockpit() {
                           cursor: "pointer",
                           display: "flex",
                           justifyContent: "space-between",
-                          fontSize: 12.5,
+                          fontSize: "calc(12.5px * var(--yh-scale))",
                           color: "#111827",
                           fontFamily: "var(--yh-font)",
                         }}
@@ -1087,7 +1087,7 @@ export function V2Cockpit() {
                           </strong>{" "}
                           · {c.phone}
                         </span>
-                        <span style={{ color: "#64748b", fontSize: 11.5 }}>{c.bookingNo}</span>
+                        <span style={{ color: "#64748b", fontSize: "calc(11.5px * var(--yh-scale))" }}>{c.bookingNo}</span>
                       </button>
                     );
                   })}
@@ -1310,7 +1310,7 @@ export function V2Cockpit() {
                     border: "1px solid #cbd5e1",
                     borderRadius: 999,
                     padding: "0 8px",
-                    fontSize: 11,
+                    fontSize: "calc(11px * var(--yh-scale))",
                     fontWeight: 600,
                     background: "#f8fafc",
                   }}
@@ -1459,7 +1459,7 @@ export function V2Cockpit() {
                   placeholder="e.g. 7 days"
                 />
                 {active.tentativeDeliveryDate && (
-                  <div style={{ fontSize: 10, fontWeight: 600, color: active.waitingPeriodConfirmed ? "#166534" : "#92400e", marginTop: 2 }}>
+                  <div style={{ fontSize: "calc(10px * var(--yh-scale))", fontWeight: 600, color: active.waitingPeriodConfirmed ? "#166534" : "#92400e", marginTop: 2 }}>
                     Est: {active.tentativeDeliveryDate}{active.waitingPeriodConfirmed ? " · ✓ Informed" : ""}
                   </div>
                 )}
@@ -1557,7 +1557,7 @@ export function V2Cockpit() {
                     color: "#92400e",
                     borderRadius: 99,
                     padding: "2px 9px",
-                    fontSize: 10.5,
+                    fontSize: "calc(10.5px * var(--yh-scale))",
                     fontWeight: 700,
                     cursor: "pointer",
                     whiteSpace: "nowrap",
@@ -1595,7 +1595,7 @@ export function V2Cockpit() {
                               display: "inline-flex",
                               alignItems: "center",
                               gap: 3,
-                              fontSize: 9.5,
+                              fontSize: "calc(9.5px * var(--yh-scale))",
                               fontWeight: 700,
                               color: active.selfInsurance ? "#166534" : "#475569",
                               background: active.selfInsurance ? "#dcfce7" : "#f1f5f9",
@@ -1783,7 +1783,7 @@ export function V2Cockpit() {
                 <Link
                   href={`/admin?model=${encodeURIComponent(currentModel.code || active.model || "")}`}
                   className="d5-mm-link"
-                  style={{ height: 22, padding: "0 8px", fontSize: 10.5 }}
+                  style={{ height: 22, padding: "0 8px", fontSize: "calc(10.5px * var(--yh-scale))" }}
                   title={`Edit ${currentModel.name} in Model Master`}
                 >
                   ↗ Model Master
@@ -1864,7 +1864,7 @@ export function V2Cockpit() {
                     customers
                   );
                   return dup.engineConflict ? (
-                    <span style={{ fontSize: 10.5, fontWeight: 700, color: "#b91c1c" }}>
+                    <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 700, color: "#b91c1c" }}>
                       Duplicate: {dup.engineConflict.bookingNo}
                     </span>
                   ) : null;
@@ -1893,7 +1893,7 @@ export function V2Cockpit() {
                     customers
                   );
                   return dup.chassisConflict ? (
-                    <span style={{ fontSize: 10.5, fontWeight: 700, color: "#b91c1c" }}>
+                    <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 700, color: "#b91c1c" }}>
                       Duplicate: {dup.chassisConflict.bookingNo}
                     </span>
                   ) : null;
@@ -1914,7 +1914,7 @@ export function V2Cockpit() {
               </div>
 
               <div className="m6-hp-footer-row" style={{ flexWrap: "nowrap" }}>
-                <span style={{ fontSize: 11, color: "#334155", fontWeight: 700, whiteSpace: "nowrap" }}>HP with</span>
+                <span style={{ fontSize: "calc(11px * var(--yh-scale))", color: "#334155", fontWeight: 700, whiteSpace: "nowrap" }}>HP with</span>
                 <select
                   className="m6-hp-inp"
                   style={{ flex: 1, minWidth: 0 }}
@@ -1951,7 +1951,7 @@ export function V2Cockpit() {
                 </select>
                 {active.passingType === "Other" && (
                   <input
-                    style={{ width: 68, height: 26, border: "1px solid #cbd5e1", borderRadius: 6, padding: "0 6px", fontSize: 11.5, color: "#c80025", fontWeight: 600 }}
+                    style={{ width: 68, height: 26, border: "1px solid #cbd5e1", borderRadius: 6, padding: "0 6px", fontSize: "calc(11.5px * var(--yh-scale))", color: "#c80025", fontWeight: 600 }}
                     value={active.passingOther ?? ""}
                     placeholder="RTO"
                     onChange={(e) => patchActive({ passingOther: e.target.value.toUpperCase(), rtoCode: e.target.value.toUpperCase() })}
@@ -2119,7 +2119,7 @@ export function V2Cockpit() {
                   height: 26,
                   borderRadius: 99,
                   fontWeight: 600,
-                  fontSize: 12,
+                  fontSize: "calc(12px * var(--yh-scale))",
                   background: balance > paid ? "#dcfce7" : "#166534",
                   color: balance > paid ? "#166534" : "#ffffff",
                   border: `1px solid ${balance > paid ? "#86efac" : "#14532d"}`,
@@ -2136,7 +2136,7 @@ export function V2Cockpit() {
                   height: 26,
                   borderRadius: 99,
                   fontWeight: 600,
-                  fontSize: 12,
+                  fontSize: "calc(12px * var(--yh-scale))",
                   background: balance > paid ? "#b91c1c" : "#fee2e2",
                   color: balance > paid ? "#ffffff" : "#991b1b",
                   border: `1px solid ${balance > paid ? "#991b1b" : "#fca5a5"}`,
@@ -2187,7 +2187,7 @@ export function V2Cockpit() {
                 <input
                   value={active.approvals.passingName}
                   placeholder="Type Name"
-                  style={{ height: 22, border: "1px solid #cbd5e1", borderRadius: 5, padding: "0 5px", fontSize: 11 }}
+                  style={{ height: 22, border: "1px solid #cbd5e1", borderRadius: 5, padding: "0 5px", fontSize: "calc(11px * var(--yh-scale))" }}
                   onChange={(e) => patchActive({ approvals: { ...active.approvals, passingName: e.target.value } })}
                 />
               </div>
@@ -2217,7 +2217,7 @@ export function V2Cockpit() {
                 >
                   {active.approvals.accountsOk ? "Approved" : "Pending"}
                 </button>
-                <span style={{ color: "#64748b", fontSize: 11 }}>
+                <span style={{ color: "#64748b", fontSize: "calc(11px * var(--yh-scale))" }}>
                   {active.approvals.accountsOk && active.approvals.taxPressName
                     ? `By ${active.approvals.taxPressName}`
                     : "Accounts ID Only"}
@@ -2242,7 +2242,7 @@ export function V2Cockpit() {
                 <input
                   value={active.approvals.taxPressName}
                   placeholder="Officer Name"
-                  style={{ height: 22, border: "1px solid #cbd5e1", borderRadius: 5, padding: "0 5px", fontSize: 11 }}
+                  style={{ height: 22, border: "1px solid #cbd5e1", borderRadius: 5, padding: "0 5px", fontSize: "calc(11px * var(--yh-scale))" }}
                   onChange={(e) => patchActive({ approvals: { ...active.approvals, taxPressName: e.target.value } })}
                 />
               </div>
@@ -2636,7 +2636,7 @@ export function V2Cockpit() {
             color: "#fff",
             padding: "10px 14px",
             borderRadius: 10,
-            fontSize: 12.5,
+            fontSize: "calc(12.5px * var(--yh-scale))",
             fontWeight: 600,
             boxShadow: "0 12px 28px rgba(15,23,42,0.28)",
             zIndex: 95,

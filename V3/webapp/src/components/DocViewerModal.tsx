@@ -135,7 +135,7 @@ function PdfCanvasViewer({ dataUrl, zoom }: { dataUrl: string; zoom: ZoomMode })
         </div>
       )}
       {status === "ready" && pageCount > 1 && (
-        <div style={{ fontSize: 11.5, fontWeight: 700, color: "#475569", marginBottom: 8 }}>
+        <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 700, color: "#475569", marginBottom: 8 }}>
           {pageCount} Pages (Scroll to view all)
         </div>
       )}
@@ -304,7 +304,7 @@ export function DocViewerModal({
             border: "1px solid rgba(255,255,255,0.4)",
             background: "rgba(15, 23, 42, 0.88)",
             color: "#fff",
-            fontSize: 26,
+            fontSize: "calc(26px * var(--yh-scale))",
             fontWeight: 700,
             cursor: "pointer",
             zIndex: 230,
@@ -337,7 +337,7 @@ export function DocViewerModal({
             border: "1px solid rgba(255,255,255,0.4)",
             background: "rgba(15, 23, 42, 0.88)",
             color: "#fff",
-            fontSize: 26,
+            fontSize: "calc(26px * var(--yh-scale))",
             fontWeight: 700,
             cursor: "pointer",
             zIndex: 230,
@@ -400,7 +400,7 @@ export function DocViewerModal({
                 style={{
                   marginLeft: 6,
                   flexShrink: 0,
-                  fontSize: 11,
+                  fontSize: "calc(11px * var(--yh-scale))",
                   fontWeight: 700,
                   background: "#f1f5f9",
                   color: "#334155",
@@ -443,7 +443,7 @@ export function DocViewerModal({
                     border: "1px solid #cbd5e1",
                     background: zoom === pct ? "#0f172a" : "#fff",
                     color: zoom === pct ? "#fff" : "#334155",
-                    fontSize: 11.5,
+                    fontSize: "calc(11.5px * var(--yh-scale))",
                     fontWeight: 600,
                     cursor: "pointer",
                   }}
@@ -460,7 +460,7 @@ export function DocViewerModal({
                   border: "1px solid #cbd5e1",
                   background: zoom === "fit" ? "#c8102e" : "#fff",
                   color: zoom === "fit" ? "#fff" : "#334155",
-                  fontSize: 11.5,
+                  fontSize: "calc(11.5px * var(--yh-scale))",
                   fontWeight: 700,
                   cursor: "pointer",
                 }}
@@ -511,14 +511,14 @@ export function DocViewerModal({
                     flexShrink: 0,
                   }}
                 >
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#991B1B" }}>
+                  <div style={{ fontSize: "calc(12px * var(--yh-scale))", fontWeight: 700, color: "#991B1B" }}>
                     Low scan legibility detected — please upload a clearer scan (≤ 200 KB).
                   </div>
                   {target.docKey && (
                     <button
                       type="button"
                       className="btn-modal save"
-                      style={{ height: 28, fontSize: 12 }}
+                      style={{ height: 28, fontSize: "calc(12px * var(--yh-scale))" }}
                       onClick={() => onReupload(target.docKey!)}
                     >
                       Re-upload Clearer Scan
@@ -535,7 +535,7 @@ export function DocViewerModal({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    fontSize: 12,
+                    fontSize: "calc(12px * var(--yh-scale))",
                     fontWeight: 700,
                     color: "#15803D",
                     flexShrink: 0,
@@ -591,10 +591,10 @@ export function DocViewerModal({
                   <PdfCanvasViewer dataUrl={activeUrl} zoom={zoom} />
                 ) : (
                   <div style={{ background: "#fff", borderRadius: 10, padding: 24, textAlign: "center" }}>
-                    <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a", marginBottom: 6 }}>
+                    <div style={{ fontWeight: 700, fontSize: "calc(15px * var(--yh-scale))", color: "#0f172a", marginBottom: 6 }}>
                       {target.title} ({target.filename})
                     </div>
-                    <div style={{ fontSize: 13, color: "#475569" }}>
+                    <div style={{ fontSize: "calc(13px * var(--yh-scale))", color: "#475569" }}>
                       {customer.name} {customer.lastName} · {customer.bookingNo} · {target.sizeKB} KB
                     </div>
                   </div>
@@ -603,8 +603,8 @@ export function DocViewerModal({
             </>
           ) : (
             <div style={{ textAlign: "center", padding: "48px 20px", margin: "auto" }}>
-              <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 6 }}>{target.title} Not Uploaded</div>
-              <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 14 }}>
+              <div style={{ fontSize: "calc(16px * var(--yh-scale))", fontWeight: 800, marginBottom: 6 }}>{target.title} Not Uploaded</div>
+              <div style={{ fontSize: "calc(13px * var(--yh-scale))", color: "var(--text-muted)", marginBottom: 14 }}>
                 Upload a scan (auto-compressed to ≤ 200 KB) using the Document Vault or click below.
               </div>
               {target.docKey && (

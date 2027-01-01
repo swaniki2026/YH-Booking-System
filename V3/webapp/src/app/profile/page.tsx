@@ -159,8 +159,8 @@ export default function ProfilePage() {
         <div className="v2-card" style={{ display: "grid", gap: 12 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <div>
-              <strong style={{ fontSize: 15 }}>Notifications Status</strong>
-              <div style={{ fontSize: 12.5, color: "#64748b", marginTop: 2 }}>
+              <strong style={{ fontSize: "calc(15px * var(--yh-scale))" }}>Notifications Status</strong>
+              <div style={{ fontSize: "calc(12.5px * var(--yh-scale))", color: "#64748b", marginTop: 2 }}>
                 Receive alerts for your bookings (New Booking, Accounts OK, HSRP Received, KYC Upload &amp; AI Flags).
               </div>
             </div>
@@ -168,7 +168,7 @@ export default function ProfilePage() {
               style={{
                 padding: "4px 10px",
                 borderRadius: 99,
-                fontSize: 12,
+                fontSize: "calc(12px * var(--yh-scale))",
                 fontWeight: 700,
                 background: badge.bg,
                 color: badge.fg,
@@ -193,7 +193,7 @@ export default function ProfilePage() {
                   border: "none",
                   background: perm === "granted" ? "#166534" : "var(--yh-brand)",
                   color: "#fff",
-                  fontSize: 13,
+                  fontSize: "calc(13px * var(--yh-scale))",
                   fontWeight: 600,
                   cursor: "pointer",
                   opacity: busy ? 0.7 : 1,
@@ -212,7 +212,7 @@ export default function ProfilePage() {
                 border: "1px solid var(--yh-border)",
                 background: "#fff",
                 color: "#334155",
-                fontSize: 13,
+                fontSize: "calc(13px * var(--yh-scale))",
                 fontWeight: 600,
                 cursor: "pointer",
               }}
@@ -222,7 +222,7 @@ export default function ProfilePage() {
           </div>
 
           {msg && (
-            <div style={{ fontSize: 12.5, fontWeight: 600, color: perm === "granted" ? "#166534" : "#b91c1c" }}>
+            <div style={{ fontSize: "calc(12.5px * var(--yh-scale))", fontWeight: 600, color: perm === "granted" ? "#166534" : "#b91c1c" }}>
               {msg}
             </div>
           )}
@@ -234,7 +234,7 @@ export default function ProfilePage() {
                 border: "1px solid #fecaca",
                 borderRadius: 10,
                 padding: "10px 12px",
-                fontSize: 12.5,
+                fontSize: "calc(12.5px * var(--yh-scale))",
                 color: "#7f1d1d",
                 lineHeight: 1.55,
               }}
@@ -251,8 +251,8 @@ export default function ProfilePage() {
         </div>
 
         <form onSubmit={handleChangePassword} className="v2-card" style={{ display: "grid", gap: 10 }}>
-          <strong style={{ fontSize: 15 }}>Change Password</strong>
-          <div style={{ fontSize: 12.5, color: "#64748b" }}>
+          <strong style={{ fontSize: "calc(15px * var(--yh-scale))" }}>Change Password</strong>
+          <div style={{ fontSize: "calc(12.5px * var(--yh-scale))", color: "#64748b" }}>
             Your login ID is your 10-digit mobile number (default password for new accounts is also your mobile number).
           </div>
           <div className="form-field">
@@ -296,7 +296,7 @@ export default function ProfilePage() {
             />
           </div>
           {pwMsg && (
-            <div style={{ fontSize: 12.5, fontWeight: 700, color: pwMsg.includes("success") ? "#166534" : "#b91c1c" }}>
+            <div style={{ fontSize: "calc(12.5px * var(--yh-scale))", fontWeight: 700, color: pwMsg.includes("success") ? "#166534" : "#b91c1c" }}>
               {pwMsg}
             </div>
           )}

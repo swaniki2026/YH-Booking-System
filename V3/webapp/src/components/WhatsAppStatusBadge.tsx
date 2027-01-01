@@ -52,7 +52,7 @@ export function WhatsAppStatusBadge() {
           gap: 6,
           padding: "4px 10px",
           borderRadius: 99,
-          fontSize: 11.5,
+          fontSize: "calc(11.5px * var(--yh-scale))",
           fontWeight: 600,
           background: tone.bg,
           color: tone.color,
@@ -73,7 +73,7 @@ export function WhatsAppStatusBadge() {
           border: "1px solid #cbd5e1",
           background: "#fff",
           color: "#334155",
-          fontSize: 11,
+          fontSize: "calc(11px * var(--yh-scale))",
           fontWeight: 600,
           cursor: checking ? "wait" : "pointer",
         }}

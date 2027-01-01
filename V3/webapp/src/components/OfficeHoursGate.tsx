@@ -82,16 +82,16 @@ export function OfficeHoursGate({ children }: { children: React.ReactNode }) {
           boxShadow: "0 14px 36px rgba(15,23,42,0.08)",
         }}
       >
-        <div style={{ fontSize: 38, marginBottom: 8 }}>🕒</div>
-        <h1 style={{ margin: "0 0 8px", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>
+        <div style={{ fontSize: "calc(38px * var(--yh-scale))", marginBottom: 8 }}>🕒</div>
+        <h1 style={{ margin: "0 0 8px", fontSize: "calc(20px * var(--yh-scale))", fontWeight: 700, color: "#0f172a" }}>
           Outside Office Hours
         </h1>
-        <p style={{ margin: "0 0 16px", fontSize: 13.5, color: "#475569", lineHeight: 1.55 }}>
+        <p style={{ margin: "0 0 16px", fontSize: "calc(13.5px * var(--yh-scale))", color: "#475569", lineHeight: 1.55 }}>
           Yash Honda Booking System is currently closed for staff access.
           <br />
           Allowed hours: <strong>{hours.startTime} – {hours.endTime} IST</strong> (Now: <strong>{nowHHMM} IST</strong>)
         </p>
-        <p style={{ margin: "0 0 18px", fontSize: 12, color: "#64748b" }}>
+        <p style={{ margin: "0 0 18px", fontSize: "calc(12px * var(--yh-scale))", color: "#64748b" }}>
           Only <strong>Admin</strong> and <strong>Owner</strong> accounts can access the system outside office hours.
         </p>
         <button
@@ -104,7 +104,7 @@ export function OfficeHoursGate({ children }: { children: React.ReactNode }) {
             border: "none",
             background: "#c80025",
             color: "#fff",
-            fontSize: 13,
+            fontSize: "calc(13px * var(--yh-scale))",
             fontWeight: 600,
             cursor: "pointer",
           }}

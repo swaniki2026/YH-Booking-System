@@ -364,7 +364,7 @@ export function ModelDetailsTab({
             <label className="d5-row-lbl"><span className="d5-step-num">13</span>Total On-Road</label>
             <div className="d5-readonly-val total-box d5-mono">
               <span>{fmtINR(totalDue)}</span>
-              <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b" }}>Live calculation</span>
+              <span style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, color: "#64748b" }}>Live calculation</span>
             </div>
           </div>
         </div>

@@ -117,7 +117,7 @@ export function HsrpTab({
                 onDelete={onDeleteDoc}
                 onMissingToast={onToast}
               />
-              <div className="d5-inline-row" style={{ fontSize: 11.5, color: "#475569", fontWeight: 700 }}>
+              <div className="d5-inline-row" style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#475569", fontWeight: 700 }}>
                 <span style={{ whiteSpace: "nowrap" }}>Order Date:</span>
                 <DatePicker
                   style={{ flex: 1 }}
@@ -145,7 +145,7 @@ export function HsrpTab({
                 onDelete={onDeleteDoc}
                 onMissingToast={onToast}
               />
-              <div className="d5-inline-row" style={{ fontSize: 11.5, color: "#475569", fontWeight: 700 }}>
+              <div className="d5-inline-row" style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#475569", fontWeight: 700 }}>
                 <span style={{ whiteSpace: "nowrap" }}>Recd Date:</span>
                 <DatePicker
                   style={{ flex: 1 }}
@@ -164,7 +164,7 @@ export function HsrpTab({
       </div>
 
       <div className="d5-chamber-ft" style={{ marginTop: "auto" }}>
-        <span style={{ fontSize: 12, color: "#475569" }}>
+        <span style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#475569" }}>
           {delivered
             ? `Vehicle Delivered ✓ by ${booking.approvals.deliveredBy || role}`
             : "Once HSRP plate is received & fitted, close the booking and remove it from the active Work Queue:"}

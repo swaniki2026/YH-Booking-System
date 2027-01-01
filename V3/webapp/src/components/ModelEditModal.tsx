@@ -50,7 +50,7 @@ interface ModelEditModalProps {
 }
 
 const sectionTitleStyle: React.CSSProperties = {
-  fontSize: 12,
+  fontSize: "calc(12px * var(--yh-scale))",
   fontWeight: 800,
   color: "#0F172A",
   textTransform: "uppercase",
@@ -261,12 +261,12 @@ export function ModelEditModal({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span className="modal-title" style={{ fontSize: 16 }}>
+            <span className="modal-title" style={{ fontSize: "calc(16px * var(--yh-scale))" }}>
               {isNew ? "Add Model" : `Edit Model · ${draft.name || draft.code}`}
             </span>
             <span
               style={{
-                fontSize: 11,
+                fontSize: "calc(11px * var(--yh-scale))",
                 fontWeight: 700,
                 padding: "2px 8px",
                 borderRadius: 999,
@@ -280,7 +280,7 @@ export function ModelEditModal({
             <span
               className="tabular"
               style={{
-                fontSize: 11,
+                fontSize: "calc(11px * var(--yh-scale))",
                 fontWeight: 700,
                 padding: "2px 7px",
                 borderRadius: 6,
@@ -316,7 +316,7 @@ export function ModelEditModal({
               background: "#FEF2F2",
               border: "1px solid #FCA5A5",
               color: "#B91C1C",
-              fontSize: 12.5,
+              fontSize: "calc(12.5px * var(--yh-scale))",
               fontWeight: 600,
             }}
           >
@@ -443,7 +443,7 @@ export function ModelEditModal({
                   <label className="form-label" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <span>CSD Ex-Showroom</span>
                     {!(draft.csdExShowroom && draft.csdExShowroom > 0) && (
-                      <span style={{ fontSize: 9.5, fontWeight: 700, color: "#B45309", background: "#FEF3C7", padding: "1px 4px", borderRadius: 4 }}>
+                      <span style={{ fontSize: "calc(9.5px * var(--yh-scale))", fontWeight: 700, color: "#B45309", background: "#FEF3C7", padding: "1px 4px", borderRadius: 4 }}>
                         Placeholder
                       </span>
                     )}
@@ -580,7 +580,7 @@ export function ModelEditModal({
                     <button
                       type="button"
                       className="btn-modal"
-                      style={{ height: 36, fontSize: 11.5, whiteSpace: "nowrap" }}
+                      style={{ height: 36, fontSize: "calc(11.5px * var(--yh-scale))", whiteSpace: "nowrap" }}
                       onClick={() => patch({ onRoadPrice: totals.onRoadInd })}
                     >
                       Sync
@@ -641,7 +641,7 @@ export function ModelEditModal({
                   <button
                     type="button"
                     className="btn-modal"
-                    style={{ height: 26, fontSize: 11, padding: "0 8px" }}
+                    style={{ height: 26, fontSize: "calc(11px * var(--yh-scale))", padding: "0 8px" }}
                     onClick={simplifyThisModelColours}
                     title="Convert long Honda names to simple colours like Black, Blue, Red"
                   >
@@ -649,7 +649,7 @@ export function ModelEditModal({
                   </button>
                   <input
                     className="form-input"
-                    style={{ height: 26, width: 170, fontSize: 11.5, fontWeight: 400 }}
+                    style={{ height: 26, width: 170, fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 400 }}
                     placeholder="Filter colours..."
                     value={colourSearch}
                     onChange={(e) => setColourSearch(e.target.value)}
@@ -674,7 +674,7 @@ export function ModelEditModal({
                 <button
                   type="button"
                   className="btn-modal save"
-                  style={{ height: 34, fontSize: 12 }}
+                  style={{ height: 34, fontSize: "calc(12px * var(--yh-scale))" }}
                   onClick={() => {
                     addColour({ name: newColourName, hex: newColourHex });
                     setNewColourName("");
@@ -706,7 +706,7 @@ export function ModelEditModal({
                     />
                     <input
                       className="form-input"
-                      style={{ height: 26, fontSize: 12, padding: "0 6px", flex: 1, minWidth: 0 }}
+                      style={{ height: 26, fontSize: "calc(12px * var(--yh-scale))", padding: "0 6px", flex: 1, minWidth: 0 }}
                       value={c.name}
                       onChange={(e) => updateColour(idx, { name: e.target.value })}
                     />
@@ -740,7 +740,7 @@ export function ModelEditModal({
                           borderRadius: 999,
                           border: "1px solid #E2E8F0",
                           background: "#F8FAFC",
-                          fontSize: 10.5,
+                          fontSize: "calc(10.5px * var(--yh-scale))",
                           color: "#334155",
                           cursor: "pointer",
                         }}
@@ -761,7 +761,7 @@ export function ModelEditModal({
                   <button
                     type="button"
                     className="btn-modal"
-                    style={{ height: 26, fontSize: 11, padding: "0 8px" }}
+                    style={{ height: 26, fontSize: "calc(11px * var(--yh-scale))", padding: "0 8px" }}
                     onClick={loadDefaultCdKit}
                   >
                     Load Default CD Kit
@@ -769,7 +769,7 @@ export function ModelEditModal({
                   <button
                     type="button"
                     className="btn-modal save"
-                    style={{ height: 26, fontSize: 11, padding: "0 8px" }}
+                    style={{ height: 26, fontSize: "calc(11px * var(--yh-scale))", padding: "0 8px" }}
                     onClick={addAccessory}
                   >
                     + Add Accessory
@@ -778,7 +778,7 @@ export function ModelEditModal({
               </div>
 
               {(draft.mappedAccessories || []).length === 0 ? (
-                <div style={{ fontSize: 12, color: "#64748B", padding: "8px 0" }}>
+                <div style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#64748B", padding: "8px 0" }}>
                   No custom overrides — bookings use default CD-Form Accessories (4 Standard + 19 Optional).
                 </div>
               ) : (
@@ -795,14 +795,14 @@ export function ModelEditModal({
                     >
                       <input
                         className="form-input"
-                        style={{ height: 30, fontSize: 12 }}
+                        style={{ height: 30, fontSize: "calc(12px * var(--yh-scale))" }}
                         value={acc.name}
                         placeholder="Accessory name"
                         onChange={(e) => updateAccessory(idx, { name: e.target.value })}
                       />
                       <input
                         className="form-input tabular"
-                        style={{ height: 30, fontSize: 11.5 }}
+                        style={{ height: 30, fontSize: "calc(11.5px * var(--yh-scale))" }}
                         value={acc.partNo || ""}
                         placeholder="OEM Part No"
                         onChange={(e) => updateAccessory(idx, { partNo: e.target.value })}
@@ -810,14 +810,14 @@ export function ModelEditModal({
                       <input
                         type="number"
                         className="form-input tabular"
-                        style={{ height: 30, fontSize: 12 }}
+                        style={{ height: 30, fontSize: "calc(12px * var(--yh-scale))" }}
                         value={acc.amount}
                         onChange={(e) => updateAccessory(idx, { amount: Number(e.target.value) || 0 })}
                       />
                       <button
                         type="button"
                         className={`stage-pill ${acc.isStandard ? "done" : "pending"}`}
-                        style={{ cursor: "pointer", fontSize: 10.5 }}
+                        style={{ cursor: "pointer", fontSize: "calc(10.5px * var(--yh-scale))" }}
                         onClick={() => updateAccessory(idx, { isStandard: !acc.isStandard })}
                       >
                         {acc.isStandard ? "STD" : "OPT"}
@@ -827,7 +827,7 @@ export function ModelEditModal({
                         className="stage-pill"
                         style={{
                           cursor: "pointer",
-                          fontSize: 10.5,
+                          fontSize: "calc(10.5px * var(--yh-scale))",
                           background: acc.isPriceEditable ? "#DBEAFE" : "#F1F5F9",
                           color: acc.isPriceEditable ? "#1D4ED8" : "#475569",
                         }}
@@ -872,39 +872,39 @@ export function ModelEditModal({
                 gap: 7,
               }}
             >
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+              <div style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                 Live On-Road Calculator
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(12.5px * var(--yh-scale))" }}>
                 <span style={{ color: "#475569" }}>Ex-Showroom</span>
                 <strong className="tabular">{fmtINR(draft.exShowroom)}</strong>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(12px * var(--yh-scale))" }}>
                 <span style={{ color: "#64748B" }}>TCS ({draft.tcs})</span>
                 <span className="tabular">{fmtINR(totals.tcsAmt)}</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(12px * var(--yh-scale))" }}>
                 <span style={{ color: "#64748B" }}>Insurance</span>
                 <span className="tabular">{fmtINR(draft.insurance)}</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(12px * var(--yh-scale))" }}>
                 <span style={{ color: "#64748B" }}>Add-ons &amp; EW</span>
                 <span className="tabular">{fmtINR(totals.addOns)}</span>
               </div>
               <div style={{ borderTop: "1px dashed #CBD5E1", margin: "2px 0" }} />
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, color: "#CC0000" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(13.5px * var(--yh-scale))", color: "#CC0000" }}>
                 <strong>Individual</strong>
                 <strong className="tabular">{fmtINR(totals.onRoadInd)}</strong>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(12px * var(--yh-scale))" }}>
                 <span style={{ color: "#475569" }}>Company</span>
                 <span className="tabular" style={{ fontWeight: 600 }}>{fmtINR(totals.onRoadComp)}</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(12px * var(--yh-scale))" }}>
                 <span style={{ color: "#475569" }}>BH Series</span>
                 <span className="tabular" style={{ fontWeight: 600 }}>{fmtINR(totals.onRoadBh)}</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, paddingTop: 4, borderTop: "1px dashed #CBD5E1" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(12px * var(--yh-scale))", paddingTop: 4, borderTop: "1px dashed #CBD5E1" }}>
                 <span style={{ color: "#475569" }}>CSD Ex-Show.</span>
                 <span className="tabular" style={{ fontWeight: 700, color: (draft.csdExShowroom || 0) > 0 ? "#15803D" : "#B45309" }}>
                   {(draft.csdExShowroom || 0) > 0 ? fmtINR(draft.csdExShowroom || 0) : "Placeholder"}
@@ -922,10 +922,10 @@ export function ModelEditModal({
                 gap: 6,
               }}
             >
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+              <div style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                 Finance Snapshot
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(12px * var(--yh-scale))" }}>
                 <span style={{ color: "#64748B" }}>Downpayment</span>
                 <strong className="tabular">{fmtINR(draft.downpayment)}</strong>
               </div>
@@ -945,8 +945,8 @@ export function ModelEditModal({
                       textAlign: "center",
                     }}
                   >
-                    <div style={{ fontSize: 10, color: "#64748B" }}>{e.label}</div>
-                    <div className="tabular" style={{ fontSize: 11, fontWeight: 700 }}>
+                    <div style={{ fontSize: "calc(10px * var(--yh-scale))", color: "#64748B" }}>{e.label}</div>
+                    <div className="tabular" style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700 }}>
                       {fmtINR(e.val)}
                     </div>
                   </div>
@@ -964,14 +964,14 @@ export function ModelEditModal({
                 gap: 6,
               }}
             >
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+              <div style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                 Summary
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(12px * var(--yh-scale))" }}>
                 <span style={{ color: "#64748B" }}>Colours</span>
                 <strong className="tabular">{colourDetails.length}</strong>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(12px * var(--yh-scale))" }}>
                 <span style={{ color: "#64748B" }}>Custom Acc.</span>
                 <strong className="tabular">{(draft.mappedAccessories || []).length}</strong>
               </div>

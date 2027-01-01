@@ -75,7 +75,7 @@ export function AgePill({ dateStr }: { dateStr?: string }) {
           justifyContent: "center",
           padding: "2px 8px",
           borderRadius: 99,
-          fontSize: 11,
+          fontSize: "calc(11px * var(--yh-scale))",
           fontWeight: 600,
           background: "#fef3c7",
           color: "#92400e",
@@ -86,7 +86,7 @@ export function AgePill({ dateStr }: { dateStr?: string }) {
       </span>
     );
   }
-  return <span style={{ fontSize: 12, color: "var(--yh-ink-2)", fontWeight: 500 }}>{age}d</span>;
+  return <span style={{ fontSize: "calc(12px * var(--yh-scale))", color: "var(--yh-ink-2)", fontWeight: 500 }}>{age}d</span>;
 }
 
 export function StatusPill({
@@ -108,7 +108,7 @@ export function StatusPill({
         alignItems: "center",
         padding: "3px 9px",
         borderRadius: 99,
-        fontSize: 11,
+        fontSize: "calc(11px * var(--yh-scale))",
         fontWeight: 600,
         whiteSpace: "nowrap",
         ...styles[tone],

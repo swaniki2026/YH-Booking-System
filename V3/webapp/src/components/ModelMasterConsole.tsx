@@ -367,10 +367,10 @@ export function ModelMasterConsole({
           { label: "Simple Colours", value: stats.simpleColours, accent: "#1D4ED8" },
         ].map((kpi) => (
           <div key={kpi.label} className="v2-card" style={{ padding: "10px 14px", display: "grid", gap: 2 }}>
-            <span style={{ fontSize: 10.5, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+            <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em" }}>
               {kpi.label}
             </span>
-            <span className="tabular" style={{ fontSize: 20, fontWeight: 800, color: kpi.accent }}>
+            <span className="tabular" style={{ fontSize: "calc(20px * var(--yh-scale))", fontWeight: 800, color: kpi.accent }}>
               {kpi.value}
             </span>
           </div>
@@ -411,7 +411,7 @@ export function ModelMasterConsole({
                     border: active ? "1px solid #CC0000" : "1px solid #E2E8F0",
                     background: active ? "#FFF5F5" : "#FFFFFF",
                     color: active ? "#CC0000" : "#334155",
-                    fontSize: 12,
+                    fontSize: "calc(12px * var(--yh-scale))",
                     fontWeight: active ? 700 : 600,
                     cursor: "pointer",
                   }}
@@ -426,7 +426,7 @@ export function ModelMasterConsole({
             <button
               type="button"
               className="btn-modal"
-              style={{ height: 30, fontSize: 11.5, padding: "0 10px" }}
+              style={{ height: 30, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 10px" }}
               onClick={() => downloadMasterWorkbook(modelList, accessoryList)}
               title="Download Model Excel (Models & Accessories) with Auto-Filters"
             >
@@ -435,7 +435,7 @@ export function ModelMasterConsole({
             <button
               type="button"
               className="btn-modal"
-              style={{ height: 30, fontSize: 11.5, padding: "0 10px", background: "#0f172a", color: "#fff", borderColor: "#0f172a" }}
+              style={{ height: 30, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 10px", background: "#0f172a", color: "#fff", borderColor: "#0f172a" }}
               onClick={() => setBulkOpen(true)}
               title="Upload Model Excel with AI sanity check & 3 apply modes"
             >
@@ -445,7 +445,7 @@ export function ModelMasterConsole({
               <button
                 type="button"
                 className="btn-modal save"
-                style={{ height: 32, fontSize: 12, padding: "0 14px" }}
+                style={{ height: 32, fontSize: "calc(12px * var(--yh-scale))", padding: "0 14px" }}
                 onClick={() => setEditing({ model: buildBlankModel(modelList.length, groupList[0]?.name || "Scooters"), isNew: true })}
               >
                 + Add Model
@@ -456,7 +456,7 @@ export function ModelMasterConsole({
                 <button
                   type="button"
                   className="btn-modal"
-                  style={{ height: 32, fontSize: 12 }}
+                  style={{ height: 32, fontSize: "calc(12px * var(--yh-scale))" }}
                   onClick={handleSimplifyAllModels}
                 >
                   Simplify All Model Colours
@@ -464,7 +464,7 @@ export function ModelMasterConsole({
                 <button
                   type="button"
                   className="btn-modal save"
-                  style={{ height: 32, fontSize: 12, padding: "0 14px" }}
+                  style={{ height: 32, fontSize: "calc(12px * var(--yh-scale))", padding: "0 14px" }}
                   onClick={() =>
                     setEditingColour({
                       entry: { code: "", name: "", hex: "#2563EB", aliases: "", active: true },
@@ -479,7 +479,7 @@ export function ModelMasterConsole({
               <button
                 type="button"
                 className="btn-modal save"
-                style={{ height: 32, fontSize: 12, padding: "0 14px" }}
+                style={{ height: 32, fontSize: "calc(12px * var(--yh-scale))", padding: "0 14px" }}
                 onClick={() =>
                   setEditingGroup({
                     entry: { code: "", name: "", division: "RedWing", quotePrefix: "RWQ", active: true },
@@ -493,7 +493,7 @@ export function ModelMasterConsole({
               <button
                 type="button"
                 className="btn-modal save"
-                style={{ height: 32, fontSize: 12, padding: "0 14px" }}
+                style={{ height: 32, fontSize: "calc(12px * var(--yh-scale))", padding: "0 14px" }}
                 onClick={() =>
                   setEditingAccessory({
                     entry: {
@@ -521,7 +521,7 @@ export function ModelMasterConsole({
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", flex: 1 }}>
                 <input
                   className="form-input"
-                  style={{ minWidth: 220, maxWidth: 300, height: 32, fontSize: 12.5 }}
+                  style={{ minWidth: 220, maxWidth: 300, height: 32, fontSize: "calc(12.5px * var(--yh-scale))" }}
                   placeholder="Search code, name, CC, colour..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -537,7 +537,7 @@ export function ModelMasterConsole({
                         border: "none",
                         borderRadius: 5,
                         padding: "4px 9px",
-                        fontSize: 11.5,
+                        fontSize: "calc(11.5px * var(--yh-scale))",
                         fontWeight: 600,
                         cursor: "pointer",
                         background: division === d ? "#FFFFFF" : "transparent",
@@ -552,7 +552,7 @@ export function ModelMasterConsole({
 
                 <select
                   className="form-input"
-                  style={{ width: "auto", height: 32, fontSize: 12 }}
+                  style={{ width: "auto", height: 32, fontSize: "calc(12px * var(--yh-scale))" }}
                   value={groupFilter}
                   onChange={(e) => setGroupFilter(e.target.value)}
                 >
@@ -564,7 +564,7 @@ export function ModelMasterConsole({
 
                 <select
                   className="form-input"
-                  style={{ width: "auto", height: 32, fontSize: 12 }}
+                  style={{ width: "auto", height: 32, fontSize: "calc(12px * var(--yh-scale))" }}
                   value={activeFilter}
                   onChange={(e) => setActiveFilter(e.target.value as ActiveFilter)}
                 >
@@ -574,7 +574,7 @@ export function ModelMasterConsole({
                 </select>
               </div>
 
-              <span style={{ fontSize: 12, color: "#64748B", fontWeight: 600 }}>
+              <span style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#64748B", fontWeight: 600 }}>
                 {filteredModels.length} shown
               </span>
             </div>
@@ -676,7 +676,7 @@ export function ModelMasterConsole({
                           <td>
                             <span
                               style={{
-                                fontSize: 10.5,
+                                fontSize: "calc(10.5px * var(--yh-scale))",
                                 fontWeight: 700,
                                 padding: "2px 7px",
                                 borderRadius: 999,
@@ -691,7 +691,7 @@ export function ModelMasterConsole({
                                 title={`Waiting period: ${m.waitingPeriodDays} days`}
                                 style={{
                                   marginLeft: 5,
-                                  fontSize: 10,
+                                  fontSize: "calc(10px * var(--yh-scale))",
                                   fontWeight: 700,
                                   padding: "2px 6px",
                                   borderRadius: 999,
@@ -708,7 +708,7 @@ export function ModelMasterConsole({
                             {totals.onRoadCsd > 0 ? (
                               <strong style={{ color: "#15803D" }}>{fmtINR(totals.onRoadCsd)}</strong>
                             ) : (
-                              <span style={{ fontSize: 10.5, color: "#B45309", background: "#FEF3C7", padding: "1px 6px", borderRadius: 4, fontWeight: 600 }}>—</span>
+                              <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", color: "#B45309", background: "#FEF3C7", padding: "1px 6px", borderRadius: 4, fontWeight: 600 }}>—</span>
                             )}
                           </td>
                           <td className="tabular" style={{ textAlign: "right", fontWeight: 600 }}>{fmtINR(totals.onRoadComp)}</td>
@@ -723,7 +723,7 @@ export function ModelMasterConsole({
                                 />
                               ))}
                               {swatches.length > 4 && (
-                                <span style={{ fontSize: 10.5, color: "#64748B", fontWeight: 600 }}>+{swatches.length - 4}</span>
+                                <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", color: "#64748B", fontWeight: 600 }}>+{swatches.length - 4}</span>
                               )}
                             </div>
                           </td>
@@ -738,9 +738,9 @@ export function ModelMasterConsole({
                           </td>
                           <td style={{ textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
                             <div style={{ display: "inline-flex", gap: 4 }}>
-                              <button type="button" className="btn-modal" style={{ height: 26, fontSize: 11.5, padding: "0 8px" }} onClick={() => setEditing({ model: m, isNew: false })}>Edit</button>
-                              <button type="button" className="btn-modal" style={{ height: 26, fontSize: 11.5, padding: "0 7px" }} onClick={() => handleDuplicateModel(m)}>Copy</button>
-                              <button type="button" className="btn-modal" style={{ height: 26, fontSize: 11.5, padding: "0 7px", color: "#B91C1C" }} onClick={() => handleDeleteModel(m)}>Del</button>
+                              <button type="button" className="btn-modal" style={{ height: 26, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 8px" }} onClick={() => setEditing({ model: m, isNew: false })}>Edit</button>
+                              <button type="button" className="btn-modal" style={{ height: 26, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 7px" }} onClick={() => handleDuplicateModel(m)}>Copy</button>
+                              <button type="button" className="btn-modal" style={{ height: 26, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 7px", color: "#B91C1C" }} onClick={() => handleDeleteModel(m)}>Del</button>
                             </div>
                           </td>
                         </tr>
@@ -756,7 +756,7 @@ export function ModelMasterConsole({
         {/* SIMPLE COLOURS MASTER (EDITABLE) */}
         {subTab === "colours" && (
           <div style={{ display: "grid", gap: 10 }}>
-            <div style={{ fontSize: 12.5, color: "#475569" }}>
+            <div style={{ fontSize: "calc(12.5px * var(--yh-scale))", color: "#475569" }}>
               Use clean everyday colour names (<strong>Black</strong>, <strong>Blue</strong>, <strong>Red</strong>, <strong>Grey</strong>) instead of long brochure names. Click <strong>Simplify All Model Colours</strong> to map all 44 models cleanly.
             </div>
             <div style={{ overflowX: "auto" }}>
@@ -782,7 +782,7 @@ export function ModelMasterConsole({
                       <td className="tabular"><strong>{c.code}</strong></td>
                       <td><strong>{c.name}</strong></td>
                       <td className="tabular">{c.hex.toUpperCase()}</td>
-                      <td style={{ fontSize: 11.5, color: "#64748B", maxWidth: 280, overflow: "hidden", textOverflow: "ellipsis" }}>
+                      <td style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#64748B", maxWidth: 280, overflow: "hidden", textOverflow: "ellipsis" }}>
                         {c.aliases || "—"}
                       </td>
                       <td className="tabular" style={{ textAlign: "right" }}>{modelCountForColour(c.name)}</td>
@@ -793,11 +793,11 @@ export function ModelMasterConsole({
                       </td>
                       <td style={{ textAlign: "right" }}>
                         <div style={{ display: "inline-flex", gap: 4 }}>
-                          <button type="button" className="btn-modal" style={{ height: 26, fontSize: 11.5, padding: "0 8px" }} onClick={() => setEditingColour({ entry: structuredClone(c), previousCode: c.code })}>Edit</button>
+                          <button type="button" className="btn-modal" style={{ height: 26, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 8px" }} onClick={() => setEditingColour({ entry: structuredClone(c), previousCode: c.code })}>Edit</button>
                           <button
                             type="button"
                             className="btn-modal"
-                            style={{ height: 26, fontSize: 11.5, padding: "0 7px", color: "#B91C1C" }}
+                            style={{ height: 26, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 7px", color: "#B91C1C" }}
                             onClick={async () => {
                               if (!(await uiConfirm(`Delete colour "${c.name}"?`, { confirmLabel: "Delete" }))) return;
                               deleteColour(c.code);
@@ -852,11 +852,11 @@ export function ModelMasterConsole({
                       </td>
                       <td style={{ textAlign: "right" }}>
                         <div style={{ display: "inline-flex", gap: 4 }}>
-                          <button type="button" className="btn-modal" style={{ height: 26, fontSize: 11.5, padding: "0 8px" }} onClick={() => setEditingGroup({ entry: structuredClone(g), previousCode: g.code })}>Edit</button>
+                          <button type="button" className="btn-modal" style={{ height: 26, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 8px" }} onClick={() => setEditingGroup({ entry: structuredClone(g), previousCode: g.code })}>Edit</button>
                           <button
                             type="button"
                             className="btn-modal"
-                            style={{ height: 26, fontSize: 11.5, padding: "0 7px", color: "#B91C1C" }}
+                            style={{ height: 26, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 7px", color: "#B91C1C" }}
                             onClick={async () => {
                               if (!(await uiConfirm(`Delete model group "${g.name}"?`, { confirmLabel: "Delete" }))) return;
                               deleteModelGroup(g.code);
@@ -910,7 +910,7 @@ export function ModelMasterConsole({
                   </button>
                 ))}
               </div>
-              <span style={{ fontSize: 11.5, color: "#64748b", fontWeight: 600, marginLeft: "auto" }}>
+              <span style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#64748b", fontWeight: 600, marginLeft: "auto" }}>
                 Showing {filteredAcc.length} of {accessoryList.length}
               </span>
             </div>
@@ -940,7 +940,7 @@ export function ModelMasterConsole({
                     <td>
                       <span
                         style={{
-                          fontSize: 10.5,
+                          fontSize: "calc(10.5px * var(--yh-scale))",
                           fontWeight: 700,
                           padding: "2px 7px",
                           borderRadius: 999,
@@ -951,7 +951,7 @@ export function ModelMasterConsole({
                         {div}
                       </span>
                     </td>
-                    <td style={{ color: "#475569", fontSize: 11.5 }}>{a.modelApplicability || "—"}</td>
+                    <td style={{ color: "#475569", fontSize: "calc(11.5px * var(--yh-scale))" }}>{a.modelApplicability || "—"}</td>
                     <td>
                       <span className={`stage-pill ${a.kind === "std" ? "done" : "pending"}`}>
                         {a.kind === "std" ? "Standard" : "Optional"}
@@ -959,7 +959,7 @@ export function ModelMasterConsole({
                     </td>
                     <td className="tabular" style={{ textAlign: "right", fontWeight: 600 }}>{fmtINR(a.amount)}</td>
                     <td>
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 6, background: a.isPriceEditable ? "#DBEAFE" : "#F1F5F9", color: a.isPriceEditable ? "#1D4ED8" : "#475569" }}>
+                      <span style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, padding: "2px 7px", borderRadius: 6, background: a.isPriceEditable ? "#DBEAFE" : "#F1F5F9", color: a.isPriceEditable ? "#1D4ED8" : "#475569" }}>
                         {a.isPriceEditable ? "EDIT" : "FIX"}
                       </span>
                     </td>
@@ -974,7 +974,7 @@ export function ModelMasterConsole({
                           type="button"
                           className="btn-modal"
                           title={`Move "${a.name}" up in ${a.kind === "std" ? "Standard" : "Optional"} list`}
-                          style={{ height: 26, fontSize: 11.5, padding: "0 6px" }}
+                          style={{ height: 26, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 6px" }}
                           onClick={() => handleMoveAccessory(a, -1)}
                         >
                           ↑
@@ -983,16 +983,16 @@ export function ModelMasterConsole({
                           type="button"
                           className="btn-modal"
                           title={`Move "${a.name}" down in ${a.kind === "std" ? "Standard" : "Optional"} list`}
-                          style={{ height: 26, fontSize: 11.5, padding: "0 6px" }}
+                          style={{ height: 26, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 6px" }}
                           onClick={() => handleMoveAccessory(a, 1)}
                         >
                           ↓
                         </button>
-                        <button type="button" className="btn-modal" style={{ height: 26, fontSize: 11.5, padding: "0 8px" }} onClick={() => setEditingAccessory({ entry: structuredClone(a), previousId: a.id })}>Edit</button>
+                        <button type="button" className="btn-modal" style={{ height: 26, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 8px" }} onClick={() => setEditingAccessory({ entry: structuredClone(a), previousId: a.id })}>Edit</button>
                         <button
                           type="button"
                           className="btn-modal"
-                          style={{ height: 26, fontSize: 11.5, padding: "0 7px", color: "#B91C1C" }}
+                          style={{ height: 26, fontSize: "calc(11.5px * var(--yh-scale))", padding: "0 7px", color: "#B91C1C" }}
                           onClick={async () => {
                             if (!(await uiConfirm(`Delete accessory "${a.name}"?`, { confirmLabel: "Delete" }))) return;
                             deleteAccessoryMaster(a.id);
@@ -1085,7 +1085,7 @@ export function ModelMasterConsole({
               </div>
             </div>
             <div className="modal-foot">
-              <span style={{ fontSize: 12, color: "#64748B" }}>Shown as quick-pick chips in Model Edit</span>
+              <span style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#64748B" }}>Shown as quick-pick chips in Model Edit</span>
               <div style={{ display: "flex", gap: 8 }}>
                 <button type="button" className="btn-modal" onClick={() => setEditingColour(null)}>Cancel</button>
                 <button type="submit" className="btn-modal save">Save Colour</button>
@@ -1159,7 +1159,7 @@ export function ModelMasterConsole({
               </div>
             </div>
             <div className="modal-foot">
-              <span style={{ fontSize: 12, color: "#64748B" }}>Active groups appear in Model Edit dropdown</span>
+              <span style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#64748B" }}>Active groups appear in Model Edit dropdown</span>
               <div style={{ display: "flex", gap: 8 }}>
                 <button type="button" className="btn-modal" onClick={() => setEditingGroup(null)}>Cancel</button>
                 <button type="submit" className="btn-modal save">Save Group</button>
@@ -1240,7 +1240,7 @@ export function ModelMasterConsole({
               </div>
             </div>
             <div className="modal-foot">
-              <span style={{ fontSize: 12, color: "#64748B" }}>Loaded into models via &ldquo;Load Default CD Kit&rdquo;</span>
+              <span style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#64748B" }}>Loaded into models via &ldquo;Load Default CD Kit&rdquo;</span>
               <div style={{ display: "flex", gap: 8 }}>
                 <button type="button" className="btn-modal" onClick={() => setEditingAccessory(null)}>Cancel</button>
                 <button type="submit" className="btn-modal save">Save Accessory</button>

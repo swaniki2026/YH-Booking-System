@@ -386,7 +386,7 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
           gap: 8,
         }}
       >
-        <strong style={{ fontSize: 13 }}>Adjust Corners</strong>
+        <strong style={{ fontSize: "calc(13px * var(--yh-scale))" }}>Adjust Corners</strong>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <button
             type="button"
@@ -397,7 +397,7 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
               color: "#fff",
               borderRadius: 6,
               padding: "4px 10px",
-              fontSize: 12,
+              fontSize: "calc(12px * var(--yh-scale))",
               fontWeight: 700,
               cursor: "pointer",
             }}
@@ -407,7 +407,7 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
           <button
             type="button"
             onClick={onCancel}
-            style={{ background: "none", border: "none", color: "#cbd5e1", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
+            style={{ background: "none", border: "none", color: "#cbd5e1", fontSize: "calc(13px * var(--yh-scale))", fontWeight: 600, cursor: "pointer" }}
           >
             Cancel
           </button>
@@ -420,7 +420,7 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
             background: "#fef3c7",
             color: "#92400e",
             padding: "8px 14px",
-            fontSize: 12,
+            fontSize: "calc(12px * var(--yh-scale))",
             fontWeight: 700,
             display: "flex",
             justifyContent: "space-between",
@@ -438,7 +438,7 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
               border: "none",
               borderRadius: 6,
               padding: "4px 10px",
-              fontSize: 11.5,
+              fontSize: "calc(11.5px * var(--yh-scale))",
               fontWeight: 800,
               cursor: "pointer",
             }}
@@ -497,7 +497,7 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
               border: filterMode === opt.id ? "1.5px solid #22c55e" : "1px solid rgba(255,255,255,0.2)",
               background: filterMode === opt.id ? "#166534" : "rgba(255,255,255,0.06)",
               color: "#fff",
-              fontSize: 11.5,
+              fontSize: "calc(11.5px * var(--yh-scale))",
               fontWeight: 700,
               cursor: "pointer",
             }}
@@ -517,7 +517,7 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
             border: "1px solid rgba(255,255,255,0.25)",
             borderRadius: 10,
             padding: 12,
-            fontSize: 13,
+            fontSize: "calc(13px * var(--yh-scale))",
             fontWeight: 600,
             cursor: "pointer",
           }}
@@ -533,7 +533,7 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
             border: "none",
             borderRadius: 10,
             padding: 12,
-            fontSize: 13.5,
+            fontSize: "calc(13.5px * var(--yh-scale))",
             fontWeight: 700,
             cursor: "pointer",
           }}

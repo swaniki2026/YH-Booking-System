@@ -144,7 +144,7 @@ export function PdiTab({
       </div>
 
       <div className="d5-chamber-ft" style={{ marginTop: "auto" }}>
-        <span style={{ fontSize: 12, color: "#475569" }}>
+        <span style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#475569" }}>
           {pdiDone
             ? `PDI Completed ✓ by ${booking.approvals.pdiCompletedBy || role}`
             : "Once accessories fitting & applicable proofs (EW/RSA/Acc Bill) are done, hand off to HSRP / Delivery:"}

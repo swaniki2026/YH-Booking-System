@@ -422,15 +422,15 @@ export default function AdminConsolePage() {
         <div className="v2-card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
             <div>
-              <h2 style={{ fontSize: 15, fontWeight: 800 }}>Finance Providers Master (Dropdown List)</h2>
-              <div style={{ fontSize: 12, color: "#64748B", marginTop: 2 }}>
+              <h2 style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 800 }}>Finance Providers Master (Dropdown List)</h2>
+              <div style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#64748B", marginTop: 2 }}>
                 Imported from Enquiry CRM. Active providers appear in New Booking, Payment &amp; Cockpit HP dropdowns.
               </div>
             </div>
             <button
               type="button"
               className="btn-modal save"
-              style={{ height: 30, fontSize: 12 }}
+              style={{ height: 30, fontSize: "calc(12px * var(--yh-scale))" }}
               onClick={() =>
                 setEditingFinancier({
                   entry: {
@@ -475,7 +475,7 @@ export default function AdminConsolePage() {
                       <button
                         type="button"
                         className="btn-modal"
-                        style={{ height: 28, fontSize: 12, padding: "0 10px" }}
+                        style={{ height: 28, fontSize: "calc(12px * var(--yh-scale))", padding: "0 10px" }}
                         onClick={() => setEditingFinancier({ entry: structuredClone(f), previousCode: f.code })}
                       >
                         Edit
@@ -483,7 +483,7 @@ export default function AdminConsolePage() {
                       <button
                         type="button"
                         className="btn-modal"
-                        style={{ height: 28, fontSize: 12, padding: "0 10px", color: "#B91C1C" }}
+                        style={{ height: 28, fontSize: "calc(12px * var(--yh-scale))", padding: "0 10px", color: "#B91C1C" }}
                         onClick={async () => {
                           if (!(await uiConfirm(`Delete finance provider "${f.name}"?`, { confirmLabel: "Delete" }))) return;
                           deleteFinancier(f.code);
@@ -504,11 +504,11 @@ export default function AdminConsolePage() {
       {tab === "branches" && (
         <div className="v2-card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <h2 style={{ fontSize: 15, fontWeight: 800 }}>Dealership Locations</h2>
+            <h2 style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 800 }}>Dealership Locations</h2>
             <button
               type="button"
               className="btn-modal save"
-              style={{ height: 30, fontSize: 12 }}
+              style={{ height: 30, fontSize: "calc(12px * var(--yh-scale))" }}
               onClick={() =>
                 setEditingBranch({
                   entry: {
@@ -561,7 +561,7 @@ export default function AdminConsolePage() {
                       <button
                         type="button"
                         className="btn-modal"
-                        style={{ height: 28, fontSize: 12, padding: "0 10px" }}
+                        style={{ height: 28, fontSize: "calc(12px * var(--yh-scale))", padding: "0 10px" }}
                         onClick={() => setEditingBranch({ entry: structuredClone(br), previousCode: br.code })}
                       >
                         Edit
@@ -569,7 +569,7 @@ export default function AdminConsolePage() {
                       <button
                         type="button"
                         className="btn-modal"
-                        style={{ height: 28, fontSize: 12, padding: "0 10px", color: "#b91c1c", borderColor: "#fca5a5" }}
+                        style={{ height: 28, fontSize: "calc(12px * var(--yh-scale))", padding: "0 10px", color: "#b91c1c", borderColor: "#fca5a5" }}
                         onClick={async () => {
                           if (!(await uiConfirm(`Delete branch "${br.name}"?`, { confirmLabel: "Delete" }))) return;
                           deleteBranch(br.code);
@@ -592,12 +592,12 @@ export default function AdminConsolePage() {
         <div className="v2-card" style={{ display: "grid", gap: 10 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <div>
-              <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0 }}>Office Timings (Staff Access Window)</h2>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+              <h2 style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 800, margin: 0 }}>Office Timings (Staff Access Window)</h2>
+              <div style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#64748b", marginTop: 2 }}>
                 Outside these hours (IST), only <strong>Admin</strong> and <strong>Owner</strong> can access the Booking System.
               </div>
             </div>
-            <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: "calc(12.5px * var(--yh-scale))", fontWeight: 700, cursor: "pointer" }}>
               <input
                 type="checkbox"
                 checked={Boolean(adminSettings.officeHours?.enabled)}
@@ -690,7 +690,7 @@ export default function AdminConsolePage() {
                   style={{
                     padding: "8px 14px",
                     borderRadius: 10,
-                    fontSize: 13,
+                    fontSize: "calc(13px * var(--yh-scale))",
                     fontWeight: 700,
                     cursor: "pointer",
                     border: isViewing ? "1px solid #0f172a" : "1px solid #cbd5e1",
@@ -703,14 +703,14 @@ export default function AdminConsolePage() {
                 >
                   {p.label}
                   {isActiveProvider && (
-                    <span style={{ fontSize: 9.5, fontWeight: 800, padding: "2px 6px", borderRadius: 99, background: "#dcfce7", color: "#166534" }}>
+                    <span style={{ fontSize: "calc(9.5px * var(--yh-scale))", fontWeight: 800, padding: "2px 6px", borderRadius: 99, background: "#dcfce7", color: "#166534" }}>
                       ACTIVE
                     </span>
                   )}
                 </button>
               );
             })}
-            <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#64748b" }}>
+            <span style={{ marginLeft: "auto", fontSize: "calc(11.5px * var(--yh-scale))", color: "#64748b" }}>
               {waSubTab === "meta"
                 ? "Official 24/7 Cloud · Zero ban risk"
                 : waSubTab === "qr_bridge"
@@ -724,7 +724,7 @@ export default function AdminConsolePage() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0 }}>Meta Cloud API Connection</h2>
+                    <h2 style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 800, margin: 0 }}>Meta Cloud API Connection</h2>
                     <span
                       className={`stage-pill ${waCfg.phoneNumberId || waCfg.tokenMasked ? "done" : ""}`}
                       style={!(waCfg.phoneNumberId || waCfg.tokenMasked) ? { background: "#fee2e2", color: "#b91c1c" } : undefined}
@@ -732,7 +732,7 @@ export default function AdminConsolePage() {
                       {waCfg.phoneNumberId || waCfg.tokenMasked ? "● Connected" : "○ Not Connected"}
                     </span>
                   </div>
-                  <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>
+                  <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#64748b", marginTop: 2 }}>
                     Sends approved Utility templates straight from Meta&apos;s servers (~₹0.12–₹0.35 / msg).
                   </div>
                 </div>
@@ -805,7 +805,7 @@ export default function AdminConsolePage() {
                 <button type="button" className="btn-modal" disabled={waTesting} onClick={() => void sendWaTest()}>
                   {waTesting ? "Sending…" : "Send Test WhatsApp"}
                 </button>
-                <span style={{ fontSize: 11, color: "#64748b" }}>
+                <span style={{ fontSize: "calc(11px * var(--yh-scale))", color: "#64748b" }}>
                   Uses your active provider &amp; logs the result below.
                 </span>
               </div>
@@ -814,13 +814,13 @@ export default function AdminConsolePage() {
 
           {waSubTab === "qr_bridge" && (
             <div style={{ display: "grid", gap: 12 }}>
-              <div style={{ fontSize: 11.5, color: "#92400e", background: "#fef3c7", border: "1px solid #fde68a", borderRadius: 8, padding: "8px 10px" }}>
+              <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#92400e", background: "#fef3c7", border: "1px solid #fde68a", borderRadius: 8, padding: "8px 10px" }}>
                 <strong>Heads up:</strong> QR Bridge uses WhatsApp Web linking — keep daily sends moderate (e.g. 50/day with 15s delay) to protect your showroom number from spam limits.
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) minmax(240px, 1fr)", gap: 12 }}>
                 <div style={{ padding: 14, background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 12, display: "grid", gap: 10 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                    <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0 }}>QR Bridge Settings</h2>
+                    <h2 style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 800, margin: 0 }}>QR Bridge Settings</h2>
                     <button type="button" className="btn-modal save" disabled={waCfgSaving} onClick={() => void saveWaCfg("qr_bridge")}>
                       {waCfgSaving ? "Saving…" : waCfg.provider === "qr_bridge" ? "Save QR Bridge" : "Save & Use QR Bridge"}
                     </button>
@@ -918,17 +918,17 @@ export default function AdminConsolePage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn-modal save"
-                        style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6, height: 32, fontSize: 12 }}
+                        style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6, height: 32, fontSize: "calc(12px * var(--yh-scale))" }}
                       >
                         Open / Refresh Full QR ↗
                       </a>
                     </>
                   ) : (
-                    <div style={{ width: 136, height: 136, borderRadius: 10, border: "2px solid #0f172a", display: "grid", placeItems: "center", fontSize: 11, color: "#475569", fontWeight: 700, background: "#f8fafc" }}>
+                    <div style={{ width: 136, height: 136, borderRadius: 10, border: "2px solid #0f172a", display: "grid", placeItems: "center", fontSize: "calc(11px * var(--yh-scale))", color: "#475569", fontWeight: 700, background: "#f8fafc" }}>
                       SAVE BRIDGE<br />URL FIRST
                     </div>
                   )}
-                  <div style={{ fontSize: 11.5, color: "#475569" }}>
+                  <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#475569" }}>
                     Open WhatsApp on showroom phone → <strong>Settings → Linked Devices → Link a Device</strong>
                   </div>
                 </div>
@@ -939,8 +939,8 @@ export default function AdminConsolePage() {
           {waSubTab === "manual" && (
             <div style={{ padding: 14, background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               <div>
-                <h2 style={{ fontSize: 15, fontWeight: 800, color: "#166534", margin: 0 }}>Manual WhatsApp Web / App Mode ($0 Free)</h2>
-                <div style={{ fontSize: 12, color: "#15803d", marginTop: 2 }}>
+                <h2 style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 800, color: "#166534", margin: 0 }}>Manual WhatsApp Web / App Mode ($0 Free)</h2>
+                <div style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#15803d", marginTop: 2 }}>
                   When staff click <strong>WhatsApp KYC</strong>, the short link is copied and WhatsApp Web opens with the customer&apos;s number &amp; message pre-filled.
                 </div>
               </div>
@@ -952,8 +952,8 @@ export default function AdminConsolePage() {
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
             <div>
-              <h2 style={{ fontSize: 15, fontWeight: 800 }}>WhatsApp Templates &amp; Sharing Controls</h2>
-              <div style={{ fontSize: 11.5, color: "#64748b" }}>
+              <h2 style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 800 }}>WhatsApp Templates &amp; Sharing Controls</h2>
+              <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#64748b" }}>
                 Choose which messages staff can send on WhatsApp and customize the wording. Use placeholders: <code>{"{name}"}</code>, <code>{"{bookingNo}"}</code>, <code>{"{model}"}</code>, <code>{"{balance}"}</code>, <code>{"{link}"}</code>.
               </div>
             </div>
@@ -969,7 +969,7 @@ export default function AdminConsolePage() {
               { key: "enableBalanceReminder" as const, label: "Balance Payment Reminder" },
               { key: "enableVehicleReady" as const, label: "Vehicle Ready for Delivery" },
             ].map((item) => (
-              <label key={item.key} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 11px", background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 10, fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
+              <label key={item.key} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 11px", background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 10, fontSize: "calc(12.5px * var(--yh-scale))", fontWeight: 700, cursor: "pointer" }}>
                 <input
                   type="checkbox"
                   checked={adminSettings.whatsapp[item.key]}
@@ -1015,7 +1015,7 @@ export default function AdminConsolePage() {
                 <textarea
                   rows={3}
                   className="form-input"
-                  style={{ height: "auto", padding: "8px 10px", fontSize: 12.5, lineHeight: 1.4 }}
+                  style={{ height: "auto", padding: "8px 10px", fontSize: "calc(12.5px * var(--yh-scale))", lineHeight: 1.4 }}
                   value={adminSettings.whatsapp[tpl.key]}
                   onChange={(e) =>
                     setAdminSettings({
@@ -1024,7 +1024,7 @@ export default function AdminConsolePage() {
                     })
                   }
                 />
-                <div style={{ marginTop: 6, fontSize: 11, color: "#166534", background: "#dcfce7", padding: "6px 8px", borderRadius: 6 }}>
+                <div style={{ marginTop: 6, fontSize: "calc(11px * var(--yh-scale))", color: "#166534", background: "#dcfce7", padding: "6px 8px", borderRadius: 6 }}>
                   <strong>Preview:</strong>{" "}
                   {fillWhatsAppTemplate(adminSettings.whatsapp[tpl.key], {
                     name: "Nikhil",
@@ -1041,8 +1041,8 @@ export default function AdminConsolePage() {
           <div style={{ marginTop: 18, paddingTop: 16, borderTop: "1px solid #e2e8f0" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
               <div>
-                <h3 style={{ fontSize: 14, fontWeight: 800, margin: 0 }}>WhatsApp Send Log &amp; Counts</h3>
-                <div style={{ fontSize: 11.5, color: "#64748b" }}>Tracks every message sent through the app (latest 500 entries).</div>
+                <h3 style={{ fontSize: "calc(14px * var(--yh-scale))", fontWeight: 800, margin: 0 }}>WhatsApp Send Log &amp; Counts</h3>
+                <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#64748b" }}>Tracks every message sent through the app (latest 500 entries).</div>
               </div>
               <div style={{ display: "flex", gap: 6 }}>
                 <button type="button" className="btn-modal" onClick={() => void loadWaLog()} disabled={waLogLoading}>
@@ -1056,30 +1056,30 @@ export default function AdminConsolePage() {
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, marginBottom: 12 }}>
               <div style={{ background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 8, padding: "8px 10px" }}>
-                <div style={{ fontSize: 10.5, color: "#64748b", fontWeight: 700 }}>TOTAL</div>
-                <div className="tabular" style={{ fontSize: 20, fontWeight: 800, color: "#0f172a" }}>{waLog.counts.total}</div>
+                <div style={{ fontSize: "calc(10.5px * var(--yh-scale))", color: "#64748b", fontWeight: 700 }}>TOTAL</div>
+                <div className="tabular" style={{ fontSize: "calc(20px * var(--yh-scale))", fontWeight: 800, color: "#0f172a" }}>{waLog.counts.total}</div>
               </div>
               <div style={{ background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 8, padding: "8px 10px" }}>
-                <div style={{ fontSize: 10.5, color: "#166534", fontWeight: 700 }}>API SENT</div>
-                <div className="tabular" style={{ fontSize: 20, fontWeight: 800, color: "#15803d" }}>{waLog.counts.sent}</div>
+                <div style={{ fontSize: "calc(10.5px * var(--yh-scale))", color: "#166534", fontWeight: 700 }}>API SENT</div>
+                <div className="tabular" style={{ fontSize: "calc(20px * var(--yh-scale))", fontWeight: 800, color: "#15803d" }}>{waLog.counts.sent}</div>
               </div>
               <div style={{ background: "#fefce8", border: "1px solid #fde047", borderRadius: 8, padding: "8px 10px" }}>
-                <div style={{ fontSize: 10.5, color: "#854d0e", fontWeight: 700 }}>WEB FALLBACK</div>
-                <div className="tabular" style={{ fontSize: 20, fontWeight: 800, color: "#a16207" }}>{waLog.counts.fallback}</div>
+                <div style={{ fontSize: "calc(10.5px * var(--yh-scale))", color: "#854d0e", fontWeight: 700 }}>WEB FALLBACK</div>
+                <div className="tabular" style={{ fontSize: "calc(20px * var(--yh-scale))", fontWeight: 800, color: "#a16207" }}>{waLog.counts.fallback}</div>
               </div>
               <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, padding: "8px 10px" }}>
-                <div style={{ fontSize: 10.5, color: "#991b1b", fontWeight: 700 }}>FAILED</div>
-                <div className="tabular" style={{ fontSize: 20, fontWeight: 800, color: "#dc2626" }}>{waLog.counts.failed}</div>
+                <div style={{ fontSize: "calc(10.5px * var(--yh-scale))", color: "#991b1b", fontWeight: 700 }}>FAILED</div>
+                <div className="tabular" style={{ fontSize: "calc(20px * var(--yh-scale))", fontWeight: 800, color: "#dc2626" }}>{waLog.counts.failed}</div>
               </div>
             </div>
 
             {waLog.entries.length === 0 ? (
-              <div style={{ fontSize: 12.5, color: "#64748b", padding: 14, background: "#f8fafc", borderRadius: 8, textAlign: "center" }}>
+              <div style={{ fontSize: "calc(12.5px * var(--yh-scale))", color: "#64748b", padding: 14, background: "#f8fafc", borderRadius: 8, textAlign: "center" }}>
                 No WhatsApp messages logged yet. Click <strong>WhatsApp KYC</strong> on any booking to test!
               </div>
             ) : (
               <div style={{ overflowX: "auto" }}>
-                <table className="modal-table" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
+                <table className="modal-table" style={{ fontSize: "calc(12px * var(--yh-scale))", whiteSpace: "nowrap" }}>
                   <thead>
                     <tr>
                       <th>Date / Time</th>
@@ -1120,7 +1120,7 @@ export default function AdminConsolePage() {
 
       {tab === "parivahan" && (
         <div className="v2-card" style={{ display: "grid", gap: 10 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 800 }}>Parivahan Document &amp; AI Compression Rules</h2>
+          <h2 style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 800 }}>Parivahan Document &amp; AI Compression Rules</h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10, padding: 12, background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 10 }}>
             <div className="form-field">
               <label className="form-label">Default RTO Code</label>
@@ -1212,7 +1212,7 @@ export default function AdminConsolePage() {
                   border: "1.5px solid #cbd5e1",
                   borderRadius: 7,
                   padding: "0 8px",
-                  fontSize: 12.5,
+                  fontSize: "calc(12.5px * var(--yh-scale))",
                   fontWeight: 700,
                   textAlign: "right",
                   background: role !== "Admin" ? "#f1f5f9" : "#ffffff",
@@ -1227,12 +1227,12 @@ export default function AdminConsolePage() {
                   })
                 }
               />
-              <span style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>KB</span>
+              <span style={{ fontSize: "calc(12px * var(--yh-scale))", fontWeight: 700, color: "#475569" }}>KB</span>
               {role === "Admin" && (
                 <button
                   type="button"
                   className="btn-modal save"
-                  style={{ height: 28, padding: "0 12px", fontSize: 12 }}
+                  style={{ height: 28, padding: "0 12px", fontSize: "calc(12px * var(--yh-scale))" }}
                   onClick={() => void saveAdminSettings()}
                 >
                   Save
@@ -1264,8 +1264,8 @@ export default function AdminConsolePage() {
             }}
           >
             <div>
-              <div style={{ fontWeight: 700, fontSize: 13, color: "#0f172a" }}>Phone Assist Shared Staff PIN (Mode B Search)</div>
-              <div style={{ fontSize: 11.5, color: "#475569" }}>
+              <div style={{ fontWeight: 700, fontSize: "calc(13px * var(--yh-scale))", color: "#0f172a" }}>Phone Assist Shared Staff PIN (Mode B Search)</div>
+              <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#475569" }}>
                 Required when staff open <code>/capture</code> without a desktop QR code. 4–8 digits.
               </div>
             </div>
@@ -1278,7 +1278,7 @@ export default function AdminConsolePage() {
                 value={staffPin}
                 onChange={(e) => setStaffPin(e.target.value.replace(/\D/g, ""))}
                 className="form-input tabular"
-                style={{ width: 110, textAlign: "center", letterSpacing: 4, fontWeight: 800, fontSize: 15 }}
+                style={{ width: 110, textAlign: "center", letterSpacing: 4, fontWeight: 800, fontSize: "calc(15px * var(--yh-scale))" }}
                 aria-label="Phone Assist Staff PIN"
               />
               <button type="submit" className="btn-modal save" disabled={pinSaving}>
@@ -1336,7 +1336,7 @@ export default function AdminConsolePage() {
               </div>
             </div>
             <div className="modal-foot">
-              <span style={{ fontSize: 12, color: "#475569" }}>Active providers appear in booking dropdowns</span>
+              <span style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#475569" }}>Active providers appear in booking dropdowns</span>
               <div style={{ display: "flex", gap: 8 }}>
                 <button type="button" className="btn-modal" onClick={() => setEditingFinancier(null)}>Cancel</button>
                 <button type="submit" className="btn-modal save">Save Provider</button>
@@ -1371,7 +1371,7 @@ export default function AdminConsolePage() {
               </div>
             </div>
             <div className="modal-foot">
-              <span style={{ fontSize: 12, color: "#475569" }}>Active locations appear in New Booking</span>
+              <span style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#475569" }}>Active locations appear in New Booking</span>
               <div style={{ display: "flex", gap: 8 }}>
                 <button type="button" className="btn-modal" onClick={() => setEditingBranch(null)}>Cancel</button>
                 <button type="submit" className="btn-modal save">Save Location</button>

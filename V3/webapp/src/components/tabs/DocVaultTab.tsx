@@ -113,7 +113,7 @@ export function DocVaultTab({
       </div>
 
       <div className="d5-chamber-ft">
-        <span style={{ fontSize: 12, color: "#475569" }}>
+        <span style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#475569" }}>
           {submitted
             ? `Parivahan Submitted ✓ by ${booking.approvals.parivahanSubmittedBy || role}`
             : "Once all docs are submitted on Parivahan Vahan 4.0, mark submitted:"}

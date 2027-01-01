@@ -129,20 +129,20 @@ export function PhoneQrModal({ open, booking, onClose, onToast }: Props) {
           <button
             type="button"
             onClick={onClose}
-            style={{ background: "none", border: "none", color: "#fff", fontSize: 16, cursor: "pointer" }}
+            style={{ background: "none", border: "none", color: "#fff", fontSize: "calc(16px * var(--yh-scale))", cursor: "pointer" }}
           >
             ✕
           </button>
         </div>
         <div style={{ padding: 18, textAlign: "center" }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase" }}>
+          <div style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, color: "#64748b", textTransform: "uppercase" }}>
             Documents will be tagged to Customer &amp; Folder:
           </div>
-          <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a", marginTop: 4 }}>{customerName}</div>
+          <div style={{ fontWeight: 700, fontSize: "calc(15px * var(--yh-scale))", color: "#0f172a", marginTop: 4 }}>{customerName}</div>
           <div
             style={{
               fontFamily: "ui-monospace, monospace",
-              fontSize: 12,
+              fontSize: "calc(12px * var(--yh-scale))",
               fontWeight: 700,
               background: "#e2e8f0",
               color: "#0f172a",
@@ -169,7 +169,7 @@ export function PhoneQrModal({ open, booking, onClose, onToast }: Props) {
             }}
           >
             {loading || !qrDataUrl ? (
-              <span style={{ fontSize: 12, color: "#64748b" }}>Generating QR...</span>
+              <span style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#64748b" }}>Generating QR...</span>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={qrDataUrl} alt="Phone Assist QR" width={176} height={176} />
@@ -178,7 +178,7 @@ export function PhoneQrModal({ open, booking, onClose, onToast }: Props) {
 
           <div
             style={{
-              fontSize: 11.5,
+              fontSize: "calc(11.5px * var(--yh-scale))",
               color: "#b45309",
               background: "#ffedd5",
               fontWeight: 600,
@@ -201,7 +201,7 @@ export function PhoneQrModal({ open, booking, onClose, onToast }: Props) {
                 border: "none",
                 borderRadius: 10,
                 padding: "9px 12px",
-                fontSize: 12.5,
+                fontSize: "calc(12.5px * var(--yh-scale))",
                 fontWeight: 600,
                 cursor: "pointer",
               }}
@@ -217,7 +217,7 @@ export function PhoneQrModal({ open, booking, onClose, onToast }: Props) {
                 border: "none",
                 borderRadius: 10,
                 padding: "9px 12px",
-                fontSize: 12.5,
+                fontSize: "calc(12.5px * var(--yh-scale))",
                 fontWeight: 600,
                 cursor: "pointer",
               }}

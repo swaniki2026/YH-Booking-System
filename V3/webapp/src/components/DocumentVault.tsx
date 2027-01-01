@@ -224,7 +224,7 @@ export function DocumentVault({
     <section className="m6-card" aria-label="Unified Document Vault">
       {/* TOP STATUS BAR — MATCHES APPROVED MOCK (ZERO CLIPPING) */}
       <div className={`m6-o1-rto ${kycEval.readyForRto ? "ready" : ""}`} style={{ margin: 0, borderRadius: "11px 11px 0 0", padding: "7px 12px" }}>
-        <div className="m6-o1-status" style={{ fontSize: 11.5, fontWeight: 600 }}>
+        <div className="m6-o1-status" style={{ fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 600 }}>
           {kycEval.docsMergedOverridden && kycEval.readyForRto
             ? `● READY (BH/CSD Override): ${kycEval.readyCount}/${kycEval.requiredCount}`
             : kycEval.readyForRto
@@ -356,7 +356,7 @@ export function DocumentVault({
             display: "flex",
             flexDirection: "column",
             gap: 6,
-            fontSize: 11.5,
+            fontSize: "calc(11.5px * var(--yh-scale))",
           }}
         >
           {kycEval.docsMergedOverridden ? (
@@ -374,7 +374,7 @@ export function DocumentVault({
                   color: "#475569",
                   borderRadius: 6,
                   padding: "2px 7px",
-                  fontSize: 10.5,
+                  fontSize: "calc(10.5px * var(--yh-scale))",
                   fontWeight: 600,
                   cursor: "pointer",
                   flexShrink: 0,
@@ -397,7 +397,7 @@ export function DocumentVault({
                   color: "#fff",
                   borderRadius: 6,
                   padding: "3px 9px",
-                  fontSize: 10.5,
+                  fontSize: "calc(10.5px * var(--yh-scale))",
                   fontWeight: 700,
                   cursor: "pointer",
                   flexShrink: 0,
@@ -420,7 +420,7 @@ export function DocumentVault({
                   border: "1px solid #f59e0b",
                   borderRadius: 6,
                   padding: "0 8px",
-                  fontSize: 11.5,
+                  fontSize: "calc(11.5px * var(--yh-scale))",
                   background: "#fff",
                 }}
               />
@@ -428,7 +428,7 @@ export function DocumentVault({
                 <button
                   type="button"
                   onClick={() => setOverrideOpen(false)}
-                  style={{ border: "1px solid #cbd5e1", background: "#fff", color: "#475569", borderRadius: 6, padding: "3px 9px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}
+                  style={{ border: "1px solid #cbd5e1", background: "#fff", color: "#475569", borderRadius: 6, padding: "3px 9px", fontSize: "calc(11px * var(--yh-scale))", fontWeight: 600, cursor: "pointer" }}
                 >
                   Cancel
                 </button>
@@ -444,7 +444,7 @@ export function DocumentVault({
                     setOverrideOpen(false);
                     setOverrideNote("");
                   }}
-                  style={{ border: "none", background: "#16a34a", color: "#fff", borderRadius: 6, padding: "3px 10px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
+                  style={{ border: "none", background: "#16a34a", color: "#fff", borderRadius: 6, padding: "3px 10px", fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, cursor: "pointer" }}
                 >
                   ✓ Unlock for RTO
                 </button>
@@ -555,7 +555,7 @@ export function DocumentVault({
                 >
                   <summary
                     style={{
-                      fontSize: 12,
+                      fontSize: "calc(12px * var(--yh-scale))",
                       fontWeight: 700,
                       color: "#475569",
                       cursor: "pointer",
@@ -597,7 +597,7 @@ export function DocumentVault({
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <strong style={{ fontSize: 14 }}>Upload {uploadTarget.name}</strong>
+              <strong style={{ fontSize: "calc(14px * var(--yh-scale))" }}>Upload {uploadTarget.name}</strong>
               <button
                 type="button"
                 onClick={() => setUploadTarget(null)}
@@ -632,7 +632,7 @@ export function DocumentVault({
             {upAiNote && (
               <div
                 style={{
-                  fontSize: 11.5,
+                  fontSize: "calc(11.5px * var(--yh-scale))",
                   padding: "7px 10px",
                   borderRadius: 8,
                   background: upLowQuality || upOcrMismatch ? "#fef3c7" : "#dcfce7",
@@ -643,7 +643,7 @@ export function DocumentVault({
                 {upOcrMismatch || upAiNote}
               </div>
             )}
-            <div style={{ fontSize: 11.5, color: "#475569", marginBottom: 12 }}>
+            <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#475569", marginBottom: 12 }}>
               Parivahan Filename: <strong style={{ fontFamily: "monospace" }}>{upFilename}</strong> ({upSizeKB} KB)
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>

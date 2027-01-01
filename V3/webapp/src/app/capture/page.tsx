@@ -395,8 +395,8 @@ function PhoneCaptureInner() {
     return (
       <div style={{ height: "100dvh", overflowY: "auto", background: "#f7f8fa", display: "flex", flexDirection: "column" }}>
         <header style={{ background: "linear-gradient(90deg, #b80d28 0%, #d41432 100%)", color: "#fff", padding: "14px 16px" }}>
-          <div style={{ fontSize: 11, fontWeight: 700, opacity: 0.9 }}>YASH HONDA · PHONE ASSIST</div>
-          <div style={{ fontSize: 17, fontWeight: 800, marginTop: 2 }}>
+          <div style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, opacity: 0.9 }}>YASH HONDA · PHONE ASSIST</div>
+          <div style={{ fontSize: "calc(17px * var(--yh-scale))", fontWeight: 800, marginTop: 2 }}>
             {pinVerified ? "Find Client to Upload Docs" : "Staff PIN Required"}
           </div>
         </header>
@@ -410,8 +410,8 @@ function PhoneCaptureInner() {
               }}
               style={{ background: "#fff", borderRadius: 16, padding: 20, border: "1px solid #e2e8f0", marginTop: 18 }}
             >
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>Enter 4-Digit Staff PIN</div>
-              <p style={{ fontSize: 12.5, color: "#64748b", margin: "0 0 14px" }}>
+              <div style={{ fontSize: "calc(14px * var(--yh-scale))", fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>Enter 4-Digit Staff PIN</div>
+              <p style={{ fontSize: "calc(12.5px * var(--yh-scale))", color: "#64748b", margin: "0 0 14px" }}>
                 For dealership staff opening Phone Assist without a desktop QR code.
               </p>
               <input
@@ -423,7 +423,7 @@ function PhoneCaptureInner() {
                 onChange={(e) => setStaffPin(e.target.value)}
                 style={{
                   width: "100%",
-                  fontSize: 24,
+                  fontSize: "calc(24px * var(--yh-scale))",
                   letterSpacing: 8,
                   textAlign: "center",
                   padding: "12px 14px",
@@ -433,7 +433,7 @@ function PhoneCaptureInner() {
                 }}
               />
               {pinError && (
-                <div style={{ color: "#b91c1c", fontSize: 12.5, fontWeight: 700, marginTop: 8, textAlign: "center" }}>
+                <div style={{ color: "#b91c1c", fontSize: "calc(12.5px * var(--yh-scale))", fontWeight: 700, marginTop: 8, textAlign: "center" }}>
                   {pinError}
                 </div>
               )}
@@ -448,7 +448,7 @@ function PhoneCaptureInner() {
                   border: "none",
                   borderRadius: 12,
                   padding: 13,
-                  fontSize: 14,
+                  fontSize: "calc(14px * var(--yh-scale))",
                   fontWeight: 700,
                   cursor: "pointer",
                 }}
@@ -479,10 +479,10 @@ function PhoneCaptureInner() {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: 16.5, fontWeight: 600 }}>+ New Booking</div>
-                  <div style={{ fontSize: 12, opacity: 0.9, marginTop: 2 }}>Takes ~45s · Pricing auto-fills from Master</div>
+                  <div style={{ fontSize: "calc(16.5px * var(--yh-scale))", fontWeight: 600 }}>+ New Booking</div>
+                  <div style={{ fontSize: "calc(12px * var(--yh-scale))", opacity: 0.9, marginTop: 2 }}>Takes ~45s · Pricing auto-fills from Master</div>
                 </div>
-                <span style={{ width: 38, height: 38, borderRadius: 11, background: "rgba(255,255,255,0.18)", display: "grid", placeItems: "center", fontSize: 22, fontWeight: 600 }}>
+                <span style={{ width: 38, height: 38, borderRadius: 11, background: "rgba(255,255,255,0.18)", display: "grid", placeItems: "center", fontSize: "calc(22px * var(--yh-scale))", fontWeight: 600 }}>
                   +
                 </span>
               </button>
@@ -561,7 +561,7 @@ function PhoneCaptureInner() {
                       padding: "11px 12px",
                       borderRadius: 10,
                       border: "1.5px solid #cbd5e1",
-                      fontSize: 14,
+                      fontSize: "calc(14px * var(--yh-scale))",
                       background: "#fff",
                     }}
                   />
@@ -575,7 +575,7 @@ function PhoneCaptureInner() {
                       borderRadius: 10,
                       padding: "0 16px",
                       fontWeight: 700,
-                      fontSize: 13,
+                      fontSize: "calc(13px * var(--yh-scale))",
                       cursor: "pointer",
                     }}
                   >
@@ -602,7 +602,7 @@ function PhoneCaptureInner() {
                     }}
                   >
                     {searchResults.length === 0 ? (
-                      <div style={{ padding: "11px 13px", fontSize: 12.5, color: "#64748b" }}>
+                      <div style={{ padding: "11px 13px", fontSize: "calc(12.5px * var(--yh-scale))", color: "#64748b" }}>
                         No bookings match &ldquo;{searchQuery.trim()}&rdquo;
                       </div>
                     ) : (
@@ -634,14 +634,14 @@ function PhoneCaptureInner() {
                             }}
                           >
                             <div style={{ minWidth: 0 }}>
-                              <div style={{ fontSize: 13.5, fontWeight: 700, color: "#0f172a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              <div style={{ fontSize: "calc(13.5px * var(--yh-scale))", fontWeight: 700, color: "#0f172a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                 {r.name}
                               </div>
-                              <div style={{ fontSize: 11.5, color: "#64748b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#64748b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                 {r.phone || "No phone"} · {r.model}
                               </div>
                             </div>
-                            <span style={{ fontSize: 10.5, fontWeight: 700, color: "#c80025", flexShrink: 0 }}>
+                            <span style={{ fontSize: "calc(10.5px * var(--yh-scale))", fontWeight: 700, color: "#c80025", flexShrink: 0 }}>
                               {r.bookingNo}
                             </span>
                           </button>
@@ -653,7 +653,7 @@ function PhoneCaptureInner() {
               </div>
 
               {searchResults.length === 0 ? (
-                <div style={{ textAlign: "center", color: "#64748b", fontSize: 13, padding: 24, background: "#fff", borderRadius: 12, border: "1px dashed #cbd5e1" }}>
+                <div style={{ textAlign: "center", color: "#64748b", fontSize: "calc(13px * var(--yh-scale))", padding: 24, background: "#fff", borderRadius: 12, border: "1px dashed #cbd5e1" }}>
                   Type a name, phone number, or chassis to see instant suggestions. Use <strong>↑/↓</strong> and <strong>Enter</strong> to open.
                 </div>
               ) : (
@@ -685,10 +685,10 @@ function PhoneCaptureInner() {
                     >
                       <div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                          <strong style={{ fontSize: 14.5, color: "#111827" }}>{r.name}</strong>
-                          <span style={{ fontSize: 11, fontWeight: 700, color: "#c80025" }}>{r.bookingNo}</span>
+                          <strong style={{ fontSize: "calc(14.5px * var(--yh-scale))", color: "#111827" }}>{r.name}</strong>
+                          <span style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, color: "#c80025" }}>{r.bookingNo}</span>
                         </div>
-                        <div style={{ fontSize: 12.5, color: "#64748b", marginTop: 2 }}>
+                        <div style={{ fontSize: "calc(12.5px * var(--yh-scale))", color: "#64748b", marginTop: 2 }}>
                           {r.phone || "No phone"} · {r.model} · {r.bookingDate}
                         </div>
                       </div>
@@ -706,7 +706,7 @@ function PhoneCaptureInner() {
                             border: "1px solid #e5e7eb",
                             background: "#f8fafc",
                             color: "#111827",
-                            fontSize: 12,
+                            fontSize: "calc(12px * var(--yh-scale))",
                             fontWeight: 600,
                             cursor: "pointer",
                           }}
@@ -726,7 +726,7 @@ function PhoneCaptureInner() {
                             border: "none",
                             background: "#166534",
                             color: "#fff",
-                            fontSize: 12,
+                            fontSize: "calc(12px * var(--yh-scale))",
                             fontWeight: 600,
                             cursor: "pointer",
                           }}
@@ -749,8 +749,8 @@ function PhoneCaptureInner() {
     return (
       <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#f8fafc" }}>
         <div style={{ maxWidth: 360, background: "#fff", borderRadius: 16, padding: 20, textAlign: "center", border: "1px solid #fecaca" }}>
-          <div style={{ fontWeight: 700, fontSize: 16, color: "#b91c1c" }}>Link Unavailable</div>
-          <p style={{ fontSize: 13, color: "#475569", marginTop: 8 }}>{errMsg || "Please request a new QR code from Desktop Cockpit."}</p>
+          <div style={{ fontWeight: 700, fontSize: "calc(16px * var(--yh-scale))", color: "#b91c1c" }}>Link Unavailable</div>
+          <p style={{ fontSize: "calc(13px * var(--yh-scale))", color: "#475569", marginTop: 8 }}>{errMsg || "Please request a new QR code from Desktop Cockpit."}</p>
         </div>
       </div>
     );
@@ -769,7 +769,7 @@ function PhoneCaptureInner() {
   return (
     <div style={{ height: "100dvh", display: "flex", flexDirection: "column", background: "#f8fafc", overflow: "hidden" }}>
       <header style={{ background: "linear-gradient(90deg, #b80d28 0%, #d41432 100%)", color: "#fff", padding: "10px 14px", flexShrink: 0 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11, fontWeight: 600, opacity: 0.9 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "calc(11px * var(--yh-scale))", fontWeight: 600, opacity: 0.9 }}>
           <span>YASH HONDA · PHONE ASSIST{isCustomerMode ? " (CUSTOMER)" : ""}</span>
           {isStaffSearchMode ? (
             <button
@@ -785,7 +785,7 @@ function PhoneCaptureInner() {
                 color: "#fff",
                 borderRadius: 6,
                 padding: "2px 8px",
-                fontSize: 10.5,
+                fontSize: "calc(10.5px * var(--yh-scale))",
                 fontWeight: 700,
                 cursor: "pointer",
               }}
@@ -796,7 +796,7 @@ function PhoneCaptureInner() {
             <span>{expText}</span>
           )}
         </div>
-        <div style={{ fontSize: 19, fontWeight: 600, marginTop: 4, letterSpacing: "-0.015em" }}>{customerName}</div>
+        <div style={{ fontSize: "calc(19px * var(--yh-scale))", fontWeight: 600, marginTop: 4, letterSpacing: "-0.015em" }}>{customerName}</div>
         <div
           style={{
             marginTop: 4,
@@ -805,7 +805,7 @@ function PhoneCaptureInner() {
             padding: "3px 8px",
             borderRadius: 6,
             fontFamily: "ui-monospace, monospace",
-            fontSize: 11,
+            fontSize: "calc(11px * var(--yh-scale))",
             fontWeight: 600,
           }}
         >
@@ -828,7 +828,7 @@ function PhoneCaptureInner() {
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              fontSize: 14,
+              fontSize: "calc(14px * var(--yh-scale))",
             }}
           >
             <span style={{ fontWeight: 600, color: "#334155" }}>Mandatory Docs Ready</span>
@@ -837,7 +837,7 @@ function PhoneCaptureInner() {
                 fontWeight: 700,
                 padding: "3px 9px",
                 borderRadius: 999,
-                fontSize: 11.5,
+                fontSize: "calc(11.5px * var(--yh-scale))",
                 background: kycEval?.readyCount === kycEval?.requiredCount ? "#dcfce7" : "#fee2e2",
                 color: kycEval?.readyCount === kycEval?.requiredCount ? "#15803d" : "#b91c1c",
               }}
@@ -865,10 +865,10 @@ function PhoneCaptureInner() {
                 cursor: "pointer",
               }}
             >
-              <span style={{ fontSize: 28 }}>📷</span>
+              <span style={{ fontSize: "calc(28px * var(--yh-scale))" }}>📷</span>
               <div>
-                <div style={{ fontSize: 18, fontWeight: 700 }}>Take Photo</div>
-                <div style={{ fontSize: 12, opacity: 0.88, marginTop: 2 }}>Supports Front + Back in 1 PDF (≤ 190 KB)</div>
+                <div style={{ fontSize: "calc(18px * var(--yh-scale))", fontWeight: 700 }}>Take Photo</div>
+                <div style={{ fontSize: "calc(12px * var(--yh-scale))", opacity: 0.88, marginTop: 2 }}>Supports Front + Back in 1 PDF (≤ 190 KB)</div>
               </div>
             </button>
 
@@ -889,15 +889,15 @@ function PhoneCaptureInner() {
                 cursor: "pointer",
               }}
             >
-              <span style={{ fontSize: 28 }}>📁</span>
+              <span style={{ fontSize: "calc(28px * var(--yh-scale))" }}>📁</span>
               <div>
-                <div style={{ fontSize: 18, fontWeight: 700 }}>Upload File</div>
-                <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>Pick 1 or multiple images (WhatsApp / Gallery / PDF)</div>
+                <div style={{ fontSize: "calc(18px * var(--yh-scale))", fontWeight: 700 }}>Upload File</div>
+                <div style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#64748b", marginTop: 2 }}>Pick 1 or multiple images (WhatsApp / Gallery / PDF)</div>
               </div>
             </button>
           </div>
 
-          <div style={{ textAlign: "center", fontSize: 11.5, color: "#475569", background: "#e2e8f0", padding: "9px 10px", borderRadius: 10, fontWeight: 600 }}>
+          <div style={{ textAlign: "center", fontSize: "calc(11.5px * var(--yh-scale))", color: "#475569", background: "#e2e8f0", padding: "9px 10px", borderRadius: 10, fontWeight: 600 }}>
             Front + Back photos are merged into one PDF (≤ 190 KB) &amp; saved to this customer&apos;s folder.
           </div>
         </div>
@@ -906,7 +906,7 @@ function PhoneCaptureInner() {
           {/* TOP 70% PREVIEW */}
           <div style={{ flex: 7, background: "#1e293b", position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "44px 14px 14px", minHeight: 0 }}>
             <div style={{ position: "absolute", top: 10, left: 10, right: 10, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, zIndex: 2 }}>
-              <span style={{ background: "#15803d", color: "#fff", fontSize: 11, fontWeight: 700, padding: "5px 9px", borderRadius: 999 }}>
+              <span style={{ background: "#15803d", color: "#fff", fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, padding: "5px 9px", borderRadius: 999 }}>
                 {capturedFiles.length}p PDF · {sizeKB} KB ✓
               </span>
               <div style={{ display: "flex", gap: 6 }}>
@@ -914,14 +914,14 @@ function PhoneCaptureInner() {
                   type="button"
                   disabled={busy}
                   onClick={() => addPageCamRef.current?.click()}
-                  style={{ background: "#0284c7", color: "#fff", border: "none", fontSize: 11, fontWeight: 700, padding: "5px 10px", borderRadius: 999, cursor: "pointer" }}
+                  style={{ background: "#0284c7", color: "#fff", border: "none", fontSize: "calc(11px * var(--yh-scale))", fontWeight: 700, padding: "5px 10px", borderRadius: 999, cursor: "pointer" }}
                 >
                   ➕ Add Back / Page
                 </button>
                 <button
                   type="button"
                   onClick={resetCapture}
-                  style={{ background: "rgba(15,23,42,0.85)", color: "#fff", border: "1px solid rgba(255,255,255,0.35)", fontSize: 11, fontWeight: 600, padding: "5px 10px", borderRadius: 999, cursor: "pointer" }}
+                  style={{ background: "rgba(15,23,42,0.85)", color: "#fff", border: "1px solid rgba(255,255,255,0.35)", fontSize: "calc(11px * var(--yh-scale))", fontWeight: 600, padding: "5px 10px", borderRadius: 999, cursor: "pointer" }}
                 >
                   🔄 Retake
                 </button>
@@ -952,7 +952,7 @@ function PhoneCaptureInner() {
                       padding: "3px 9px",
                       borderRadius: 999,
                       border: "none",
-                      fontSize: 11,
+                      fontSize: "calc(11px * var(--yh-scale))",
                       fontWeight: 700,
                       cursor: "pointer",
                       background: idx === activePageIdx ? "#22c55e" : "rgba(255,255,255,0.22)",
@@ -984,7 +984,7 @@ function PhoneCaptureInner() {
                       border: "1px solid #cbd5e1",
                       background: tagMode === "docs" ? "#0f172a" : "#f1f5f9",
                       color: tagMode === "docs" ? "#fff" : "#334155",
-                      fontSize: 11.5,
+                      fontSize: "calc(11.5px * var(--yh-scale))",
                       fontWeight: 700,
                       cursor: "pointer",
                     }}
@@ -1004,7 +1004,7 @@ function PhoneCaptureInner() {
                       border: "1px solid #cbd5e1",
                       background: tagMode === "receipts" ? "#0f172a" : "#f1f5f9",
                       color: tagMode === "receipts" ? "#fff" : "#334155",
-                      fontSize: 11.5,
+                      fontSize: "calc(11.5px * var(--yh-scale))",
                       fontWeight: 700,
                       cursor: "pointer",
                     }}
@@ -1013,7 +1013,7 @@ function PhoneCaptureInner() {
                   </button>
                 </div>
               ) : (
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 700, color: "#334155", marginBottom: 6 }}>
                   <span>Select Document Type:</span>
                   <span style={{ color: "#15803d" }}>Tap slot below</span>
                 </div>
@@ -1037,7 +1037,7 @@ function PhoneCaptureInner() {
                           border: isSel ? "2px solid #0f172a" : "1px solid #86efac",
                           borderRadius: 8,
                           padding: "5px 9px",
-                          fontSize: 11.5,
+                          fontSize: "calc(11.5px * var(--yh-scale))",
                           fontWeight: 700,
                           cursor: "pointer",
                         }}
@@ -1055,7 +1055,7 @@ function PhoneCaptureInner() {
                           border: isSel ? "2px solid #0f172a" : "1px solid #fca5a5",
                           borderRadius: 8,
                           padding: "5px 9px",
-                          fontSize: 11.5,
+                          fontSize: "calc(11.5px * var(--yh-scale))",
                           fontWeight: 700,
                           cursor: "pointer",
                         }}
@@ -1073,7 +1073,7 @@ function PhoneCaptureInner() {
                       border: selectedDocKey === `receipt:${nextReceiptLabel}` ? "2px solid #0f172a" : "1.5px solid #1d4ed8",
                       borderRadius: 8,
                       padding: "5px 11px",
-                      fontSize: 12,
+                      fontSize: "calc(12px * var(--yh-scale))",
                       fontWeight: 800,
                       cursor: "pointer",
                     }}
@@ -1099,7 +1099,7 @@ function PhoneCaptureInner() {
                           color: col,
                           borderRadius: 8,
                           padding: "5px 8px",
-                          fontSize: 11,
+                          fontSize: "calc(11px * var(--yh-scale))",
                           fontWeight: 600,
                           cursor: "pointer",
                         }}
@@ -1124,7 +1124,7 @@ function PhoneCaptureInner() {
                 border: "none",
                 borderRadius: 10,
                 padding: 12,
-                fontSize: 13.5,
+                fontSize: "calc(13.5px * var(--yh-scale))",
                 fontWeight: 700,
                 cursor: "pointer",
               }}
@@ -1184,13 +1184,13 @@ function PhoneCaptureInner() {
               boxShadow: "0 20px 45px rgba(0,0,0,0.35)",
             }}
           >
-            <div style={{ fontSize: 11, fontWeight: 800, color: "#b80d28", letterSpacing: 0.6 }}>
+            <div style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 800, color: "#b80d28", letterSpacing: 0.6 }}>
               YASH HONDA · QUICK GUIDE
             </div>
-            <h2 style={{ fontSize: 18, fontWeight: 800, margin: "4px 0 12px" }}>
+            <h2 style={{ fontSize: "calc(18px * var(--yh-scale))", fontWeight: 800, margin: "4px 0 12px" }}>
               How to upload your KYC documents
             </h2>
-            <ol style={{ margin: 0, paddingLeft: 20, fontSize: 13.5, lineHeight: 1.55, color: "#334155" }}>
+            <ol style={{ margin: 0, paddingLeft: 20, fontSize: "calc(13.5px * var(--yh-scale))", lineHeight: 1.55, color: "#334155" }}>
               <li style={{ marginBottom: 8 }}>
                 <strong>Scan the document:</strong> Take a clear photo (or pick from gallery). Use <em>+ Add Back / Page</em> if it&apos;s 2-sided.
               </li>
@@ -1207,7 +1207,7 @@ function PhoneCaptureInner() {
                 alignItems: "center",
                 gap: 8,
                 marginTop: 14,
-                fontSize: 12.5,
+                fontSize: "calc(12.5px * var(--yh-scale))",
                 color: "#475569",
                 cursor: "pointer",
               }}
@@ -1239,7 +1239,7 @@ function PhoneCaptureInner() {
                 border: "none",
                 borderRadius: 10,
                 padding: 12,
-                fontSize: 14,
+                fontSize: "calc(14px * var(--yh-scale))",
                 fontWeight: 700,
                 cursor: "pointer",
               }}
@@ -1262,7 +1262,7 @@ function PhoneCaptureInner() {
             color: "#fff",
             padding: "9px 12px",
             borderRadius: 10,
-            fontSize: 12,
+            fontSize: "calc(12px * var(--yh-scale))",
             fontWeight: 600,
             textAlign: "center",
             boxShadow: "0 6px 18px rgba(0,0,0,0.28)",

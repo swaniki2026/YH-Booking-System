@@ -238,7 +238,7 @@ export function AppUpdateAndExtPrompt() {
             justifyContent: "space-between",
             gap: 10,
             padding: "6px 14px",
-            fontSize: 12,
+            fontSize: "calc(12px * var(--yh-scale))",
             fontWeight: 600,
             fontFamily: "var(--yh-font, system-ui, sans-serif)",
           }}
@@ -253,7 +253,7 @@ export function AppUpdateAndExtPrompt() {
               border: "none",
               borderRadius: 7,
               padding: "4px 11px",
-              fontSize: 11.5,
+              fontSize: "calc(11.5px * var(--yh-scale))",
               fontWeight: 700,
               cursor: "pointer",
             }}
@@ -280,7 +280,7 @@ export function AppUpdateAndExtPrompt() {
             justifyContent: "space-between",
             gap: 10,
             padding: "6px 14px",
-            fontSize: 12,
+            fontSize: "calc(12px * var(--yh-scale))",
             fontWeight: 600,
             fontFamily: "var(--yh-font, system-ui, sans-serif)",
           }}
@@ -296,7 +296,7 @@ export function AppUpdateAndExtPrompt() {
               color: "#fff",
               borderRadius: 7,
               padding: "4px 11px",
-              fontSize: 11.5,
+              fontSize: "calc(11.5px * var(--yh-scale))",
               fontWeight: 700,
               textDecoration: "none",
             }}
@@ -334,11 +334,11 @@ export function AppUpdateAndExtPrompt() {
             <div style={{ padding: "14px 16px", background: "linear-gradient(135deg,#0f172a,#1e293b)", color: "#fff", display: "flex", alignItems: "center", gap: 11 }}>
               <img src="/icons/bs-desk-192.png" alt="BS" width={36} height={36} style={{ borderRadius: 9 }} />
               <div>
-                <div style={{ fontSize: 15, fontWeight: 700 }}>New Update Available</div>
-                <div style={{ fontSize: 11.5, opacity: 0.85 }}>BS Desk / BS Mobile · Ready to install</div>
+                <div style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 700 }}>New Update Available</div>
+                <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", opacity: 0.85 }}>BS Desk / BS Mobile · Ready to install</div>
               </div>
             </div>
-            <div style={{ padding: 16, fontSize: 13, color: "#334155", lineHeight: 1.5 }}>
+            <div style={{ padding: 16, fontSize: "calc(13px * var(--yh-scale))", color: "#334155", lineHeight: 1.5 }}>
               A newer version of the Yash Honda Booking System is live ({latestAppVer ? `build ${latestAppVer.slice(-6)}` : "latest"}). Click <strong>Update Now</strong> to refresh safely.
             </div>
             <div style={{ padding: "0 16px 16px", display: "flex", gap: 8 }}>
@@ -389,18 +389,18 @@ export function AppUpdateAndExtPrompt() {
             <div style={{ padding: "14px 16px", background: "linear-gradient(135deg,#1d4ed8,#1e3a8a)", color: "#fff", display: "flex", alignItems: "center", gap: 11 }}>
               <img src="/icons/bs-ext-512.png" alt="BS Extn" width={36} height={36} style={{ borderRadius: 9 }} />
               <div>
-                <div style={{ fontSize: 15, fontWeight: 700 }}>Extension Update Available</div>
-                <div style={{ fontSize: 11.5, opacity: 0.9 }}>BS Extn · PariVahan RTO Assistant</div>
+                <div style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 700 }}>Extension Update Available</div>
+                <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", opacity: 0.9 }}>BS Extn · PariVahan RTO Assistant</div>
               </div>
             </div>
-            <div style={{ padding: 16, fontSize: 13, color: "#334155", lineHeight: 1.5 }}>
+            <div style={{ padding: 16, fontSize: "calc(13px * var(--yh-scale))", color: "#334155", lineHeight: 1.5 }}>
               Your Firefox extension is out of date.
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 12 }}>
-                <span style={{ padding: "4px 10px", borderRadius: 8, fontSize: 12, fontWeight: 700, background: "#fee2e2", color: "#991b1b" }}>
+                <span style={{ padding: "4px 10px", borderRadius: 8, fontSize: "calc(12px * var(--yh-scale))", fontWeight: 700, background: "#fee2e2", color: "#991b1b" }}>
                   Installed: v{extInstalledVer}
                 </span>
                 <span style={{ color: "#64748b", fontWeight: 700 }}>→</span>
-                <span style={{ padding: "4px 10px", borderRadius: 8, fontSize: 12, fontWeight: 700, background: "#dcfce7", color: "#166534" }}>
+                <span style={{ padding: "4px 10px", borderRadius: 8, fontSize: "calc(12px * var(--yh-scale))", fontWeight: 700, background: "#dcfce7", color: "#166534" }}>
                   Latest: v{extLatestVer}
                 </span>
               </div>
@@ -415,7 +415,7 @@ export function AppUpdateAndExtPrompt() {
               </button>
               <a
                 href={extDownloadUrl}
-                style={{ flex: 1, height: 38, borderRadius: 9, background: "#1d4ed8", color: "#fff", fontWeight: 700, textDecoration: "none", display: "grid", placeItems: "center", fontSize: 13 }}
+                style={{ flex: 1, height: 38, borderRadius: 9, background: "#1d4ed8", color: "#fff", fontWeight: 700, textDecoration: "none", display: "grid", placeItems: "center", fontSize: "calc(13px * var(--yh-scale))" }}
               >
                 Update Extension
               </a>
@@ -442,10 +442,10 @@ export function AppUpdateAndExtPrompt() {
             fontFamily: "var(--yh-font, system-ui, sans-serif)",
           }}
         >
-          <div style={{ padding: "11px 14px", background: "#c80025", color: "#fff", fontSize: 13.5, fontWeight: 700 }}>
+          <div style={{ padding: "11px 14px", background: "#c80025", color: "#fff", fontSize: "calc(13.5px * var(--yh-scale))", fontWeight: 700 }}>
             Turn On Booking Alerts
           </div>
-          <div style={{ padding: "10px 14px", fontSize: 12, color: "#475569", lineHeight: 1.45 }}>
+          <div style={{ padding: "10px 14px", fontSize: "calc(12px * var(--yh-scale))", color: "#475569", lineHeight: 1.45 }}>
             Get instant alerts <strong>only for bookings you created</strong> (KYC uploads, AI flags, Accounts OK, and HSRP arrival).
           </div>
           <div style={{ padding: "0 14px 12px", display: "flex", gap: 8 }}>
@@ -459,7 +459,7 @@ export function AppUpdateAndExtPrompt() {
                 }
                 setShowPushPrompt(false);
               }}
-              style={{ flex: 1, height: 32, borderRadius: 8, border: "1px solid #e2e8f0", background: "#f8fafc", color: "#334155", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+              style={{ flex: 1, height: 32, borderRadius: 8, border: "1px solid #e2e8f0", background: "#f8fafc", color: "#334155", fontSize: "calc(12px * var(--yh-scale))", fontWeight: 600, cursor: "pointer" }}
             >
               Not Now
             </button>
@@ -467,7 +467,7 @@ export function AppUpdateAndExtPrompt() {
               type="button"
               disabled={enablingPush}
               onClick={() => void handleEnablePush()}
-              style={{ flex: 1, height: 32, borderRadius: 8, border: "none", background: "#166534", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+              style={{ flex: 1, height: 32, borderRadius: 8, border: "none", background: "#166534", color: "#fff", fontSize: "calc(12px * var(--yh-scale))", fontWeight: 700, cursor: "pointer" }}
             >
               {enablingPush ? "Enabling…" : "Enable"}
             </button>

@@ -61,13 +61,13 @@ export function BookingAuditLogTab({ booking }: { booking: BookingRecord }) {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          fontSize: 12,
+          fontSize: "calc(12px * var(--yh-scale))",
           fontWeight: 700,
           color: "#0f172a",
         }}
       >
         <span>Audit Log · {booking.bookingNo}</span>
-        <span style={{ fontSize: 11, fontWeight: 600, color: "#64748b" }}>
+        <span style={{ fontSize: "calc(11px * var(--yh-scale))", fontWeight: 600, color: "#64748b" }}>
           {entries.length} {entries.length === 1 ? "event" : "events"} · Read-only
         </span>
       </div>
@@ -77,7 +77,7 @@ export function BookingAuditLogTab({ booking }: { booking: BookingRecord }) {
             width: "100%",
             borderCollapse: "collapse",
             tableLayout: "fixed",
-            fontSize: 11.5,
+            fontSize: "calc(11.5px * var(--yh-scale))",
           }}
         >
           <thead>
@@ -95,7 +95,7 @@ export function BookingAuditLogTab({ booking }: { booking: BookingRecord }) {
                     width: h.width,
                     textAlign: "left",
                     padding: "7px 10px",
-                    fontSize: 10,
+                    fontSize: "calc(10px * var(--yh-scale))",
                     fontWeight: 700,
                     textTransform: "uppercase",
                     letterSpacing: "0.04em",
@@ -119,7 +119,7 @@ export function BookingAuditLogTab({ booking }: { booking: BookingRecord }) {
               return (
                 <tr key={row.id} className="yh-log-row">
                   <td style={tdStyle} title={row.at}>
-                    <span style={{ color: "#64748b", fontSize: 11, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+                    <span style={{ color: "#64748b", fontSize: "calc(11px * var(--yh-scale))", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
                       {fmtTime(row.at)}
                     </span>
                   </td>
@@ -130,7 +130,7 @@ export function BookingAuditLogTab({ booking }: { booking: BookingRecord }) {
                     <span
                       style={{
                         display: "inline-block",
-                        fontSize: 9.5,
+                        fontSize: "calc(9.5px * var(--yh-scale))",
                         fontWeight: 700,
                         padding: "1px 6px",
                         borderRadius: 99,
@@ -155,7 +155,7 @@ export function BookingAuditLogTab({ booking }: { booking: BookingRecord }) {
                               padding: "1px 5px",
                               borderRadius: 4,
                               textDecoration: "line-through",
-                              fontSize: 10.5,
+                              fontSize: "calc(10.5px * var(--yh-scale))",
                             }}
                           >
                             {row.from}
@@ -170,7 +170,7 @@ export function BookingAuditLogTab({ booking }: { booking: BookingRecord }) {
                               padding: "1px 5px",
                               borderRadius: 4,
                               fontWeight: 700,
-                              fontSize: 10.5,
+                              fontSize: "calc(10.5px * var(--yh-scale))",
                             }}
                           >
                             {row.to}

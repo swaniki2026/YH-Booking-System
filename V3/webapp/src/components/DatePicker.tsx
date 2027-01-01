@@ -217,7 +217,7 @@ export function DatePicker({
                 <select
                   value={viewMonth}
                   onChange={(e) => setViewMonth(Number(e.target.value))}
-                  style={{ height: 28, border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 6px", fontSize: 12, fontWeight: 700, background: "#f8fafc" }}
+                  style={{ height: 28, border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 6px", fontSize: "calc(12px * var(--yh-scale))", fontWeight: 700, background: "#f8fafc" }}
                 >
                   {MONTHS.map((m, i) => (
                     <option key={m} value={i}>{m}</option>
@@ -226,7 +226,7 @@ export function DatePicker({
                 <select
                   value={viewYear}
                   onChange={(e) => setViewYear(Number(e.target.value))}
-                  style={{ height: 28, border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 6px", fontSize: 12, fontWeight: 700, background: "#f8fafc" }}
+                  style={{ height: 28, border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 6px", fontSize: "calc(12px * var(--yh-scale))", fontWeight: 700, background: "#f8fafc" }}
                 >
                   {years.map((y) => (
                     <option key={y} value={y}>{y}</option>
@@ -243,7 +243,7 @@ export function DatePicker({
             </div>
 
             {/* Day-of-week header */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2, textAlign: "center", fontSize: 10, fontWeight: 800, color: "#64748b", textTransform: "uppercase", marginBottom: 4 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2, textAlign: "center", fontSize: "calc(10px * var(--yh-scale))", fontWeight: 800, color: "#64748b", textTransform: "uppercase", marginBottom: 4 }}>
               {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((dw) => (
                 <span key={dw}>{dw}</span>
               ))}
@@ -266,7 +266,7 @@ export function DatePicker({
                       border: isToday && !isSel ? "1.5px solid #c80025" : "none",
                       background: isSel ? "#c80025" : "transparent",
                       color: isSel ? "#ffffff" : dim ? "#cbd5e1" : isToday ? "#c80025" : "#0f172a",
-                      fontSize: 12.5,
+                      fontSize: "calc(12.5px * var(--yh-scale))",
                       fontWeight: isSel || isToday ? 800 : 600,
                       cursor: "pointer",
                       boxShadow: isSel ? "0 4px 10px rgba(200,0,37,0.28)" : undefined,
@@ -283,7 +283,7 @@ export function DatePicker({
               <button
                 type="button"
                 onClick={() => { onChange(""); setOpen(false); }}
-                style={{ height: 27, padding: "0 10px", borderRadius: 7, border: "1px solid #cbd5e1", background: "#fff", color: "#475569", fontSize: 11.5, fontWeight: 700, cursor: "pointer" }}
+                style={{ height: 27, padding: "0 10px", borderRadius: 7, border: "1px solid #cbd5e1", background: "#fff", color: "#475569", fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 700, cursor: "pointer" }}
               >
                 Clear
               </button>
@@ -295,14 +295,14 @@ export function DatePicker({
                     y.setDate(today.getDate() - 1);
                     pickDate(y);
                   }}
-                  style={{ height: 27, padding: "0 10px", borderRadius: 7, border: "1px solid #cbd5e1", background: "#fff", color: "#334155", fontSize: 11.5, fontWeight: 700, cursor: "pointer" }}
+                  style={{ height: 27, padding: "0 10px", borderRadius: 7, border: "1px solid #cbd5e1", background: "#fff", color: "#334155", fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 700, cursor: "pointer" }}
                 >
                   Yesterday
                 </button>
                 <button
                   type="button"
                   onClick={() => pickDate(today)}
-                  style={{ height: 27, padding: "0 12px", borderRadius: 7, border: "none", background: "#c80025", color: "#fff", fontSize: 11.5, fontWeight: 700, cursor: "pointer" }}
+                  style={{ height: 27, padding: "0 12px", borderRadius: 7, border: "none", background: "#c80025", color: "#fff", fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 700, cursor: "pointer" }}
                 >
                   Today
                 </button>

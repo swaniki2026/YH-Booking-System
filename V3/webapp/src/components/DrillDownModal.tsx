@@ -274,7 +274,7 @@ export function DrillDownModal({ type, customer, onClose, onSave, onReceiptActio
 
               <div className="modal-section-hdr">
                 <span>On-Road Price Breakdown (10 Cost Heads)</span>
-                <span className="tabular" style={{ fontSize: 13.5, fontWeight: 800 }}>
+                <span className="tabular" style={{ fontSize: "calc(13.5px * var(--yh-scale))", fontWeight: 800 }}>
                   Total On-Road: {fmtINR(due)}
                 </span>
               </div>
@@ -373,7 +373,7 @@ export function DrillDownModal({ type, customer, onClose, onSave, onReceiptActio
                           <td>
                             <span
                               className={`stage-pill ${r ? (r.uploaded ? "done" : "current") : "pending"}`}
-                              style={{ fontSize: 11, padding: "2px 8px" }}
+                              style={{ fontSize: "calc(11px * var(--yh-scale))", padding: "2px 8px" }}
                             >
                               {r ? (r.uploaded ? "Uploaded" : "Pending Scan") : "Empty Slot"}
                             </span>
@@ -499,7 +499,7 @@ export function DrillDownModal({ type, customer, onClose, onSave, onReceiptActio
         </div>
 
         <div className="modal-foot">
-          <span style={{ fontSize: 11.5, fontWeight: 600, color: "#475569", display: "inline-flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: "calc(11.5px * var(--yh-scale))", fontWeight: 600, color: "#475569", display: "inline-flex", alignItems: "center", gap: 10 }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
               <span style={{ width: 12, height: 12, borderRadius: 3, background: "#fff", border: "1.5px solid #94A3B8", display: "inline-block" }} />
               Editable

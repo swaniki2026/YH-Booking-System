@@ -116,7 +116,7 @@ export function GlobalConfirmHost() {
             justifyContent: "space-between",
             alignItems: "center",
             fontWeight: 800,
-            fontSize: 14.5,
+            fontSize: "calc(14.5px * var(--yh-scale))",
             color: "#0f172a",
           }}
         >
@@ -138,7 +138,7 @@ export function GlobalConfirmHost() {
             ✕
           </button>
         </div>
-        <div style={{ padding: "16px 18px", fontSize: 13.5, color: "#334155", lineHeight: 1.55 }}>
+        <div style={{ padding: "16px 18px", fontSize: "calc(13.5px * var(--yh-scale))", color: "#334155", lineHeight: 1.55 }}>
           {req.message}
         </div>
         <div
@@ -162,7 +162,7 @@ export function GlobalConfirmHost() {
                 border: "1.5px solid #cbd5e1",
                 background: "#fff",
                 color: "#334155",
-                fontSize: 12.5,
+                fontSize: "calc(12.5px * var(--yh-scale))",
                 fontWeight: 700,
                 cursor: "pointer",
               }}
@@ -181,7 +181,7 @@ export function GlobalConfirmHost() {
               border: "none",
               background: req.danger ? "#dc2626" : "#c80025",
               color: "#fff",
-              fontSize: 12.5,
+              fontSize: "calc(12.5px * var(--yh-scale))",
               fontWeight: 700,
               cursor: "pointer",
             }}

@@ -85,7 +85,7 @@ export function ReceiptsTab({
       <div className="d5-cols-2">
         <div className="d5-col-stack" style={{ maxHeight: "calc(100dvh - 280px)", overflowY: "auto", paddingRight: 4 }}>
           {booking.receipts.length === 0 ? (
-            <div style={{ padding: 18, border: "1px dashed #cbd5e1", borderRadius: 10, color: "#64748b", textAlign: "center", fontSize: 13 }}>
+            <div style={{ padding: 18, border: "1px dashed #cbd5e1", borderRadius: 10, color: "#64748b", textAlign: "center", fontSize: "calc(13px * var(--yh-scale))" }}>
               No receipts yet — click <strong>+ Add Receipt</strong> to add Receipt 1 (starts at <strong>0</strong>).
             </div>
           ) : (
@@ -207,7 +207,7 @@ export function ReceiptsTab({
                 background: "#fffbeb",
                 border: "1.5px solid #f59e0b",
                 color: "#92400e",
-                fontSize: 12,
+                fontSize: "calc(12px * var(--yh-scale))",
                 fontWeight: 700,
               }}
             >
@@ -312,7 +312,7 @@ export function ReceiptsTab({
                 gap: 8,
               }}
             >
-              <strong style={{ fontSize: 12, color: "#991b1b" }}>
+              <strong style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#991b1b" }}>
                 Send back to Sales Exec (from {sendBackFrom}) — reason:
               </strong>
               <input
@@ -326,7 +326,7 @@ export function ReceiptsTab({
                   border: "1px solid #cbd5e1",
                   borderRadius: 7,
                   padding: "0 10px",
-                  fontSize: 12.5,
+                  fontSize: "calc(12.5px * var(--yh-scale))",
                 }}
               />
               <div className="d5-inline-row" style={{ justifyContent: "flex-end" }}>
