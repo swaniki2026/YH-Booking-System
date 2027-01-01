@@ -1247,12 +1247,13 @@ button[disabled][style*="wait"] {
   flex-shrink: 0;
 }
 .d5-view-btns {
-  margin-left: auto;
+  margin-left: 10px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding-bottom: 5px;
-  padding-left: 14px;
+  padding-bottom: 4px;
+  padding-left: 12px;
+  border-left: 1px solid #cbd5e1;
   flex-shrink: 0;
 }
 .d5-util-btn {

@@ -76,7 +76,7 @@ export function CustomerDetailsTab({
             />
           </label>
           <span className="d5-tag" style={isNewBooking ? { background: "#fef3c7", color: "#92400e", border: "1px solid #fcd34d" } : undefined}>
-            {isNewBooking ? "NEW DRAFT · Enter Name + Mobile to auto-save" : booking.bookingNo}
+            {isNewBooking ? "DRAFT · Auto-saves on Name + Mobile" : booking.bookingNo}
           </span>
         </div>
       </div>
