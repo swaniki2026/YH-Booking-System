@@ -1,19 +1,28 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   buildAccessoriesForBooking,
   buildDocs,
   generateBookingNo,
-  isCashBooking,
   todayDDMMYYYY,
 } from "@/lib/model-master";
 import { calcTentativeDeliveryDate } from "@/lib/ui-helpers";
-import { checkBookingDuplicates } from "@/lib/duplicate-check";
-import type { BookingRecord, BookingType, PassingTick, RtoPassingType } from "@/lib/types";
+import { checkBookingDuplicates, type DuplicateCheckResult } from "@/lib/duplicate-check";
+import type {
+  AccessoryItem,
+  BookingAuditEntry,
+  BookingRecord,
+  BookingType,
+  PassingTick,
+  RtoPassingType,
+} from "@/lib/types";
 import { useV2Store } from "@/lib/v2-store";
+import { AccessoryPickerModal } from "./tabs/AccessoryPickerModal";
+import { DuplicatePhoneModal } from "./DuplicatePhoneModal";
 
 const fmtINR = (n: number) => `₹${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;
+const RELATIONSHIPS = ["Spouse", "Father", "Mother", "Son", "Daughter", "Brother", "Sister", "Other"];
 
 interface Props {
   onCancel: () => void;
@@ -22,46 +31,72 @@ interface Props {
 }
 
 const cardStyle: React.CSSProperties = {
-  background: "#fff",
-  border: "1px solid #e5e7eb",
-  borderRadius: 14,
-  padding: 13,
-  display: "flex",
-  flexDirection: "column",
-  gap: 10,
+  background: "#ffffff",
+  border: "1px solid #e2e8f0",
+  borderRadius: 12,
+  padding: "11px 12px",
+  display: "grid",
+  gap: 8,
 };
 
 const lblStyle: React.CSSProperties = {
-  fontSize: 11,
+  fontSize: 10.5,
   fontWeight: 600,
-  color: "#64748b",
-  textTransform: "uppercase",
-  letterSpacing: "0.04em",
-  marginBottom: 4,
-  display: "block",
+  color: "#475569",
+  display: "flex",
+  alignItems: "center",
+  gap: 5,
 };
 
-const inpStyle: React.CSSProperties = {
+const numBadgeStyle: React.CSSProperties = {
+  width: 16,
+  height: 16,
+  borderRadius: 5,
+  background: "#f1f5f9",
+  color: "#64748b",
+  fontSize: 9.5,
+  display: "inline-grid",
+  placeItems: "center",
+  fontWeight: 600,
+  flexShrink: 0,
+};
+
+const baseInpStyle: React.CSSProperties = {
+  height: 36,
   width: "100%",
-  height: 42,
-  border: "1px solid #e5e7eb",
-  borderRadius: 10,
-  padding: "0 12px",
-  fontFamily: "inherit",
-  fontSize: 14.5,
-  color: "#111827",
-  background: "#fff",
+  border: "1px solid #cbd5e1",
+  borderRadius: 8,
+  padding: "0 9px",
+  fontFamily: "var(--yh-font)",
+  fontSize: 12.5,
+  fontWeight: 500,
+  color: "#0f172a",
+  background: "#ffffff",
   outline: "none",
 };
 
+const missStyle = (missing: boolean): React.CSSProperties =>
+  missing
+    ? { ...baseInpStyle, borderColor: "#f87171", background: "#fef2f2" }
+    : baseInpStyle;
+
 export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
-  const { bookings: existingBookings, models: modelsMap, branches: branchesMap, financiers: financiersMap, accessoryMaster } = useV2Store();
+  const {
+    bookings: existingBookings,
+    models: modelsMap,
+    branches: branchesMap,
+    financiers: financiersMap,
+    accessoryMaster,
+    addBooking,
+    replaceBookingLocal,
+  } = useV2Store();
+
   const models = useMemo(
     () => Object.values(modelsMap).filter((m) => m.active),
     [modelsMap]
   );
   const branches = useMemo(
-    () => Object.values(branchesMap).filter((b) => b.active),
+    () => Object.values(branchesMap).filter((b) => b.active !== false),
     [branchesMap]
   );
   const financiers = useMemo(
@@ -69,196 +104,292 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
     [financiersMap]
   );
 
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
-  const [bookingType, setBookingType] = useState<BookingType>("Normal");
-  const [modelSearch, setModelSearch] = useState("");
-  const [selectedCode, setSelectedCode] = useState(models[0]?.code || "");
-  const [color, setColor] = useState(models[0]?.colors?.[0] || "");
-  const [branch, setBranch] = useState(branches[0]?.name || "");
-  const [passing, setPassing] = useState<PassingTick>("MH-61");
+  const [step, setStep] = useState<1 | 2 | 3>(1);
 
+  // Step 1 — Tab 1 fields (1 -> 11)
+  const [bookingDate, setBookingDate] = useState(todayDDMMYYYY());
+  const [salesExec, setSalesExec] = useState("");
+  const [passing, setPassing] = useState<PassingTick>("MH-61");
+  const [bookingType, setBookingType] = useState<BookingType>("Normal");
   const [firstName, setFirstName] = useState("");
   const [middleName, setMiddleName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [pan, setPan] = useState("");
   const [address, setAddress] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [pinCode, setPinCode] = useState("");
-  const [city, setCity] = useState("");
+  const [age, setAge] = useState("");
+  const [pan, setPan] = useState("");
+  const [nominee, setNominee] = useState("");
+  const [nomineeRelationship, setNomineeRelationship] = useState("");
 
+  // Step 2 — Tab 2 fields
+  const [branch, setBranch] = useState(branches[0]?.name || "");
+  const [modelSearch, setModelSearch] = useState("");
+  const [selectedCode, setSelectedCode] = useState("");
+  const [color, setColor] = useState("");
+  const [chassisNo, setChassisNo] = useState("");
+  const [engineNo, setEngineNo] = useState("");
+  const [payMode, setPayMode] = useState<"cash" | "finance">("cash");
   const [financier, setFinancier] = useState("");
-  const [bookingAmt, setBookingAmt] = useState(0);
+  const [accessories, setAccessories] = useState<AccessoryItem[]>([]);
+  const [accModal, setAccModal] = useState<"std" | "opt" | null>(null);
+  const [ridingGearItem, setRidingGearItem] = useState("");
+  const [ridingGearAmt, setRidingGearAmt] = useState(0);
   const [discount, setDiscount] = useState(0);
-  const [saving, setSaving] = useState(false);
-  const [err, setErr] = useState("");
+  const [bookingAmt, setBookingAmt] = useState(0);
   const [waitConfirmed, setWaitConfirmed] = useState(false);
-  const [secondVehicleConfirmed, setSecondVehicleConfirmed] = useState(false);
-  const [corpOverride, setCorpOverride] = useState(false);
-  const [created, setCreated] = useState<BookingRecord | null>(null);
-  const [sendingKyc, setSendingKyc] = useState(false);
 
-  const dupCheck = useMemo(
-    () => checkBookingDuplicates({ phone, bookingType }, existingBookings),
-    [phone, bookingType, existingBookings]
+  // Save & duplicate state
+  const [savedRecord, setSavedRecord] = useState<BookingRecord | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [sendingKyc, setSendingKyc] = useState(false);
+  const [err, setErr] = useState("");
+  const creatingRef = useRef(false);
+  const confirmedDupPhoneRef = useRef<string | null>(null);
+  const [dupModal, setDupModal] = useState<{
+    phone: string;
+    matches: DuplicateCheckResult["phoneMatches"];
+  } | null>(null);
+  const [dupAudit, setDupAudit] = useState<BookingAuditEntry[]>([]);
+
+  useEffect(() => {
+    try {
+      const u = window.localStorage.getItem("yh_v2_logged_in_user_v1") || "";
+      if (u) setSalesExec(u);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!branch && branches.length > 0) setBranch(branches[0].name);
+  }, [branch, branches]);
+
+  const model = useMemo(
+    () => models.find((m) => m.code === selectedCode) || undefined,
+    [models, selectedCode]
   );
+
+  // Initialize live Accessories Master list when model changes
+  useEffect(() => {
+    if (!model) {
+      if (accessories.length === 0) {
+        setAccessories(buildAccessoriesForBooking("", "Red Wing", accessoryMaster));
+      }
+      return;
+    }
+    setAccessories(buildAccessoriesForBooking(model.code, model.segment, accessoryMaster));
+    if (!color || !model.colors.includes(color)) {
+      setColor(model.colors[0] || "");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [model?.code, accessoryMaster]);
 
   const filteredModels = useMemo(() => {
     const q = modelSearch.trim().toLowerCase();
-    if (!q) return models.slice(0, 12);
+    if (!q) return models.slice(0, 10);
     return models
       .filter((m) => `${m.name} ${m.code} ${m.group}`.toLowerCase().includes(q))
-      .slice(0, 12);
+      .slice(0, 10);
   }, [models, modelSearch]);
 
-  const model = models.find((m) => m.code === selectedCode) || models[0];
-  const isBigWingModel = Boolean(model && model.segment.toLowerCase().includes("bigwing"));
-  const waitDays = isBigWingModel ? Math.max(0, Math.floor(Number(model?.waitingPeriodDays) || 0)) : 0;
-  const tentativeDeliveryDate = waitDays > 0 ? calcTentativeDeliveryDate(todayDDMMYYYY(), waitDays) : "";
+  // Duplicate Phone check (triggers popup right on 10th digit)
+  const cleanPhone = phone.replace(/\D/g, "").slice(0, 10);
+  useEffect(() => {
+    if (savedRecord) return;
+    if (cleanPhone.length !== 10) {
+      if (dupModal) setDupModal(null);
+      return;
+    }
+    if (confirmedDupPhoneRef.current === cleanPhone) return;
+    const dup = checkBookingDuplicates({ phone: cleanPhone }, existingBookings);
+    if (dup.phoneMatches.length > 0) {
+      setDupModal({ phone: cleanPhone, matches: dup.phoneMatches });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cleanPhone, savedRecord, existingBookings]);
+
+  // Live Engine / Chassis duplicate check
+  const vehDup = useMemo(
+    () =>
+      checkBookingDuplicates(
+        {
+          bookingNo: savedRecord?.bookingNo,
+          chassisNo,
+          engineNo,
+        },
+        existingBookings
+      ),
+    [savedRecord?.bookingNo, chassisNo, engineNo, existingBookings]
+  );
+
+  // Derived pricing (SRV lives strictly inside Standard Accessories!)
   const isCsd = bookingType === "CSD";
-  const rtoType: RtoPassingType =
-    passing === "BH" || isCsd ? "BH" : bookingType === "Corporate" ? "Company" : "Individual";
+  const isBh = bookingType === "BH" || passing === "BH";
+  const rtoType: RtoPassingType = isCsd || isBh ? "BH" : bookingType === "Corporate" ? "Company" : "Individual";
   const exVal = isCsd && model?.csdExShowroom ? model.csdExShowroom : model?.exShowroom || 0;
   const rtoVal =
     rtoType === "BH" ? model?.rtoBh || 0 : rtoType === "Company" ? model?.rtoComp || 0 : model?.rtoInd || 0;
   const insVal = model?.insurance || 0;
-  const isCash = isCashBooking(financier);
-  const hpVal = isCash ? 0 : model?.hypo || 0;
-  const stdVal = model?.std || 0;
+  const hpVal = payMode === "finance" ? model?.hypo || 500 : 0;
+  const stdAccTotal = accessories
+    .filter((a) => a.kind === "std" && a.checked && !a.foc)
+    .reduce((s, a) => s + (Number(a.amount) || 0), 0);
+  const optAccTotal = accessories
+    .filter((a) => a.kind === "opt" && a.checked && !a.foc)
+    .reduce((s, a) => s + (Number(a.amount) || 0), 0);
   const ewVal = model?.ew || 0;
-  const totalOnRoad = Math.max(0, exVal + rtoVal + insVal + hpVal + stdVal + ewVal - Math.max(0, discount));
-  const estBalance = Math.max(0, totalOnRoad - Math.max(0, bookingAmt));
+  const rsaVal = model?.rsa || 0;
+  const totalOnRoad = Math.max(
+    0,
+    exVal + rtoVal + insVal + hpVal + stdAccTotal + optAccTotal + Math.max(0, ridingGearAmt) + ewVal + rsaVal - Math.max(0, discount)
+  );
 
-  async function handleCreate() {
-    if (!model) return;
+  const isBigWingModel = Boolean(model && model.segment.toLowerCase().includes("bigwing"));
+  const waitDays = isBigWingModel ? Math.max(0, Math.floor(Number(model?.waitingPeriodDays) || 0)) : 0;
+  const tentativeDeliveryDate = waitDays > 0 ? calcTentativeDeliveryDate(bookingDate || todayDDMMYYYY(), waitDays) : "";
+
+  function buildRecord(bookingNoOverride?: string, idOverride?: number): BookingRecord {
+    const today = bookingDate || todayDDMMYYYY();
+    const ch = chassisNo.trim().toUpperCase();
+    const en = engineNo.trim().toUpperCase();
+    const isCash = payMode === "cash";
+    const chosenFin = isCash ? "CASH" : financier || "FINANCE";
+    const bookingNo =
+      bookingNoOverride ||
+      savedRecord?.bookingNo ||
+      generateBookingNo(existingBookings.length + 1, today, lastName || firstName);
+
+    return {
+      id: idOverride || savedRecord?.id || Date.now(),
+      bookingNo,
+      bookingDate: today,
+      waitingPeriod: waitDays > 0 ? `${waitDays} days` : undefined,
+      waitingPeriodDays: waitDays > 0 ? waitDays : undefined,
+      tentativeDeliveryDate: waitDays > 0 ? tentativeDeliveryDate : undefined,
+      waitingPeriodConfirmed: waitDays > 0 ? waitConfirmed : undefined,
+      waitingPeriodConfirmedAt: waitDays > 0 && waitConfirmed ? new Date().toISOString() : undefined,
+      bookingType,
+      branch: branch || branches[0]?.name || "",
+      businessLine: model?.segment || "Red Wing",
+      salesExec: salesExec.trim(),
+      ageingDays: savedRecord?.ageingDays || 0,
+      name: firstName.trim().toUpperCase(),
+      middleName: middleName.trim().toUpperCase(),
+      lastName: lastName.trim().toUpperCase(),
+      email: email.trim(),
+      pan: pan.trim().toUpperCase(),
+      city: "",
+      address: address.trim().toUpperCase(),
+      pinCode: pinCode.replace(/\D/g, "").slice(0, 6),
+      age: Number(age) || 0,
+      phone: cleanPhone,
+      nominee: nominee.trim().toUpperCase(),
+      nomineeRelationship: nomineeRelationship || undefined,
+      mode: isCash ? "CASH" : `CASH / FIN - ${chosenFin}`,
+      financier: chosenFin,
+      loanAmount: isCash ? 0 : Math.max(0, totalOnRoad - (model?.downpayment || 0)),
+      downPayment: isCash ? totalOnRoad : model?.downpayment || 0,
+      hypothecation: isCash ? "No" : `Yes (${chosenFin})`,
+      model: model?.code || "",
+      variant: model?.cc || "",
+      color: (color || model?.colors?.[0] || "").toUpperCase(),
+      chassisNo: ch,
+      engineNo: en,
+      keyNo: ch ? `K-${ch}` : "",
+      rtoCode: isCsd || isBh ? "BH" : passing,
+      rtoType,
+      passingType: isCsd || isBh ? "BH" : passing,
+      ridingGearName: ridingGearItem.trim() || undefined,
+      stageHistory: savedRecord?.stageHistory || `Created on Mobile Assist ${today} (Step 1 auto-saved)`,
+      auditLog: [...(savedRecord?.auditLog || []), ...dupAudit],
+      pricing: [
+        { key: "ex", label: "Ex-Showroom", val: exVal },
+        { key: "rto", label: "RTO", val: rtoVal },
+        { key: "ins", label: "Insurance", val: insVal },
+        { key: "hp", label: "HP if Finance", val: hpVal },
+        { key: "std", label: "Std Acc", val: stdAccTotal },
+        { key: "opt", label: "Optional Acc", val: optAccTotal },
+        { key: "gear", label: "Riding Gear", val: Math.max(0, ridingGearAmt) },
+        { key: "ew", label: "EW", val: ewVal },
+        { key: "rsa", label: "RSA", val: rsaVal },
+        { key: "disc", label: "Discount (Overall)", val: Math.max(0, discount) },
+      ],
+      accessories,
+      receipts:
+        bookingAmt > 0
+          ? [{ receiptNo: "R1", label: "R1", date: today, mode: "Online", amount: bookingAmt, uploaded: false }]
+          : savedRecord?.receipts || [],
+      docs: savedRecord?.docs || buildDocs(ch, [], bookingType),
+      approvals: savedRecord?.approvals || {
+        passingOk: false,
+        passingName: "",
+        accountsOk: false,
+        taxPressName: "",
+        taxPaid: false,
+        hsrpOrdered: false,
+        hsrpOrderDate: "",
+        hsrpRecdDate: "",
+      },
+    };
+  }
+
+  // Option B Auto-Save on Step 1 (Name + 10-digit Mobile entered & no unconfirmed duplicate)
+  useEffect(() => {
+    if (savedRecord || creatingRef.current) return;
+    if (!firstName.trim() || cleanPhone.length !== 10) return;
+    const dup = checkBookingDuplicates({ phone: cleanPhone }, existingBookings);
+    if (dup.phoneMatches.length > 0 && confirmedDupPhoneRef.current !== cleanPhone) return;
+
+    const timer = setTimeout(() => {
+      if (creatingRef.current || savedRecord) return;
+      creatingRef.current = true;
+      const rec = buildRecord();
+      addBooking(rec);
+      setSavedRecord(rec);
+      setDupAudit([]);
+      creatingRef.current = false;
+    }, 550);
+
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstName, cleanPhone, savedRecord]);
+
+  async function handleSaveAndFinish() {
+    if (vehDup.chassisConflict) {
+      setErr(`Duplicate Chassis No.! Already used on ${vehDup.chassisConflict.bookingNo}.`);
+      return;
+    }
+    if (vehDup.engineConflict) {
+      setErr(`Duplicate Engine No.! Already used on ${vehDup.engineConflict.bookingNo}.`);
+      return;
+    }
     if (waitDays > 0 && !waitConfirmed) {
-      setErr(`Mandatory: Tick to confirm you informed the customer about the ${waitDays}-day waiting period.`);
-      return;
-    }
-    if (dupCheck.requiresSecondVehicleConfirm && !secondVehicleConfirmed) {
-      setErr("Please go back and confirm this is the customer's 2nd vehicle booking.");
-      return;
-    }
-    if (dupCheck.exceedsTwoVehicleLimit && !(dupCheck.canCorporateOverride && corpOverride)) {
-      setErr("Limit reached: This mobile number already has 2 active bookings (Corporate override required).");
+      setErr(`Please tick to confirm you informed the customer about the ${waitDays}-day waiting period.`);
       return;
     }
     setSaving(true);
     setErr("");
     try {
-      const today = todayDDMMYYYY();
-      const ch = String(Math.floor(1000 + Math.random() * 9000));
-      const record: BookingRecord = {
-        id: Date.now(),
-        bookingNo: generateBookingNo(Math.floor(1 + Math.random() * 900), today, lastName || firstName),
-        bookingDate: today,
-        waitingPeriod: waitDays > 0 ? `${waitDays} days` : undefined,
-        waitingPeriodDays: waitDays > 0 ? waitDays : undefined,
-        tentativeDeliveryDate: waitDays > 0 ? tentativeDeliveryDate : undefined,
-        waitingPeriodConfirmed: waitDays > 0 ? waitConfirmed : undefined,
-        waitingPeriodConfirmedAt: waitDays > 0 && waitConfirmed ? new Date().toISOString() : undefined,
-        bookingType,
-        branch,
-        businessLine: model.segment,
-        salesExec: "Sales Rep",
-        ageingDays: 0,
-        name: firstName.trim().toUpperCase(),
-        middleName: middleName.trim().toUpperCase(),
-        lastName: lastName.trim().toUpperCase(),
-        email: "",
-        pan: pan.trim().toUpperCase(),
-        city: city.trim(),
-        address: address.trim().toUpperCase(),
-        pinCode: pinCode.trim(),
-        age: 0,
-        phone: phone.trim(),
-        nominee: "",
-        mode: isCash ? "CASH" : `CASH / FIN - ${financier}`,
-        financier: isCash ? "CASH" : financier,
-        loanAmount: isCash ? 0 : Math.max(0, totalOnRoad - (model.downpayment || 0)),
-        downPayment: isCash ? totalOnRoad : model.downpayment || 0,
-        hypothecation: isCash ? "No" : `Yes (${financier})`,
-        model: model.code,
-        variant: model.cc,
-        color: (color || model.colors[0] || "").toUpperCase(),
-        chassisNo: ch,
-        engineNo: "",
-        keyNo: `K-${ch}`,
-        rtoCode: passing === "BH" || isCsd ? "BH" : passing,
-        rtoType,
-        passingType: passing === "BH" || isCsd ? "BH" : passing,
-        stageHistory: `Created on Mobile Assist ${today} (${model.code} · ${bookingType})`,
-        auditLog: [
-          ...(dupCheck.requiresSecondVehicleConfirm && secondVehicleConfirmed
-            ? [
-                {
-                  id: `aud-${Date.now()}-2v`,
-                  at: new Date().toISOString(),
-                  user: "Sales Rep",
-                  source: "BS Mobile" as const,
-                  action: "2nd Vehicle Confirmed",
-                  detail: `Customer already has active booking ${dupCheck.phoneMatches[0]?.bookingNo || ""}`,
-                },
-              ]
-            : []),
-          ...(dupCheck.canCorporateOverride && corpOverride
-            ? [
-                {
-                  id: `aud-${Date.now()}-co`,
-                  at: new Date().toISOString(),
-                  user: "Manager",
-                  source: "BS Mobile" as const,
-                  action: "Corporate Override",
-                  detail: `Approved 3rd+ vehicle for mobile ${phone.trim()} (${dupCheck.phoneMatches.length} existing)`,
-                },
-              ]
-            : []),
-        ],
-        pricing: [
-          { key: "ex", label: "Ex-Showroom", val: exVal },
-          { key: "rto", label: "RTO", val: rtoVal },
-          { key: "ins", label: "Insurance", val: insVal },
-          { key: "hp", label: "HP if Finance", val: hpVal },
-          { key: "std", label: "Std Acc", val: stdVal },
-          { key: "opt", label: "Optional Acc", val: 0 },
-          { key: "gear", label: "Riding Gear", val: model.helmets || 0 },
-          { key: "ew", label: "EW", val: ewVal },
-          { key: "rsa", label: "RSA", val: model.rsa || 0 },
-          { key: "srv", label: "Srv Charges", val: 1000 },
-          { key: "disc", label: "Discount (Overall)", val: Math.max(0, discount) },
-        ],
-        receipts:
-          bookingAmt > 0
-            ? [{ receiptNo: "R1", label: "R1", date: today, mode: "Online", amount: bookingAmt, uploaded: false }]
-            : [],
-        accessories: buildAccessoriesForBooking(model.code, model.segment, accessoryMaster),
-        docs: buildDocs(ch, [], bookingType),
-        approvals: {
-          passingOk: false,
-          passingName: "",
-          accountsOk: false,
-          taxPressName: "",
-          taxPaid: false,
-          hsrpOrdered: false,
-          hsrpOrderDate: "",
-          hsrpRecdDate: "",
-        },
-      };
-
+      const rec = buildRecord(savedRecord?.bookingNo, savedRecord?.id);
       const res = await fetch("/api/v2/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          booking: record,
-          corporateOverride: dupCheck.canCorporateOverride && corpOverride ? true : undefined,
-        }),
+        body: JSON.stringify({ booking: rec }),
       });
       if (!res.ok) {
         const d = (await res.json().catch(() => ({}))) as { error?: string };
         setErr(d.error || "Could not save booking. Please retry.");
         return;
       }
-      setCreated(record);
-      setStep(4);
+      if (savedRecord) {
+        replaceBookingLocal(savedRecord.bookingNo, () => rec);
+      } else {
+        addBooking(rec);
+      }
+      setSavedRecord(rec);
+      setStep(3);
     } catch {
       setErr("Network error while saving booking.");
     } finally {
@@ -266,402 +397,492 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
     }
   }
 
+  const stdSelCnt = accessories.filter((a) => a.kind === "std" && a.checked).length;
+  const optSelCnt = accessories.filter((a) => a.kind === "opt" && a.checked).length;
+
   return (
-    <div style={{ height: "100dvh", overflowY: "auto", background: "#f7f8fa", display: "flex", flexDirection: "column" }}>
-      {step < 4 && (
-        <header style={{ background: "linear-gradient(135deg, #a6001f 0%, #c80025 100%)", color: "#fff", padding: "14px 16px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 600, opacity: 0.92 }}>
+    <div style={{ height: "100dvh", overflowY: "auto", background: "#eef2f6", display: "flex", flexDirection: "column", fontFamily: "var(--yh-font)" }}>
+      {step < 3 && (
+        <header style={{ background: "linear-gradient(135deg, #a6001f 0%, #c80025 100%)", color: "#fff", padding: "12px 14px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11.5, fontWeight: 500, opacity: 0.94 }}>
             <button
               type="button"
-              onClick={() => (step === 1 ? onCancel() : setStep((step - 1) as 1 | 2))}
-              style={{ background: "transparent", border: "none", color: "#fff", fontSize: 12.5, fontWeight: 600, cursor: "pointer", padding: 0 }}
+              onClick={() => (step === 1 ? onCancel() : setStep(1))}
+              style={{ background: "transparent", border: "none", color: "#fff", fontSize: 12, fontWeight: 500, cursor: "pointer", padding: 0 }}
             >
-              ← {step === 1 ? "Back" : "Previous"}
+              ← {step === 1 ? "Back" : "Customer"}
             </button>
-            <span>STEP {step} OF 3</span>
+            <span>STEP {step} OF 2</span>
           </div>
-          <div style={{ fontSize: 19, fontWeight: 600, marginTop: 4 }}>
-            {step === 1 ? "Vehicle & Model" : step === 2 ? "Customer Details" : "Payment & Summary"}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginTop: 4 }}>
+            <span style={{ fontSize: 17, fontWeight: 600 }}>
+              {step === 1 ? "Customer Details" : "Model & Accessories"}
+            </span>
+            <span
+              style={{
+                fontSize: 10,
+                fontWeight: 600,
+                padding: "2px 8px",
+                borderRadius: 99,
+                background: savedRecord ? "#dcfce7" : "#fef3c7",
+                color: savedRecord ? "#166534" : "#92400e",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {savedRecord ? `SAVED · ${savedRecord.bookingNo}` : "DRAFT · Auto-save"}
+            </span>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, marginTop: 10 }}>
-            {[1, 2, 3].map((i) => (
-              <div key={i} style={{ height: 5, borderRadius: 99, background: step >= i ? "#fff" : "rgba(255,255,255,0.32)" }} />
-            ))}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 5, marginTop: 8 }}>
+            <div style={{ height: 4, borderRadius: 99, background: "#fff" }} />
+            <div style={{ height: 4, borderRadius: 99, background: step >= 2 ? "#fff" : "rgba(255,255,255,0.32)" }} />
           </div>
         </header>
       )}
 
-      <div style={{ padding: 14, maxWidth: 480, width: "100%", margin: "0 auto", flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
+      <div style={{ padding: 12, maxWidth: 480, width: "100%", margin: "0 auto", flex: 1, display: "grid", gap: 10, alignContent: "start" }}>
+        {/* STEP 1: CUSTOMER DETAILS (EXACT TAB 1 ORDER 1 -> 11) */}
         {step === 1 && (
           <>
             <div style={cardStyle}>
-              <span style={lblStyle}>Booking Type</span>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {(["Normal", "CSD", "Corporate", "BH"] as BookingType[]).map((bt) => (
-                  <button
-                    key={bt}
-                    type="button"
-                    onClick={() => setBookingType(bt)}
-                    style={{
-                      height: 34,
-                      padding: "0 12px",
-                      borderRadius: 99,
-                      border: `1px solid ${bookingType === bt ? "#c80025" : "#e5e7eb"}`,
-                      background: bookingType === bt ? "#c80025" : "#fff",
-                      color: bookingType === bt ? "#fff" : "#334155",
-                      fontSize: 13,
-                      fontWeight: 500,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {bt === "BH" ? "BH Series" : bt}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div style={cardStyle}>
-              <div>
-                <label style={lblStyle}>Search Model *</label>
-                <input
-                  style={inpStyle}
-                  placeholder="Type Activa, SP 125, Shine, CB350…"
-                  value={modelSearch}
-                  onChange={(e) => setModelSearch(e.target.value)}
-                />
-              </div>
-              <div style={{ maxHeight: 160, overflowY: "auto", display: "flex", flexDirection: "column", gap: 5 }}>
-                {filteredModels.map((m) => {
-                  const sel = m.code === selectedCode;
-                  return (
-                    <button
-                      key={m.code}
-                      type="button"
-                      onClick={() => {
-                        setSelectedCode(m.code);
-                        setColor(m.colors[0] || "");
-                        setWaitConfirmed(false);
-                        setErr("");
-                      }}
-                      style={{
-                        textAlign: "left",
-                        padding: "8px 10px",
-                        borderRadius: 10,
-                        border: `1px solid ${sel ? "#c80025" : "#e5e7eb"}`,
-                        background: sel ? "#fdf2f4" : "#fff",
-                        display: "flex",
-                        justifyContent: "space-between",
-                        fontSize: 13,
-                        cursor: "pointer",
-                      }}
-                    >
-                      <span><strong>{m.name}</strong> · {m.code}</span>
-                      <strong>{fmtINR(m.exShowroom)}</strong>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div>
-                <label style={lblStyle}>Colour *</label>
-                <select style={inpStyle} value={color} onChange={(e) => setColor(e.target.value)}>
-                  {(model?.colors || []).map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div style={cardStyle}>
-              <div>
-                <label style={lblStyle}>Showroom Branch *</label>
-                <select style={inpStyle} value={branch} onChange={(e) => setBranch(e.target.value)}>
-                  {branches.map((b) => (
-                    <option key={b.code} value={b.name}>{b.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <span style={lblStyle}>RTO Passing</span>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  {(["MH-61", "BH", "MH-14", "Other"] as PassingTick[]).map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => setPassing(p)}
-                      style={{
-                        height: 32,
-                        padding: "0 12px",
-                        borderRadius: 99,
-                        border: `1px solid ${passing === p ? "#c80025" : "#e5e7eb"}`,
-                        background: passing === p ? "#c80025" : "#fff",
-                        color: passing === p ? "#fff" : "#334155",
-                        fontSize: 12.5,
-                        fontWeight: 500,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {p}
-                    </button>
-                  ))}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}>Date</label>
+                  <input style={baseInpStyle} value={bookingDate} onChange={(e) => setBookingDate(e.target.value)} placeholder="DD-MM-YYYY" />
                 </div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setStep(2)}
-              style={{ width: "100%", height: 48, borderRadius: 12, border: "none", background: "#c80025", color: "#fff", fontSize: 15, fontWeight: 600, cursor: "pointer" }}
-            >
-              Next: Customer Details →
-            </button>
-          </>
-        )}
-
-        {step === 2 && (
-          <>
-            <div style={cardStyle}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
-                <div><label style={lblStyle}>First Name *</label><input style={inpStyle} value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="ROHAN" /></div>
-                <div><label style={lblStyle}>Last Name *</label><input style={inpStyle} value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="DESHMUKH" /></div>
-              </div>
-              <div><label style={lblStyle}>Middle Name</label><input style={inpStyle} value={middleName} onChange={(e) => setMiddleName(e.target.value)} placeholder="Optional" /></div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
-                <div>
-                  <label style={lblStyle}>WhatsApp Mobile *</label>
-                  <input
-                    style={inpStyle}
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => {
-                      setPhone(e.target.value);
-                      setSecondVehicleConfirmed(false);
-                      setCorpOverride(false);
-                      setErr("");
-                    }}
-                    placeholder="9822044123"
-                  />
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}>Sales Exec</label>
+                  <input style={baseInpStyle} value={salesExec} onChange={(e) => setSalesExec(e.target.value)} placeholder="e.g. Sales Rep" />
                 </div>
-                <div><label style={lblStyle}>PAN No.</label><input style={inpStyle} value={pan} onChange={(e) => setPan(e.target.value.toUpperCase())} placeholder="ABCDE1234F" /></div>
-              </div>
-
-              {dupCheck.requiresSecondVehicleConfirm && (
-                <div style={{ background: secondVehicleConfirmed ? "#f0fdf4" : "#fffbeb", border: `1.5px solid ${secondVehicleConfirmed ? "#86efac" : "#f59e0b"}`, borderRadius: 10, padding: "9px 11px", display: "flex", flexDirection: "column", gap: 6 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#92400e" }}>
-                    ⚠️ Existing customer: 1 active booking ({dupCheck.phoneMatches[0].bookingNo} · {dupCheck.phoneMatches[0].model})
-                  </div>
-                  <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 12.5, fontWeight: 600, color: "#1e293b", lineHeight: 1.35 }}>
-                    <input
-                      type="checkbox"
-                      checked={secondVehicleConfirmed}
-                      onChange={(e) => {
-                        setSecondVehicleConfirmed(e.target.checked);
-                        if (e.target.checked) setErr("");
-                      }}
-                      style={{ width: 17, height: 17, marginTop: 1, accentColor: "#16a34a", flexShrink: 0 }}
-                    />
-                    <span>I confirm this is the customer&apos;s 2nd vehicle booking. *</span>
-                  </label>
-                </div>
-              )}
-
-              {dupCheck.exceedsTwoVehicleLimit && (
-                <div style={{ background: "#fef2f2", border: "1.5px solid #dc2626", borderRadius: 10, padding: "9px 11px", display: "flex", flexDirection: "column", gap: 6 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#991b1b" }}>
-                    🚫 Limit reached: {dupCheck.phoneMatches.length} active bookings ({dupCheck.phoneMatches.map((m) => m.bookingNo).join(", ")}). Max 2 per customer.
-                  </div>
-                  {dupCheck.canCorporateOverride ? (
-                    <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 12, fontWeight: 600, color: "#7f1d1d", lineHeight: 1.35 }}>
-                      <input
-                        type="checkbox"
-                        checked={corpOverride}
-                        onChange={(e) => {
-                          setCorpOverride(e.target.checked);
-                          if (e.target.checked) setErr("");
-                        }}
-                        style={{ width: 17, height: 17, marginTop: 1, accentColor: "#dc2626", flexShrink: 0 }}
-                      />
-                      <span>Manager / Admin Corporate Override for 3rd+ vehicle.</span>
-                    </label>
-                  ) : (
-                    <div style={{ fontSize: 11.5, color: "#7f1d1d" }}>
-                      Switch Booking Type to <strong>Corporate</strong> for Manager/Admin override.
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div style={cardStyle}>
-              <div><label style={lblStyle}>Full Address</label><input style={inpStyle} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Flat, Society, Road, Area" /></div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
-                <div><label style={lblStyle}>PIN Code</label><input style={inpStyle} value={pinCode} onChange={(e) => setPinCode(e.target.value)} /></div>
-                <div><label style={lblStyle}>City</label><input style={inpStyle} value={city} onChange={(e) => setCity(e.target.value)} /></div>
-              </div>
-            </div>
-
-            {err && <div style={{ fontSize: 12.5, color: "#b91c1c", fontWeight: 600 }}>{err}</div>}
-
-            <button
-              type="button"
-              onClick={() => {
-                if (!firstName.trim() || !phone.trim()) {
-                  setErr("Please enter First Name and Mobile Number.");
-                  return;
-                }
-                if (dupCheck.requiresSecondVehicleConfirm && !secondVehicleConfirmed) {
-                  setErr("Please tick the checkbox confirming this is the customer's 2nd vehicle.");
-                  return;
-                }
-                if (dupCheck.exceedsTwoVehicleLimit && !(dupCheck.canCorporateOverride && corpOverride)) {
-                  setErr("Limit reached: Maximum 2 active bookings allowed per mobile number (except Corporate override).");
-                  return;
-                }
-                setErr("");
-                setStep(3);
-              }}
-              style={{ width: "100%", height: 48, borderRadius: 12, border: "none", background: "#c80025", color: "#fff", fontSize: 15, fontWeight: 600, cursor: "pointer" }}
-            >
-              Next: Payment &amp; Summary →
-            </button>
-          </>
-        )}
-
-        {step === 3 && (
-          <>
-            <div style={cardStyle}>
-              <div>
-                <label style={lblStyle}>Payment / Financier</label>
-                <select style={inpStyle} value={financier} onChange={(e) => setFinancier(e.target.value)}>
-                  <option value="">Cash / Self</option>
-                  {financiers.map((f) => (
-                    <option key={f.code} value={f.name}>{f.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
-                <div><label style={lblStyle}>Booking Amt (₹)</label><input style={inpStyle} type="number" min={0} value={bookingAmt} onChange={(e) => setBookingAmt(Math.max(0, Number(e.target.value) || 0))} /></div>
-                <div><label style={lblStyle}>Discount (₹)</label><input style={inpStyle} type="number" min={0} value={discount} onChange={(e) => setDiscount(Math.max(0, Number(e.target.value) || 0))} /></div>
               </div>
             </div>
 
             <div style={cardStyle}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                <div style={{ padding: "10px 12px", borderRadius: 11, background: estBalance > bookingAmt ? "#dcfce7" : "#166534", color: estBalance > bookingAmt ? "#166534" : "#fff" }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 600, textTransform: "uppercase" }}>Booking Paid</div>
-                  <div style={{ fontSize: 18, fontWeight: 700 }}>{fmtINR(bookingAmt)}</div>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}><span style={numBadgeStyle}>1</span>Passing</label>
+                  <select style={baseInpStyle} value={passing} onChange={(e) => setPassing(e.target.value as PassingTick)}>
+                    <option value="MH-61">MH-61</option>
+                    <option value="BH">BH Series</option>
+                    <option value="MH-14">MH-14</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </div>
-                <div style={{ padding: "10px 12px", borderRadius: 11, background: estBalance > bookingAmt ? "#b91c1c" : "#fee2e2", color: estBalance > bookingAmt ? "#fff" : "#991b1b" }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 600, textTransform: "uppercase" }}>Est. Balance</div>
-                  <div style={{ fontSize: 18, fontWeight: 700 }}>{fmtINR(estBalance)}</div>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}><span style={numBadgeStyle}>2</span>Purchase</label>
+                  <select style={baseInpStyle} value={bookingType} onChange={(e) => setBookingType(e.target.value as BookingType)}>
+                    <option value="Normal">Normal</option>
+                    <option value="CSD">CSD Defence</option>
+                    <option value="Corporate">Corporate</option>
+                    <option value="BH">BH</option>
+                  </select>
                 </div>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, padding: "4px 0", borderBottom: "1px solid #f1f5f9" }}><span>Ex-Showroom</span><strong>{fmtINR(exVal)}</strong></div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, padding: "4px 0", borderBottom: "1px solid #f1f5f9" }}><span>RTO ({passing})</span><strong>{fmtINR(rtoVal)}</strong></div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, padding: "4px 0", borderBottom: "1px solid #f1f5f9" }}><span>Insurance</span><strong>{fmtINR(insVal)}</strong></div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, padding: "4px 0", borderBottom: "1px solid #f1f5f9" }}><span>Std Acc + EW</span><strong>{fmtINR(stdVal + ewVal)}</strong></div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 16, fontWeight: 700, paddingTop: 6, borderTop: "1.5px solid #111827" }}><span>Total On-Road</span><span>{fmtINR(totalOnRoad)}</span></div>
+
+              <div style={{ display: "grid", gap: 3 }}>
+                <label style={lblStyle}><span style={numBadgeStyle}>3</span>Name</label>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>
+                  <input style={missStyle(!firstName.trim())} placeholder="First" value={firstName} onChange={(e) => setFirstName(e.target.value.toUpperCase())} />
+                  <input style={baseInpStyle} placeholder="Middle" value={middleName} onChange={(e) => setMiddleName(e.target.value.toUpperCase())} />
+                  <input style={baseInpStyle} placeholder="Last" value={lastName} onChange={(e) => setLastName(e.target.value.toUpperCase())} />
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gap: 3 }}>
+                <label style={lblStyle}><span style={numBadgeStyle}>4</span>Address</label>
+                <input style={missStyle(!address.trim())} placeholder="e.g. Flat 402, Hadapsar, Pune" value={address} onChange={(e) => setAddress(e.target.value)} />
+              </div>
+
+              <div style={{ display: "grid", gap: 3 }}>
+                <label style={lblStyle}><span style={numBadgeStyle}>5</span>Mobile (10 digits)</label>
+                <input
+                  style={missStyle(cleanPhone.length !== 10)}
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  placeholder="e.g. 9876543210"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                />
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}><span style={numBadgeStyle}>6</span>Email (opt.)</label>
+                  <input style={baseInpStyle} type="email" placeholder="e.g. name@mail.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}><span style={numBadgeStyle}>7</span>PIN Code</label>
+                  <input style={missStyle(pinCode.replace(/\D/g, "").length !== 6)} inputMode="numeric" maxLength={6} placeholder="e.g. 411001" value={pinCode} onChange={(e) => setPinCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}><span style={numBadgeStyle}>8</span>Age</label>
+                  <input style={missStyle(!Number(age))} inputMode="numeric" placeholder="e.g. 28" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 2))} />
+                </div>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}><span style={numBadgeStyle}>9</span>PAN No.</label>
+                  <input style={missStyle(!pan.trim())} maxLength={10} placeholder="e.g. ABCDE1234F" value={pan} onChange={(e) => setPan(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10))} />
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}><span style={numBadgeStyle}>10</span>Nominee Name</label>
+                  <input style={missStyle(!nominee.trim())} placeholder="Full name" value={nominee} onChange={(e) => setNominee(e.target.value.toUpperCase())} />
+                </div>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}><span style={numBadgeStyle}>11</span>Relationship</label>
+                  <select style={missStyle(!nomineeRelationship)} value={nomineeRelationship} onChange={(e) => setNomineeRelationship(e.target.value)}>
+                    <option value="">Select...</option>
+                    {RELATIONSHIPS.map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
             </div>
 
-            {waitDays > 0 && (
-              <div
-                style={{
-                  background: waitConfirmed ? "#f0fdf4" : "#fffbeb",
-                  border: `1.5px solid ${waitConfirmed ? "#86efac" : "#fcd34d"}`,
-                  borderRadius: 12,
-                  padding: "11px 12px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 8,
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                  <strong style={{ fontSize: 13, color: "#0f172a" }}>
-                    Tentative Delivery: <span style={{ color: "#c80025" }}>{tentativeDeliveryDate}</span>
-                  </strong>
-                  <span style={{ fontSize: 10.5, fontWeight: 700, background: "#0f172a", color: "#fff", padding: "2px 7px", borderRadius: 99 }}>
-                    {waitDays}d wait
-                  </span>
-                </div>
-                <label style={{ display: "flex", alignItems: "flex-start", gap: 9, fontSize: 12.5, fontWeight: 600, color: "#1e293b", lineHeight: 1.4 }}>
-                  <input
-                    type="checkbox"
-                    checked={waitConfirmed}
-                    onChange={(e) => {
-                      setWaitConfirmed(e.target.checked);
-                      if (e.target.checked) setErr("");
-                    }}
-                    style={{ width: 18, height: 18, marginTop: 1, accentColor: "#16a34a", flexShrink: 0 }}
-                  />
-                  <span>
-                    I have informed the customer that currently we are running at <strong>{waitDays} days</strong> of waiting period for this model from the Date of Booking. *
-                  </span>
-                </label>
-              </div>
-            )}
-
-            {err && <div style={{ fontSize: 12.5, color: "#b91c1c", fontWeight: 600 }}>{err}</div>}
+            {err && <div style={{ fontSize: 12, color: "#b91c1c", fontWeight: 600 }}>{err}</div>}
 
             <button
               type="button"
-              disabled={saving}
-              onClick={() => void handleCreate()}
-              style={{ width: "100%", height: 48, borderRadius: 12, border: "none", background: "#166534", color: "#fff", fontSize: 15, fontWeight: 600, cursor: "pointer", opacity: saving ? 0.7 : 1 }}
+              onClick={() => {
+                setErr("");
+                setStep(2);
+              }}
+              style={{ width: "100%", height: 44, borderRadius: 10, border: "none", background: "#c80025", color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}
             >
-              {saving ? "Saving Booking…" : "✓ Create Booking"}
+              Next: Model &amp; Accessories →
             </button>
           </>
         )}
 
-        {step === 4 && created && (
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 14, paddingTop: 22 }}>
-            <div style={{ width: 68, height: 68, borderRadius: "50%", background: "#dcfce7", color: "#166534", border: "2px solid #86efac", display: "grid", placeItems: "center", fontSize: 34, fontWeight: 700 }}>
-              ✓
-            </div>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>Booking Created!</h1>
-            <div style={{ fontSize: 13.5, color: "#64748b", marginTop: -8 }}>Synced live to Yash Honda CRM &amp; Cockpit</div>
-
-            <div style={{ ...cardStyle, width: "100%", textAlign: "left" }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#c80025", background: "#fdf2f4", border: "1px solid #fecdd3", borderRadius: 8, padding: "6px 10px", textAlign: "center" }}>
-                {created.bookingNo}
+        {/* STEP 2: MODEL, VEHICLE & ACCESSORIES (TAB 2) */}
+        {step === 2 && (
+          <>
+            <div style={cardStyle}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, alignItems: "end" }}>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}>Showroom Location</label>
+                  <select style={baseInpStyle} value={branch} onChange={(e) => setBranch(e.target.value)}>
+                    {branches.map((b) => (
+                      <option key={b.code} value={b.name}>{b.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <span
+                  style={{
+                    height: 36,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    padding: "0 10px",
+                    borderRadius: 8,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    background: isBigWingModel ? "#eff6ff" : "#fff1f3",
+                    color: isBigWingModel ? "#1d4ed8" : "#c80025",
+                    border: `1px solid ${isBigWingModel ? "#bfdbfe" : "#f7c7cf"}`,
+                  }}
+                >
+                  {isBigWingModel ? "BigWing" : "RedWing"}
+                </span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5 }}><span style={{ color: "#64748b" }}>Customer</span><strong>{created.name} {created.lastName}</strong></div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5 }}><span style={{ color: "#64748b" }}>Mobile</span><strong>{created.phone}</strong></div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5 }}><span style={{ color: "#64748b" }}>Vehicle</span><strong>{model?.name}</strong></div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5 }}><span style={{ color: "#64748b" }}>Total On-Road</span><strong>{fmtINR(totalOnRoad)}</strong></div>
+
+              <div style={{ display: "grid", gap: 3 }}>
+                <label style={lblStyle}>Search &amp; Pick Model</label>
+                <input style={baseInpStyle} placeholder="Type Activa, Shine, SP125, CB350..." value={modelSearch} onChange={(e) => setModelSearch(e.target.value)} />
+                <div style={{ maxHeight: 132, overflowY: "auto", display: "grid", gap: 4 }}>
+                  {filteredModels.map((m) => {
+                    const sel = m.code === selectedCode;
+                    return (
+                      <button
+                        key={m.code}
+                        type="button"
+                        onClick={() => {
+                          setSelectedCode(m.code);
+                          setColor(m.colors[0] || "");
+                          setWaitConfirmed(false);
+                          setErr("");
+                        }}
+                        style={{
+                          textAlign: "left",
+                          padding: "7px 9px",
+                          borderRadius: 8,
+                          border: `1px solid ${sel ? "#c80025" : "#e2e8f0"}`,
+                          background: sel ? "#fff1f3" : "#fff",
+                          display: "flex",
+                          justifyContent: "space-between",
+                          fontSize: 12.5,
+                          cursor: "pointer",
+                        }}
+                      >
+                        <span><strong>{m.name}</strong> · {m.code}</span>
+                        <span>{fmtINR(m.exShowroom)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}>Colour</label>
+                  <select style={baseInpStyle} value={color} onChange={(e) => setColor(e.target.value)}>
+                    <option value="">Select colour...</option>
+                    {(model?.colors || []).map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}>Ex-Showroom</label>
+                  <input style={{ ...baseInpStyle, background: "#f8fafc" }} readOnly value={fmtINR(exVal)} />
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}>Chassis No.</label>
+                  <input
+                    style={vehDup.chassisConflict ? missStyle(true) : baseInpStyle}
+                    placeholder="Optional / blank"
+                    value={chassisNo}
+                    onChange={(e) => setChassisNo(e.target.value.toUpperCase())}
+                  />
+                  {vehDup.chassisConflict && (
+                    <span style={{ fontSize: 10.5, color: "#b91c1c" }}>Dup: {vehDup.chassisConflict.bookingNo}</span>
+                  )}
+                </div>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}>Engine No.</label>
+                  <input
+                    style={vehDup.engineConflict ? missStyle(true) : baseInpStyle}
+                    placeholder="Optional / blank"
+                    value={engineNo}
+                    onChange={(e) => setEngineNo(e.target.value.toUpperCase())}
+                  />
+                  {vehDup.engineConflict && (
+                    <span style={{ fontSize: 10.5, color: "#b91c1c" }}>Dup: {vehDup.engineConflict.bookingNo}</span>
+                  )}
+                </div>
+              </div>
             </div>
 
-            <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10, marginTop: "auto" }}>
+            <div style={cardStyle}>
+              <label style={lblStyle}>Payment &amp; Finance</label>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", border: "1px solid #cbd5e1", borderRadius: 8, overflow: "hidden", height: 34 }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPayMode("cash");
+                    setFinancier("");
+                  }}
+                  style={{ border: "none", background: payMode === "cash" ? "#0f172a" : "#fff", color: payMode === "cash" ? "#fff" : "#334155", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+                >
+                  Cash
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPayMode("finance")}
+                  style={{ border: "none", background: payMode === "finance" ? "#0f172a" : "#fff", color: payMode === "finance" ? "#fff" : "#334155", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+                >
+                  Finance
+                </button>
+              </div>
+              {payMode === "finance" && (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  <div style={{ display: "grid", gap: 3 }}>
+                    <label style={lblStyle}>Financier</label>
+                    <select style={baseInpStyle} value={financier} onChange={(e) => setFinancier(e.target.value)}>
+                      <option value="">Select financier...</option>
+                      {financiers.map((f) => (
+                        <option key={f.code} value={f.name}>{f.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div style={{ display: "grid", gap: 3 }}>
+                    <label style={lblStyle}>HP Charges</label>
+                    <input style={{ ...baseInpStyle, background: "#f8fafc" }} readOnly value={fmtINR(hpVal)} />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div style={cardStyle}>
+              <label style={lblStyle}>Accessories (Live From Master)</label>
               <button
                 type="button"
-                onClick={() => onScanNow(created.bookingNo)}
-                style={{ width: "100%", height: 48, borderRadius: 12, border: "none", background: "#c80025", color: "#fff", fontSize: 15, fontWeight: 600, cursor: "pointer" }}
+                onClick={() => setAccModal("std")}
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 10px", borderRadius: 9, border: "1px solid #f3a6b4", background: "#fff5f6", color: "#c80025", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
               >
-                📷 Scan KYC Docs Now
+                <span>Standard Accessories ({stdSelCnt} sel.)</span>
+                <strong style={{ color: "#0f172a" }}>{fmtINR(stdAccTotal)} ›</strong>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAccModal("opt")}
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 10px", borderRadius: 9, border: "1px solid #f3a6b4", background: "#fff5f6", color: "#c80025", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+              >
+                <span>Optional Accessories ({optSelCnt} sel.)</span>
+                <strong style={{ color: "#0f172a" }}>{fmtINR(optAccTotal)} ›</strong>
+              </button>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}>Riding Gear Item</label>
+                  <input style={baseInpStyle} placeholder="e.g. Jacket / Gloves" value={ridingGearItem} onChange={(e) => setRidingGearItem(e.target.value)} />
+                </div>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}>Gear Amt (₹)</label>
+                  <input style={baseInpStyle} type="number" min={0} value={ridingGearAmt} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setRidingGearAmt(Math.max(0, Number(e.target.value) || 0))} />
+                </div>
+              </div>
+            </div>
+
+            <div style={cardStyle}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}>Discount (₹)</label>
+                  <input style={baseInpStyle} type="number" min={0} value={discount} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setDiscount(Math.max(0, Number(e.target.value) || 0))} />
+                </div>
+                <div style={{ display: "grid", gap: 3 }}>
+                  <label style={lblStyle}>Booking Deposit (Opt. ₹)</label>
+                  <input style={baseInpStyle} type="number" min={0} placeholder="Optional" value={bookingAmt || ""} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setBookingAmt(Math.max(0, Number(e.target.value) || 0))} />
+                </div>
+              </div>
+            </div>
+
+            {waitDays > 0 && (
+              <div style={{ padding: "9px 11px", borderRadius: 10, background: "#fffbeb", border: "1px solid #f59e0b", fontSize: 12, color: "#92400e", display: "grid", gap: 6 }}>
+                <div>
+                  <strong>BigWing Waiting Period:</strong> Approx {waitDays} days · Tentative Delivery: <strong>{tentativeDeliveryDate}</strong>
+                </div>
+                <label style={{ display: "flex", alignItems: "flex-start", gap: 7, cursor: "pointer", color: "#78350f" }}>
+                  <input type="checkbox" checked={waitConfirmed} onChange={(e) => setWaitConfirmed(e.target.checked)} style={{ marginTop: 2 }} />
+                  <span>I have informed the customer about the waiting period &amp; tentative delivery date *</span>
+                </label>
+              </div>
+            )}
+
+            {err && <div style={{ fontSize: 12, color: "#b91c1c", fontWeight: 600 }}>{err}</div>}
+
+            <div style={{ ...cardStyle, gap: 6 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, fontWeight: 600 }}>
+                <span>Est. Total On-Road</span>
+                <span>{fmtINR(totalOnRoad)}</span>
+              </div>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void handleSaveAndFinish()}
+                style={{ width: "100%", height: 44, borderRadius: 10, border: "none", background: "#c80025", color: "#fff", fontSize: 14, fontWeight: 600, cursor: saving ? "wait" : "pointer" }}
+              >
+                {saving ? "Saving…" : "Save & Finish →"}
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* STEP 3: SAVED & NEXT QUICK ACTIONS */}
+        {step === 3 && savedRecord && (
+          <>
+            <div style={{ ...cardStyle, textAlign: "center", padding: "22px 14px", justifyItems: "center" }}>
+              <div style={{ width: 50, height: 50, borderRadius: 99, background: "#dcfce7", border: "2px solid #16a34a", color: "#16a34a", display: "grid", placeItems: "center", fontSize: 24, fontWeight: 700 }}>
+                ✓
+              </div>
+              <div style={{ fontSize: 17, fontWeight: 600 }}>Booking Saved!</div>
+              <div style={{ fontSize: 12.5, color: "#475569" }}>
+                <strong>{savedRecord.bookingNo}</strong> · {savedRecord.name} {savedRecord.lastName}
+                <br />
+                {savedRecord.model || "Model pending"} · {savedRecord.branch}
+                <br />
+                Est. On-Road: <strong>{fmtINR(totalOnRoad)}</strong>
+              </div>
+            </div>
+
+            <div style={cardStyle}>
+              <button
+                type="button"
+                onClick={() => onScanNow(savedRecord.bookingNo)}
+                style={{ width: "100%", height: 44, borderRadius: 10, border: "none", background: "#15803d", color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}
+              >
+                Scan KYC / Upload Docs Now
               </button>
               <button
                 type="button"
                 disabled={sendingKyc}
                 onClick={async () => {
                   setSendingKyc(true);
-                  await onSendKyc(created.bookingNo, created.name, created.phone, model?.name || created.model);
-                  setSendingKyc(false);
+                  try {
+                    await onSendKyc(savedRecord.bookingNo, `${savedRecord.name} ${savedRecord.lastName}`.trim(), savedRecord.phone, savedRecord.model);
+                  } finally {
+                    setSendingKyc(false);
+                  }
                 }}
-                style={{ width: "100%", height: 48, borderRadius: 12, border: "none", background: "#166534", color: "#fff", fontSize: 15, fontWeight: 600, cursor: "pointer" }}
+                style={{ width: "100%", height: 42, borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a", fontSize: 13.5, fontWeight: 500, cursor: "pointer" }}
               >
-                {sendingKyc ? "Sending Link…" : "💬 Customer KYC Link"}
+                {sendingKyc ? "Sending Link…" : "Send WhatsApp KYC Link"}
               </button>
               <button
                 type="button"
                 onClick={onCancel}
-                style={{ width: "100%", height: 44, borderRadius: 12, border: "1px solid #e5e7eb", background: "#fff", color: "#334155", fontSize: 14, fontWeight: 500, cursor: "pointer" }}
+                style={{ width: "100%", height: 42, borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#475569", fontSize: 13.5, fontWeight: 500, cursor: "pointer" }}
               >
-                Done · Back to Search
+                Done — Back to Mobile Home
               </button>
             </div>
-          </div>
+          </>
         )}
       </div>
+
+      {/* Live Reusable Accessory Picker Modal */}
+      <AccessoryPickerModal
+        open={accModal !== null}
+        kind={accModal || "std"}
+        items={accessories}
+        onToggle={(id, checked) =>
+          setAccessories((prev) => prev.map((a) => (a.id === id ? { ...a, checked, foc: checked ? a.foc : false } : a)))
+        }
+        onToggleFoc={(id, foc) =>
+          setAccessories((prev) => prev.map((a) => (a.id === id ? { ...a, foc } : a)))
+        }
+        onChangeAmount={(id, amount) =>
+          setAccessories((prev) => prev.map((a) => (a.id === id ? { ...a, amount } : a)))
+        }
+        onClose={() => setAccModal(null)}
+      />
+
+      {/* Duplicate Phone Modal */}
+      {dupModal && (
+        <DuplicatePhoneModal
+          phone={dupModal.phone}
+          matches={dupModal.matches}
+          onOpenExisting={(bookingNo) => {
+            setDupModal(null);
+            onScanNow(bookingNo);
+          }}
+          onChangeNumber={() => {
+            setDupModal(null);
+            confirmedDupPhoneRef.current = null;
+            setPhone("");
+          }}
+          onConfirmProceed={() => {
+            confirmedDupPhoneRef.current = dupModal.phone;
+            setDupAudit([
+              {
+                id: `aud-${Date.now()}-dup-ph`,
+                at: new Date().toISOString(),
+                user: salesExec || "Sales Rep",
+                source: "BS Mobile",
+                action: "Duplicate Phone Confirmed",
+                detail: `Confirmed different booking from existing: ${dupModal.matches.map((m) => `${m.bookingNo} (${m.model})`).join(", ")}`,
+              },
+            ]);
+            setDupModal(null);
+          }}
+        />
+      )}
     </div>
   );
 }
