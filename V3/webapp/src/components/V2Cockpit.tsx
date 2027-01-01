@@ -23,12 +23,13 @@ import { HsrpTab } from "./tabs/HsrpTab";
 import { ModelDetailsTab } from "./tabs/ModelDetailsTab";
 import { PdiTab } from "./tabs/PdiTab";
 import { ReceiptsTab } from "./tabs/ReceiptsTab";
+import { DuplicatePhoneModal } from "./DuplicatePhoneModal";
 
 const BookingAuditLogTab = dynamic(
   () => import("./BookingAuditLogTab").then((m) => m.BookingAuditLogTab),
   { ssr: false }
 );
-import { checkBookingDuplicates, isRealVehicleId } from "@/lib/duplicate-check";
+import { checkBookingDuplicates, isRealVehicleId, type DuplicateCheckResult } from "@/lib/duplicate-check";
 import {
   buildAccessoriesForBooking,
   buildDocs,
@@ -121,6 +122,11 @@ export function V2Cockpit() {
   const [newDraft, setNewDraft] = useState<BookingRecord | null>(null);
   const isNewDraft = newDraft !== null;
   const creatingRef = useRef(false);
+  const confirmedDupPhoneRef = useRef<string | null>(null);
+  const [dupModal, setDupModal] = useState<{
+    phone: string;
+    matches: DuplicateCheckResult["phoneMatches"];
+  } | null>(null);
 
   function makeBlankDraft(): BookingRecord {
     const today = todayDDMMYYYY();
@@ -192,6 +198,8 @@ export function V2Cockpit() {
 
   function startNewBooking() {
     creatingRef.current = false;
+    confirmedDupPhoneRef.current = null;
+    setDupModal(null);
     setNewDraft(makeBlankDraft());
     setHasSelectedCustomer(true);
     setShowFullPhone(true);
@@ -264,41 +272,85 @@ export function V2Cockpit() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Option B Auto-Save: as soon as Name + 10-digit Mobile are entered on Tab 1,
-  // create the real booking in the database immediately while keeping user on Tab 1.
+  // Live Duplicate Phone Check on New Booking (Tab 1):
+  // The moment a 10-digit mobile number is entered, check existing active bookings.
+  useEffect(() => {
+    if (!newDraft) return;
+    const cleanPhone = (newDraft.phone || "").replace(/\D/g, "");
+    if (cleanPhone.length !== 10) {
+      if (dupModal) setDupModal(null);
+      return;
+    }
+    if (confirmedDupPhoneRef.current === cleanPhone) return;
+    const dup = checkBookingDuplicates({ phone: cleanPhone }, customers);
+    if (dup.phoneMatches.length > 0) {
+      setDupModal({ phone: cleanPhone, matches: dup.phoneMatches });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newDraft?.phone, customers]);
+
+  function finalizeNewDraft(draft: BookingRecord, dupConfirmedMatches?: DuplicateCheckResult["phoneMatches"]) {
+    if (creatingRef.current) return;
+    creatingRef.current = true;
+    const cleanName = (draft.name || "").trim();
+    const cleanPhone = (draft.phone || "").replace(/\D/g, "");
+    const realBookingNo = generateBookingNo(
+      customers.length + 1,
+      draft.bookingDate || todayDDMMYYYY(),
+      draft.lastName || cleanName
+    );
+    const auditEntries: BookingAuditEntry[] = dupConfirmedMatches?.length
+      ? [
+          {
+            id: `aud-${Date.now()}-dup-ph`,
+            at: new Date().toISOString(),
+            user: draft.salesExec || role || "Staff",
+            source: "BS Desk",
+            action: "Duplicate Phone Confirmed",
+            detail: `Confirmed different booking from existing: ${dupConfirmedMatches
+              .map((m) => `${m.bookingNo} (${m.model}${m.variant ? " " + m.variant : ""})`)
+              .join(", ")}`,
+          },
+        ]
+      : [];
+    const realRecord: BookingRecord = {
+      ...draft,
+      id: Date.now(),
+      bookingNo: realBookingNo,
+      name: cleanName.toUpperCase(),
+      phone: cleanPhone,
+      auditLog: [...(draft.auditLog || []), ...auditEntries],
+      stageHistory: `Created ${draft.bookingDate || todayDDMMYYYY()} (Tab 1 auto-saved)`,
+    };
+    addBooking(realRecord);
+    lastOpenedBookingRef.current = realBookingNo;
+    setNewDraft(null);
+    try {
+      window.localStorage.setItem("yh_last_booking_no", realBookingNo);
+      window.history.replaceState(null, "", `/cockpit?booking=${encodeURIComponent(realBookingNo)}`);
+    } catch {
+      // ignore
+    }
+    showToast(`✅ Booking ${realBookingNo} created! Continue filling the red highlighted fields.`);
+    creatingRef.current = false;
+  }
+
+  // Option B Auto-Save: as soon as Name + 10-digit Mobile are entered on Tab 1
+  // (and NOT blocked by an unconfirmed duplicate phone), create the real booking.
   useEffect(() => {
     if (!newDraft || creatingRef.current) return;
     const cleanName = (newDraft.name || "").trim();
     const cleanPhone = (newDraft.phone || "").replace(/\D/g, "");
     if (!cleanName || cleanPhone.length !== 10) return;
 
+    const dup = checkBookingDuplicates({ phone: cleanPhone }, customers);
+    if (dup.phoneMatches.length > 0 && confirmedDupPhoneRef.current !== cleanPhone) {
+      setDupModal({ phone: cleanPhone, matches: dup.phoneMatches });
+      return;
+    }
+
     const timer = setTimeout(() => {
-      if (creatingRef.current) return;
-      creatingRef.current = true;
-      const realBookingNo = generateBookingNo(
-        customers.length + 1,
-        newDraft.bookingDate || todayDDMMYYYY(),
-        newDraft.lastName || cleanName
-      );
-      const realRecord: BookingRecord = {
-        ...newDraft,
-        id: Date.now(),
-        bookingNo: realBookingNo,
-        name: cleanName.toUpperCase(),
-        phone: cleanPhone,
-        stageHistory: `Created ${newDraft.bookingDate || todayDDMMYYYY()} (Tab 1 auto-saved)`,
-      };
-      addBooking(realRecord);
-      lastOpenedBookingRef.current = realBookingNo;
-      setNewDraft(null);
-      try {
-        window.localStorage.setItem("yh_last_booking_no", realBookingNo);
-        window.history.replaceState(null, "", `/cockpit?booking=${encodeURIComponent(realBookingNo)}`);
-      } catch {
-        // ignore
-      }
-      showToast(`✅ Booking ${realBookingNo} created! Continue filling the red highlighted fields.`);
-      creatingRef.current = false;
+      finalizeNewDraft(newDraft, dup.phoneMatches.length > 0 ? dup.phoneMatches : undefined);
     }, 450);
 
     return () => clearTimeout(timer);
@@ -2492,6 +2544,35 @@ export function V2Cockpit() {
       </main>
 
       <PhoneQrModal open={qrOpen} booking={active} onClose={() => setQrOpen(false)} onToast={showToast} />
+
+      {dupModal && (
+        <DuplicatePhoneModal
+          phone={dupModal.phone}
+          matches={dupModal.matches}
+          onOpenExisting={(bookingNo) => {
+            const idx = customers.findIndex(
+              (c) => c.bookingNo.toLowerCase() === bookingNo.toLowerCase()
+            );
+            setDupModal(null);
+            if (idx >= 0) selectCustomer(idx);
+          }}
+          onChangeNumber={() => {
+            setDupModal(null);
+            confirmedDupPhoneRef.current = null;
+            setNewDraft((prev) => (prev ? { ...prev, phone: "" } : prev));
+          }}
+          onConfirmProceed={() => {
+            const confirmedMatches = dupModal.matches;
+            confirmedDupPhoneRef.current = dupModal.phone;
+            setDupModal(null);
+            if (newDraft && (newDraft.name || "").trim()) {
+              finalizeNewDraft(newDraft, confirmedMatches);
+            } else {
+              showToast("Confirmed as a different booking. Enter First Name to auto-save.");
+            }
+          }}
+        />
+      )}
 
       <DocViewerModal
         target={viewerTarget}

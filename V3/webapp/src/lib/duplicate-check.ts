@@ -29,7 +29,18 @@ export function isActiveBooking(b: BookingRecord): boolean {
 export interface DuplicateCheckResult {
   chassisConflict?: { bookingNo: string; name: string };
   engineConflict?: { bookingNo: string; name: string };
-  phoneMatches: Array<{ bookingNo: string; name: string; model: string; bookingDate: string }>;
+  phoneMatches: Array<{
+    bookingNo: string;
+    name: string;
+    phone: string;
+    email?: string;
+    model: string;
+    variant?: string;
+    color?: string;
+    branch?: string;
+    salesExec?: string;
+    bookingDate: string;
+  }>;
   requiresSecondVehicleConfirm: boolean;
   exceedsTwoVehicleLimit: boolean;
   canCorporateOverride: boolean;
@@ -72,8 +83,14 @@ export function checkBookingDuplicates(
           .filter((b) => normalizePhone10(b.phone) === ph)
           .map((b) => ({
             bookingNo: b.bookingNo,
-            name: b.name,
-            model: b.model,
+            name: [b.name, b.middleName, b.lastName].filter(Boolean).join(" ").trim() || b.name,
+            phone: b.phone,
+            email: b.email || undefined,
+            model: b.model || "Not selected yet",
+            variant: b.variant || undefined,
+            color: b.color || undefined,
+            branch: b.branch || undefined,
+            salesExec: b.salesExec || undefined,
             bookingDate: b.bookingDate,
           }))
       : [];
