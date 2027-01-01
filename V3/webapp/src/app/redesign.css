@@ -1259,11 +1259,12 @@ button[disabled][style*="wait"] {
   height: 28px;
   padding: 0 13px;
   border-radius: 99px;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #334155;
+  font-family: var(--yh-font);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   transition: all 140ms ease;
@@ -1285,8 +1286,9 @@ button[disabled][style*="wait"] {
   border-radius: 10px 10px 0 0;
   background: rgba(241, 245, 249, 0.92);
   color: #475569;
+  font-family: var(--yh-font);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   margin-bottom: -1px;
@@ -1300,7 +1302,8 @@ button[disabled][style*="wait"] {
   height: 35px;
   background: #ffffff;
   color: #c80025;
-  border-top: 2.5px solid #c80025;
+  font-weight: 600;
+  border-top: 2px solid #c80025;
   position: relative;
   z-index: 2;
 }
@@ -1338,8 +1341,9 @@ button[disabled][style*="wait"] {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 15.5px;
-  font-weight: 800;
+  font-family: var(--yh-font);
+  font-size: 15px;
+  font-weight: 600;
   color: #0f172a;
 }
 .d5-ico-box {
@@ -1385,11 +1389,12 @@ button[disabled][style*="wait"] {
   gap: 12px;
 }
 .d5-row-lbl {
-  font-size: 11.5px;
-  font-weight: 800;
-  color: #334155;
+  font-family: var(--yh-font);
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
   text-transform: uppercase;
-  letter-spacing: 0.035em;
+  letter-spacing: 0.03em;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1404,7 +1409,7 @@ button[disabled][style*="wait"] {
   background: #f1f5f9;
   color: #64748b;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
 }
 .d5-sheet-row input[type="text"],
@@ -1414,11 +1419,12 @@ button[disabled][style*="wait"] {
 .d5-sheet-row input:not([type]),
 .d5-sheet-row select {
   height: 36px;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   border-radius: 9px;
   padding: 0 11px;
+  font-family: var(--yh-font);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: #0f172a;
   background: #ffffff;
   width: 100%;
@@ -1432,7 +1438,7 @@ button[disabled][style*="wait"] {
 }
 .d5-sheet-row input::placeholder {
   color: #94a3b8;
-  font-weight: 500;
+  font-weight: 400;
 }
 .d5-name-split {
   display: grid;
@@ -1446,11 +1452,12 @@ button[disabled][style*="wait"] {
 }
 .d5-readonly-val {
   height: 36px;
-  border: 1.5px solid #e2e8f0;
+  border: 1px solid #e2e8f0;
   border-radius: 9px;
   padding: 0 12px;
+  font-family: var(--yh-font);
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 500;
   color: #0f172a;
   background: #f8fafc;
   display: flex;
@@ -1462,8 +1469,8 @@ button[disabled][style*="wait"] {
   background: #fff5f6;
   border-color: #f3a6b4;
   color: #c80025;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 16.5px;
+  font-weight: 600;
 }
 .d5-tick-pill {
   display: inline-flex;
@@ -1472,10 +1479,11 @@ button[disabled][style*="wait"] {
   height: 36px;
   padding: 0 13px;
   border-radius: 9px;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   background: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
+  font-family: var(--yh-font);
+  font-size: 12.5px;
+  font-weight: 500;
   color: #0f172a;
   cursor: pointer;
   width: fit-content;
@@ -1495,11 +1503,12 @@ button[disabled][style*="wait"] {
   height: 32px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1.5px solid #f3a6b4;
+  border: 1px solid #f3a6b4;
   background: #fff5f6;
   color: #c80025;
+  font-family: var(--yh-font);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
@@ -1512,8 +1521,9 @@ button[disabled][style*="wait"] {
 }
 
 .d5-tag {
+  font-family: var(--yh-font);
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 600;
   padding: 2px 7px;
   border-radius: 5px;
   background: #f1f5f9;
@@ -1636,9 +1646,10 @@ button[disabled][style*="wait"] {
   padding: 9px 14px;
   border-radius: 10px;
   background: #fef2f2;
-  border: 1.5px solid #fecaca;
+  border: 1px solid #fecaca;
+  font-family: var(--yh-font);
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 600;
   color: #7f1d1d;
   min-height: 44px;
 }
@@ -1654,8 +1665,9 @@ button[disabled][style*="wait"] {
   border: none;
   background: #7f1d1d;
   color: #ffffff;
+  font-family: var(--yh-font);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -1669,8 +1681,9 @@ button[disabled][style*="wait"] {
   border: none;
   background: #c80025;
   color: #ffffff;
+  font-family: var(--yh-font);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -1681,8 +1694,9 @@ button[disabled][style*="wait"] {
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #334155;
+  font-family: var(--yh-font);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
 }
 .d5-btn-ok {
@@ -1692,8 +1706,9 @@ button[disabled][style*="wait"] {
   border: none;
   background: #0f766e;
   color: #ffffff;
+  font-family: var(--yh-font);
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -1702,11 +1717,12 @@ button[disabled][style*="wait"] {
 }
 .d5-rcpt-in {
   height: 30px;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   border-radius: 7px;
   padding: 0 8px;
+  font-family: var(--yh-font);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
   background: #ffffff;
   color: #0f172a;
 }
@@ -1718,8 +1734,9 @@ button[disabled][style*="wait"] {
   padding-right: 4px;
 }
 .d5-vault-sec-lbl {
+  font-family: var(--yh-font);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1772,8 +1789,9 @@ button[disabled][style*="wait"] {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  font-family: var(--yh-font);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: #64748b;
 }
 .d5-hd-field input {
@@ -1782,8 +1800,9 @@ button[disabled][style*="wait"] {
   border: 1px solid #cbd5e1;
   border-radius: 7px;
   padding: 0 7px;
+  font-family: var(--yh-font);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 500;
   color: #0f172a;
   background: #ffffff;
 }
@@ -1791,8 +1810,9 @@ button[disabled][style*="wait"] {
   height: 28px;
   padding: 0 11px;
   border-radius: 99px;
+  font-family: var(--yh-font);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 500;
   background: #f1f5f9;
   color: #334155;
   border: 1px solid #cbd5e1;
@@ -1804,8 +1824,9 @@ button[disabled][style*="wait"] {
   height: 28px;
   padding: 0 11px;
   border-radius: 99px;
+  font-family: var(--yh-font);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 500;
   background: #eff6ff;
   color: #1d4ed8;
   border: 1px solid #bfdbfe;
@@ -1820,7 +1841,7 @@ button[disabled][style*="wait"] {
 }
 .d5-seg {
   display: inline-flex;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   border-radius: 9px;
   overflow: hidden;
   height: 36px;
@@ -1830,8 +1851,9 @@ button[disabled][style*="wait"] {
   border: none;
   background: #ffffff;
   color: #334155;
+  font-family: var(--yh-font);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   padding: 0 12px;
   cursor: pointer;
   white-space: nowrap;
@@ -1844,11 +1866,12 @@ button[disabled][style*="wait"] {
   height: 36px;
   padding: 0 13px;
   border-radius: 9px;
-  border: 1.5px solid #c80025;
+  border: 1px solid #c80025;
   background: #fff5f6;
   color: #c80025;
+  font-family: var(--yh-font);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1862,15 +1885,16 @@ button[disabled][style*="wait"] {
   padding: 9px 14px;
   border-radius: 10px;
   background: #fffbeb;
-  border: 1.5px solid #f59e0b;
+  border: 1px solid #f59e0b;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  font-family: var(--yh-font);
   font-size: 12.5px;
   color: #92400e;
-  font-weight: 700;
+  font-weight: 500;
   flex-shrink: 0;
 }
 .d5-wait-card label {
