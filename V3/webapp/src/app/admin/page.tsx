@@ -515,8 +515,8 @@ export default function AdminConsolePage() {
                     code: `LOC${branchList.length + 1}`,
                     name: "",
                     city: "Pune",
-                    primaryRto: "MH-61",
-                    segment: "Red Wings",
+                    primaryRto: "",
+                    segment: "RedWing",
                     active: true,
                   },
                 })
@@ -531,7 +531,6 @@ export default function AdminConsolePage() {
                 <th>Code</th>
                 <th>Branch</th>
                 <th>City</th>
-                <th>Primary RTO</th>
                 <th>Segment</th>
                 <th>Active</th>
                 <th style={{ textAlign: "right" }}>Edit</th>
@@ -543,8 +542,11 @@ export default function AdminConsolePage() {
                   <td className="tabular"><strong>{br.code}</strong></td>
                   <td><strong>{br.name}</strong></td>
                   <td>{br.city}</td>
-                  <td className="tabular">{br.primaryRto}</td>
-                  <td>{br.segment}</td>
+                  <td>
+                    <span className="stage-pill done" style={br.segment.toLowerCase().includes("big") ? { background: "#eff6ff", color: "#1d4ed8", borderColor: "#bfdbfe" } : { background: "#fff1f3", color: "#c80025", borderColor: "#f3a6b4" }}>
+                      {br.segment.toLowerCase().includes("big") ? "BigWing" : "RedWing"}
+                    </span>
+                  </td>
                   <td>
                     <button
                       type="button"
@@ -1355,8 +1357,18 @@ export default function AdminConsolePage() {
               <div className="form-field"><label className="form-label">Location Code</label><input className="form-input" required value={editingBranch.entry.code} onChange={(e) => setEditingBranch({ ...editingBranch, entry: { ...editingBranch.entry, code: e.target.value } })} placeholder="e.g. PIMPRI" /></div>
               <div className="form-field"><label className="form-label">Location Name</label><input className="form-input" required value={editingBranch.entry.name} onChange={(e) => setEditingBranch({ ...editingBranch, entry: { ...editingBranch.entry, name: e.target.value } })} placeholder="e.g. Pimpri Chinchwad" /></div>
               <div className="form-field"><label className="form-label">City</label><input className="form-input" required value={editingBranch.entry.city} onChange={(e) => setEditingBranch({ ...editingBranch, entry: { ...editingBranch.entry, city: e.target.value } })} /></div>
-              <div className="form-field"><label className="form-label">Primary RTO</label><input className="form-input" required value={editingBranch.entry.primaryRto} onChange={(e) => setEditingBranch({ ...editingBranch, entry: { ...editingBranch.entry, primaryRto: e.target.value } })} placeholder="e.g. MH-61" /></div>
-              <div className="form-field span2"><label className="form-label">Segment</label><input className="form-input" required value={editingBranch.entry.segment} onChange={(e) => setEditingBranch({ ...editingBranch, entry: { ...editingBranch.entry, segment: e.target.value } })} placeholder="e.g. Red Wings + BigWing" /></div>
+              <div className="form-field">
+                <label className="form-label">Segment</label>
+                <select
+                  className="form-input"
+                  required
+                  value={editingBranch.entry.segment.toLowerCase().includes("big") ? "BigWing" : "RedWing"}
+                  onChange={(e) => setEditingBranch({ ...editingBranch, entry: { ...editingBranch.entry, segment: e.target.value } })}
+                >
+                  <option value="RedWing">RedWing</option>
+                  <option value="BigWing">BigWing</option>
+                </select>
+              </div>
             </div>
             <div className="modal-foot">
               <span style={{ fontSize: 12, color: "#475569" }}>Active locations appear in New Booking</span>
