@@ -83,7 +83,14 @@ function calcStageAgeDays(b: BookingRecord, fallbackAge: number): number {
 }
 
 export default function WorkQueuePage() {
-  const { bookings: allBookings, filteredBookings: bookings, setActiveIdx } = useV2Store();
+  const {
+    bookings: allBookings,
+    filteredBookings: bookings,
+    allowedBranches,
+    selectedBranches,
+    setSelectedBranches,
+    setActiveIdx,
+  } = useV2Store();
   const [filter, setFilter] = useState<"all" | TeamStage>("all");
   const [query, setQuery] = useState("");
   const router = useRouter();
@@ -210,7 +217,7 @@ export default function WorkQueuePage() {
               flexWrap: "wrap",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <strong style={{ fontSize: 13.5 }}>
                 {filter === "all"
                   ? `All Open Bookings (${visibleList.length})`
@@ -228,12 +235,72 @@ export default function WorkQueuePage() {
                     background: "#0f172a",
                     color: "#fff",
                     fontSize: 11,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: "pointer",
                   }}
                 >
                   Show All ({openItems.length})
                 </button>
+              )}
+              {allowedBranches.length > 1 && (
+                <div
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                    paddingLeft: 8,
+                    borderLeft: "1px solid #e2e8f0",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBranches([])}
+                    style={{
+                      height: 24,
+                      padding: "0 9px",
+                      borderRadius: 99,
+                      border: `1px solid ${selectedBranches.length === 0 ? "#c80025" : "#cbd5e1"}`,
+                      background: selectedBranches.length === 0 ? "#fff1f3" : "#ffffff",
+                      color: selectedBranches.length === 0 ? "#c80025" : "#475569",
+                      fontSize: 11,
+                      fontWeight: selectedBranches.length === 0 ? 600 : 500,
+                      cursor: "pointer",
+                    }}
+                  >
+                    All Locations
+                  </button>
+                  {allowedBranches.map((loc) => {
+                    const active = selectedBranches.includes(loc);
+                    return (
+                      <button
+                        key={loc}
+                        type="button"
+                        onClick={() => {
+                          if (active) {
+                            setSelectedBranches(selectedBranches.filter((b) => b !== loc));
+                          } else {
+                            setSelectedBranches([...selectedBranches, loc]);
+                          }
+                        }}
+                        style={{
+                          height: 24,
+                          padding: "0 9px",
+                          borderRadius: 99,
+                          border: `1px solid ${active ? "#c80025" : "#cbd5e1"}`,
+                          background: active ? "#fff1f3" : "#ffffff",
+                          color: active ? "#c80025" : "#475569",
+                          fontSize: 11,
+                          fontWeight: active ? 600 : 500,
+                          cursor: "pointer",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {loc}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
             </div>
             <input
@@ -263,6 +330,7 @@ export default function WorkQueuePage() {
                   <tr>
                     <th style={tableHeadCellStyle}>Booking #</th>
                     <th style={tableHeadCellStyle}>Customer</th>
+                    <th style={tableHeadCellStyle}>Location</th>
                     <th style={tableHeadCellStyle}>Model</th>
                     <th style={tableHeadCellStyle}>Stuck With</th>
                     <th style={tableHeadCellStyle}>Waiting For</th>
@@ -285,6 +353,29 @@ export default function WorkQueuePage() {
                         <td style={{ ...tableCellStyle, fontWeight: 700 }}>{b.bookingNo}</td>
                         <td style={{ ...tableCellStyle, fontWeight: 600 }}>
                           {`${b.name} ${b.lastName || ""}`.trim()}
+                        </td>
+                        <td style={tableCellStyle}>
+                          <span
+                            style={{
+                              fontSize: 10.5,
+                              fontWeight: 500,
+                              padding: "2px 8px",
+                              borderRadius: 99,
+                              background: (b.branch || "").toLowerCase().includes("bw") || (b.branch || "").toLowerCase().includes("big")
+                                ? "#eff6ff"
+                                : "#f1f5f9",
+                              color: (b.branch || "").toLowerCase().includes("bw") || (b.branch || "").toLowerCase().includes("big")
+                                ? "#1d4ed8"
+                                : "#334155",
+                              border: `1px solid ${
+                                (b.branch || "").toLowerCase().includes("bw") || (b.branch || "").toLowerCase().includes("big")
+                                  ? "#bfdbfe"
+                                  : "#cbd5e1"
+                              }`,
+                            }}
+                          >
+                            {b.branch || "—"}
+                          </span>
                         </td>
                         <td style={tableCellStyle}>{b.model}</td>
                         <td style={tableCellStyle}>
