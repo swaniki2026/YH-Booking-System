@@ -23,7 +23,7 @@ const STAGES: StageMeta[] = [
   { id: "sales", team: "Sales Exec", title: "Details & KYC Docs", bg: "#eff6ff", fg: "#1d4ed8", bar: "#2563eb" },
   { id: "smgm", team: "SM / GM", title: "Sales Approval", bg: "#fef3c7", fg: "#92400e", bar: "#d97706" },
   { id: "acc", team: "Accounts", title: "Accounts OK", bg: "#fee2e2", fg: "#b91c1c", bar: "#dc2626" },
-  { id: "rto", team: "RTO / BO", title: "Parivahan Submit", bg: "#f3e8ff", fg: "#7e22ce", bar: "#7c3aed" },
+  { id: "rto", team: "RTO / BO", title: "Parivahan Submitted", bg: "#f3e8ff", fg: "#7e22ce", bar: "#7c3aed" },
   { id: "pdi", team: "PDI Team", title: "EW / RSA / Acc Bill", bg: "#ecfeff", fg: "#0e7490", bar: "#0891b2" },
   { id: "hsrp", team: "HSRP", title: "Tax, Disha & Plate", bg: "#dcfce7", fg: "#166534", bar: "#16a34a" },
 ];

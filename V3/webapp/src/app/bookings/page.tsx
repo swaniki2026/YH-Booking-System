@@ -16,24 +16,84 @@ import {
   tableHeadCellStyle,
 } from "@/lib/ui-helpers";
 
+import type { BookingRecord } from "@/lib/types";
+import { isCashBooking } from "@/lib/booking-utils";
+
+function bookingStageKey(b: BookingRecord): string {
+  if (b.approvals.deliveredAt || b.approvals.hsrpRecdDate) return "delivered";
+  if (!b.model || !(b.name || "").trim()) return "sales";
+  if (!b.approvals.passingOk) return "smgm";
+  if (!b.approvals.accountsOk) return "acc";
+  if (!b.approvals.parivahanSubmittedAt) return "rto";
+  if (!b.approvals.pdiCompletedAt) return "pdi";
+  return "hsrp";
+}
+
+function bookingDivision(b: BookingRecord): "RedWing" | "BigWing" {
+  const hay = `${b.businessLine || ""} ${b.branch || ""}`.toLowerCase();
+  return hay.includes("big") || hay.includes("bw") ? "BigWing" : "RedWing";
+}
+
+const selStyle: React.CSSProperties = {
+  height: 34,
+  border: "1px solid var(--yh-border)",
+  borderRadius: 9,
+  padding: "0 10px",
+  background: "#fff",
+  fontFamily: "var(--yh-font)",
+  fontSize: "calc(12px * var(--yh-scale))",
+  fontWeight: 500,
+  color: "var(--yh-ink)",
+  outline: "none",
+  cursor: "pointer",
+};
+
 export default function BookingsDirectoryPage() {
-  const { filteredBookings: bookings, setActiveIdx, selectedBranches } = useV2Store();
+  const {
+    bookings: allBookings,
+    filteredBookings: bookings,
+    allowedBranches,
+    selectedBranches,
+    setSelectedBranches,
+    setActiveIdx,
+  } = useV2Store();
   const [q, setQ] = useState("");
+  const [divFilter, setDivFilter] = useState<"ALL" | "RedWing" | "BigWing">("ALL");
+  const [stageFilter, setStageFilter] = useState("ALL");
+  const [payFilter, setPayFilter] = useState<"ALL" | "Cash" | "Finance">("ALL");
+  const [typeFilter, setTypeFilter] = useState("ALL");
   const router = useRouter();
+
+  const hasExtraFilter =
+    Boolean(q.trim()) ||
+    selectedBranches.length > 0 ||
+    divFilter !== "ALL" ||
+    stageFilter !== "ALL" ||
+    payFilter !== "ALL" ||
+    typeFilter !== "ALL";
 
   const filtered = bookings
     .filter((b) => {
       const s = q.trim().toLowerCase().replace(/^#/, "");
       const ch = (b.chassisNo || "").toLowerCase();
-      return (
+      const matchQ =
         !s ||
         `${b.name} ${b.middleName} ${b.lastName}`.toLowerCase().includes(s) ||
         b.phone.includes(s) ||
         b.bookingNo.toLowerCase().includes(s) ||
         ch.includes(s) ||
         ch.slice(-4).includes(s) ||
-        b.model.toLowerCase().includes(s)
-      );
+        b.model.toLowerCase().includes(s);
+      if (!matchQ) return false;
+      if (divFilter !== "ALL" && bookingDivision(b) !== divFilter) return false;
+      if (stageFilter !== "ALL" && bookingStageKey(b) !== stageFilter) return false;
+      if (payFilter !== "ALL") {
+        const cash = isCashBooking(b.financier || b.mode);
+        if (payFilter === "Cash" && !cash) return false;
+        if (payFilter === "Finance" && cash) return false;
+      }
+      if (typeFilter !== "ALL" && (b.bookingType || "Normal") !== typeFilter) return false;
+      return true;
     })
     .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
 
@@ -42,10 +102,14 @@ export default function BookingsDirectoryPage() {
       <div
         style={{
           display: "flex",
-          gap: 10,
+          gap: 8,
           alignItems: "center",
           flexWrap: "wrap",
-          marginBottom: 14,
+          marginBottom: 12,
+          padding: "10px 12px",
+          background: "#fff",
+          border: "1px solid var(--yh-border)",
+          borderRadius: 12,
         }}
       >
         <input
@@ -53,26 +117,123 @@ export default function BookingsDirectoryPage() {
           autoComplete="off"
           data-lpignore="true"
           style={{
-            height: 36,
-            minWidth: 260,
-            maxWidth: 360,
+            height: 34,
+            minWidth: 210,
+            maxWidth: 280,
             flex: 1,
             border: "1px solid var(--yh-border)",
             borderRadius: 9,
-            padding: "0 12px",
-            background: "#fff",
+            padding: "0 11px",
+            background: "#f8fafc",
             fontFamily: "var(--yh-font)",
-            fontSize: "calc(12.5px * var(--yh-scale))",
+            fontSize: "calc(12px * var(--yh-scale))",
             color: "var(--yh-ink)",
             outline: "none",
           }}
-          placeholder="Filter by name, phone, booking # or chassis…"
+          placeholder="Search name, phone, booking #, chassis…"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--yh-muted)" }}>
-          Showing <strong>{filtered.length}</strong> bookings
-          {selectedBranches.length > 0 ? ` · ${selectedBranches.join(", ")}` : ""}
+
+        <select
+          style={selStyle}
+          value={selectedBranches.length === 1 ? selectedBranches[0] : selectedBranches.length > 1 ? "__MULTI__" : "ALL"}
+          onChange={(e) => {
+            const v = e.target.value;
+            if (v === "ALL") setSelectedBranches([]);
+            else if (v !== "__MULTI__") setSelectedBranches([v]);
+          }}
+          aria-label="Filter by Location"
+        >
+          <option value="ALL">All Locations</option>
+          {selectedBranches.length > 1 && (
+            <option value="__MULTI__">{selectedBranches.length} Locations Selected</option>
+          )}
+          {allowedBranches.map((loc) => (
+            <option key={loc} value={loc}>{loc}</option>
+          ))}
+        </select>
+
+        <select
+          style={selStyle}
+          value={divFilter}
+          onChange={(e) => setDivFilter(e.target.value as "ALL" | "RedWing" | "BigWing")}
+          aria-label="Filter by Division"
+        >
+          <option value="ALL">RedWing + BigWing</option>
+          <option value="RedWing">RedWing</option>
+          <option value="BigWing">BigWing</option>
+        </select>
+
+        <select
+          style={selStyle}
+          value={stageFilter}
+          onChange={(e) => setStageFilter(e.target.value)}
+          aria-label="Filter by Stage"
+        >
+          <option value="ALL">All Stages</option>
+          <option value="sales">Sales Exec</option>
+          <option value="smgm">SM / GM Approval</option>
+          <option value="acc">Accounts Gate</option>
+          <option value="rto">RTO / Parivahan</option>
+          <option value="pdi">PDI Team</option>
+          <option value="hsrp">HSRP</option>
+          <option value="delivered">Delivered</option>
+        </select>
+
+        <select
+          style={selStyle}
+          value={payFilter}
+          onChange={(e) => setPayFilter(e.target.value as "ALL" | "Cash" | "Finance")}
+          aria-label="Filter by Payment Mode"
+        >
+          <option value="ALL">Cash + Finance</option>
+          <option value="Cash">Cash Only</option>
+          <option value="Finance">Finance Only</option>
+        </select>
+
+        <select
+          style={selStyle}
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value)}
+          aria-label="Filter by Purchase Type"
+        >
+          <option value="ALL">All Types</option>
+          <option value="Normal">Normal</option>
+          <option value="CSD">CSD</option>
+          <option value="Corporate">Corporate</option>
+          <option value="BH">BH Series</option>
+        </select>
+
+        {hasExtraFilter && (
+          <button
+            type="button"
+            onClick={() => {
+              setQ("");
+              setSelectedBranches([]);
+              setDivFilter("ALL");
+              setStageFilter("ALL");
+              setPayFilter("ALL");
+              setTypeFilter("ALL");
+            }}
+            style={{
+              height: 30,
+              padding: "0 10px",
+              borderRadius: 99,
+              border: "1px solid #f3a6b4",
+              background: "#fff1f3",
+              color: "#c80025",
+              fontSize: 11.5,
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            Reset
+          </button>
+        )}
+
+        <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--yh-muted)", whiteSpace: "nowrap" }}>
+          Showing <strong>{filtered.length}</strong> of {allBookings.length}
         </span>
       </div>
 
@@ -105,7 +266,7 @@ export default function BookingsDirectoryPage() {
             </thead>
             <tbody>
               {filtered.map((b) => {
-                const idx = bookings.findIndex((x) => x.bookingNo === b.bookingNo);
+                const idx = allBookings.findIndex((x) => x.bookingNo === b.bookingNo);
                 const due = b.pricing.reduce((s, p) => (p.key === "disc" ? s - p.val : s + p.val), 0);
                 const paid = b.receipts.reduce((s, r) => s + r.amount, 0);
                 const bal = Math.max(0, due - paid);
