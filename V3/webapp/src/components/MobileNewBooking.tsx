@@ -154,14 +154,79 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
   } | null>(null);
   const [dupAudit, setDupAudit] = useState<BookingAuditEntry[]>([]);
 
+  const DRAFT_KEY = "yh_mobile_new_booking_draft_v1";
+
+  // Restore saved local draft on mount (crash/reload protection on mobile)
   useEffect(() => {
     try {
+      const raw = window.localStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw) as Record<string, unknown>;
+        if (typeof d.firstName === "string") setFirstName(d.firstName);
+        if (typeof d.middleName === "string") setMiddleName(d.middleName);
+        if (typeof d.lastName === "string") setLastName(d.lastName);
+        if (typeof d.address === "string") setAddress(d.address);
+        if (typeof d.phone === "string") setPhone(d.phone);
+        if (typeof d.email === "string") setEmail(d.email);
+        if (typeof d.pinCode === "string") setPinCode(d.pinCode);
+        if (typeof d.age === "string") setAge(d.age);
+        if (typeof d.pan === "string") setPan(d.pan);
+        if (typeof d.nominee === "string") setNominee(d.nominee);
+        if (typeof d.nomineeRelationship === "string") setNomineeRelationship(d.nomineeRelationship);
+        if (typeof d.passing === "string") setPassing(d.passing as PassingTick);
+        if (typeof d.bookingType === "string") setBookingType(d.bookingType as BookingType);
+        if (typeof d.branch === "string" && d.branch) setBranch(d.branch);
+        if (typeof d.selectedCode === "string") setSelectedCode(d.selectedCode);
+        if (typeof d.color === "string") setColor(d.color);
+        if (typeof d.chassisNo === "string") setChassisNo(d.chassisNo);
+        if (typeof d.engineNo === "string") setEngineNo(d.engineNo);
+        if (d.payMode === "cash" || d.payMode === "finance") setPayMode(d.payMode);
+        if (typeof d.financier === "string") setFinancier(d.financier);
+      }
       const u = window.localStorage.getItem("yh_v2_logged_in_user_v1") || "";
       if (u) setSalesExec(u);
     } catch {
       // ignore
     }
   }, []);
+
+  // Auto-backup draft to localStorage on every keystroke so a crash/reload never loses data
+  useEffect(() => {
+    if (step === 3) return;
+    try {
+      window.localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({
+          firstName,
+          middleName,
+          lastName,
+          address,
+          phone,
+          email,
+          pinCode,
+          age,
+          pan,
+          nominee,
+          nomineeRelationship,
+          passing,
+          bookingType,
+          branch,
+          selectedCode,
+          color,
+          chassisNo,
+          engineNo,
+          payMode,
+          financier,
+        })
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [
+    step, firstName, middleName, lastName, address, phone, email, pinCode, age, pan,
+    nominee, nomineeRelationship, passing, bookingType, branch, selectedCode, color,
+    chassisNo, engineNo, payMode, financier,
+  ]);
 
   useEffect(() => {
     if (!branch && branches.length > 0) setBranch(branches[0].name);
@@ -357,6 +422,27 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstName, cleanPhone, savedRecord]);
 
+  // Continuous debounced sync: keep DB updated as user fills remaining Step 1 & Step 2 fields
+  useEffect(() => {
+    if (!savedRecord || step === 3) return;
+    const timer = setTimeout(() => {
+      const updated = buildRecord(savedRecord.bookingNo, savedRecord.id);
+      replaceBookingLocal(savedRecord.bookingNo, () => updated);
+      void fetch("/api/v2/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ booking: updated }),
+      }).catch(() => {});
+    }, 900);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    savedRecord?.bookingNo, step, bookingDate, salesExec, passing, bookingType,
+    firstName, middleName, lastName, address, email, pinCode, age, pan,
+    nominee, nomineeRelationship, branch, selectedCode, color, chassisNo, engineNo,
+    payMode, financier, ridingGearItem, ridingGearAmt, discount, bookingAmt, waitConfirmed,
+  ]);
+
   async function handleSaveAndFinish() {
     if (vehDup.chassisConflict) {
       setErr(`Duplicate Chassis No.! Already used on ${vehDup.chassisConflict.bookingNo}.`);
@@ -390,6 +476,11 @@ export function MobileNewBooking({ onCancel, onScanNow, onSendKyc }: Props) {
         addBooking(rec);
       }
       setSavedRecord(rec);
+      try {
+        window.localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // ignore
+      }
       setStep(3);
     } catch {
       setErr("Network error while saving booking.");

@@ -116,10 +116,80 @@ function wrapJpegsInPdf(pages: JpegPage[]): Uint8Array {
   return merged;
 }
 
+function freeCanvas(canvas: HTMLCanvasElement) {
+  try {
+    canvas.width = 0;
+    canvas.height = 0;
+  } catch {
+    // ignore
+  }
+}
+
+async function decodeDownscaled(file: File, maxDim: number): Promise<HTMLCanvasElement> {
+  // Fast low-RAM path: decode directly at reduced size (avoids 12–50 MP bitmap RAM spikes on mobile!)
+  if (typeof createImageBitmap === "function") {
+    try {
+      const probe = await createImageBitmap(file);
+      const longest = Math.max(probe.width || 1, probe.height || 1);
+      if (longest > maxDim) {
+        const scale = maxDim / longest;
+        const tw = Math.max(1, Math.round(probe.width * scale));
+        const th = Math.max(1, Math.round(probe.height * scale));
+        probe.close();
+        const bmp = await createImageBitmap(file, { resizeWidth: tw, resizeHeight: th, resizeQuality: "medium" });
+        const c = document.createElement("canvas");
+        c.width = tw;
+        c.height = th;
+        const ctx = c.getContext("2d");
+        if (ctx) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, tw, th);
+          ctx.drawImage(bmp, 0, 0, tw, th);
+        }
+        bmp.close();
+        return c;
+      }
+      const c = document.createElement("canvas");
+      c.width = probe.width;
+      c.height = probe.height;
+      const ctx = c.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, probe.width, probe.height);
+        ctx.drawImage(probe, 0, 0);
+      }
+      probe.close();
+      return c;
+    } catch {
+      // fall through to ObjectURL + Image fallback
+    }
+  }
+
+  const objUrl = URL.createObjectURL(file);
+  try {
+    const img = await loadImage(objUrl);
+    const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+    const w = Math.max(1, Math.round((img.width || 1200) * scale));
+    const h = Math.max(1, Math.round((img.height || 1600) * scale));
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+    }
+    return c;
+  } finally {
+    URL.revokeObjectURL(objUrl);
+  }
+}
+
 /**
  * Converts 1 or more photos (e.g. Aadhaar Front + Back) into a single <= 185 KB multi-page PDF
  * (strictly under Parivahan Vahan's 200 KB limit with a safe cushion).
- * If a single PDF file is passed, it is returned directly.
+ * Memory-safe for mobile: decodes each photo once at reduced size and frees every canvas immediately.
  */
 export async function packageFilesAsPdfUnder200KB(files: File[]): Promise<PackagedPdfResult> {
   if (files.length === 1 && !files[0].type.startsWith("image/")) {
@@ -134,39 +204,45 @@ export async function packageFilesAsPdfUnder200KB(files: File[]): Promise<Packag
   }
 
   const imageFiles = files.filter((f) => f.type.startsWith("image/"));
-  const loadedImages: HTMLImageElement[] = [];
+  const initialMaxDim = imageFiles.length > 1 ? 1050 : 1300;
+  const sourceCanvases: HTMLCanvasElement[] = [];
   for (const f of imageFiles) {
-    const rawUrl = await readAsDataUrl(f);
-    loadedImages.push(await loadImage(rawUrl));
+    sourceCanvases.push(await decodeDownscaled(f, initialMaxDim));
   }
 
-  let maxDim = loadedImages.length > 1 ? 1100 : 1400;
-  let quality = loadedImages.length > 1 ? 0.68 : 0.78;
+  let maxDim = initialMaxDim;
+  let quality = sourceCanvases.length > 1 ? 0.68 : 0.78;
   let finalPdfBytes: Uint8Array = new Uint8Array(0);
 
-  for (let attempt = 0; attempt < 12; attempt++) {
-    const jpegPages: JpegPage[] = [];
-    for (const img of loadedImages) {
-      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
-      const w = Math.max(1, Math.round((img.width || 1200) * scale));
-      const h = Math.max(1, Math.round((img.height || 1600) * scale));
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) continue;
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(img, 0, 0, w, h);
-      const jpegDataUrl = canvas.toDataURL("image/jpeg", quality);
-      const jpegBytes = base64ToBytes(jpegDataUrl.split(",", 2)[1] || "");
-      jpegPages.push({ jpegBytes, width: w, height: h });
-    }
+  try {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const jpegPages: JpegPage[] = [];
+      for (const src of sourceCanvases) {
+        const scale = Math.min(1, maxDim / Math.max(src.width || 1, src.height || 1));
+        const w = Math.max(1, Math.round(src.width * scale));
+        const h = Math.max(1, Math.round(src.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(src, 0, 0, w, h);
+          const jpegDataUrl = canvas.toDataURL("image/jpeg", quality);
+          const jpegBytes = base64ToBytes(jpegDataUrl.split(",", 2)[1] || "");
+          jpegPages.push({ jpegBytes, width: w, height: h });
+        }
+        freeCanvas(canvas);
+      }
 
-    finalPdfBytes = wrapJpegsInPdf(jpegPages);
-    if (finalPdfBytes.length <= 185 * 1024) break;
-    quality = Math.max(0.28, quality - 0.08);
-    if (attempt >= 1) maxDim = Math.max(600, Math.round(maxDim * 0.8));
+      finalPdfBytes = wrapJpegsInPdf(jpegPages);
+      if (finalPdfBytes.length <= 185 * 1024) break;
+      quality = Math.max(0.28, quality - 0.08);
+      if (attempt >= 1) maxDim = Math.max(580, Math.round(maxDim * 0.8));
+    }
+  } finally {
+    sourceCanvases.forEach(freeCanvas);
   }
 
   const pdfDataUrl = `data:application/pdf;base64,${bytesToBase64(finalPdfBytes)}`;
@@ -175,7 +251,7 @@ export async function packageFilesAsPdfUnder200KB(files: File[]): Promise<Packag
   return {
     pdfDataUrl,
     sizeKB,
-    pageCount: loadedImages.length,
+    pageCount: imageFiles.length,
     wasConvertedFromImage: true,
   };
 }

@@ -71,6 +71,18 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
       return;
     }
 
+    // On very large scans (>1.4M pixels) fall back to fast lightweight contrast lift to avoid mobile OOM crashes
+    if (w * h > 1400000) {
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        const v = Math.min(255, Math.max(0, Math.round((lum - 128) * 1.45 + 158)));
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v;
+      }
+      return;
+    }
+
     // True office-scanner adaptive B&W using a Uint32Array integral image (half the RAM of Float64Array, faster!):
     // Removes uneven shadows completely (pure 255 white paper, crisp black text, tiny PDF!).
     const stride = w + 1;
@@ -185,46 +197,115 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
 
   useEffect(() => {
     let cancelled = false;
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      if (cancelled) return;
-      // Downscale 12MP phone photos ONCE to max 1400px for 8x faster corner dragging, rotation & flattening!
-      const MAX_DIM = 1400;
-      const longest = Math.max(img.width, img.height);
-      if (longest > MAX_DIM) {
-        const scale = MAX_DIM / longest;
-        const sw = Math.max(1, Math.round(img.width * scale));
-        const sh = Math.max(1, Math.round(img.height * scale));
-        const work = document.createElement("canvas");
-        work.width = sw;
-        work.height = sh;
-        const wctx = work.getContext("2d");
-        if (wctx) {
-          wctx.drawImage(img, 0, 0, sw, sh);
-          const scaledImg = new Image();
-          scaledImg.onload = () => {
-            if (cancelled) return;
-            imgRef.current = scaledImg;
-            cornersRef.current = detectDocumentCornersFast(scaledImg);
-            setLooksDark(measureBrightness(scaledImg));
-            setReady(true);
-            redraw();
-          };
-          scaledImg.src = work.toDataURL("image/jpeg", 0.9);
+    let activeBlobUrl: string | null = null;
+    const MAX_DIM = 1280;
+
+    async function loadSafe() {
+      // Low-RAM path for Android/iOS cameras (prevents decoding full 12–50 MP photo into RAM!)
+      if (typeof createImageBitmap === "function") {
+        try {
+          const probe = await createImageBitmap(file);
+          const longest = Math.max(probe.width || 1, probe.height || 1);
+          const scale = longest > MAX_DIM ? MAX_DIM / longest : 1;
+          const sw = Math.max(1, Math.round(probe.width * scale));
+          const sh = Math.max(1, Math.round(probe.height * scale));
+          let bmp = probe;
+          if (scale < 1) {
+            probe.close();
+            bmp = await createImageBitmap(file, { resizeWidth: sw, resizeHeight: sh, resizeQuality: "medium" });
+          }
+          const work = document.createElement("canvas");
+          work.width = sw;
+          work.height = sh;
+          const wctx = work.getContext("2d");
+          if (wctx) wctx.drawImage(bmp, 0, 0, sw, sh);
+          bmp.close();
+          if (cancelled) {
+            work.width = 0;
+            work.height = 0;
+            return;
+          }
+          work.toBlob(
+            (blob) => {
+              work.width = 0;
+              work.height = 0;
+              if (!blob || cancelled) return;
+              const u = URL.createObjectURL(blob);
+              activeBlobUrl = u;
+              const img = new Image();
+              img.onload = () => {
+                if (cancelled) return;
+                imgRef.current = img;
+                cornersRef.current = detectDocumentCornersFast(img);
+                setLooksDark(measureBrightness(img));
+                setReady(true);
+                redraw();
+              };
+              img.src = u;
+            },
+            "image/jpeg",
+            0.88
+          );
           return;
+        } catch {
+          // fall through to Image fallback
         }
       }
-      imgRef.current = img;
-      cornersRef.current = detectDocumentCornersFast(img);
-      setLooksDark(measureBrightness(img));
-      setReady(true);
-      redraw();
-    };
-    img.src = url;
+
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      activeBlobUrl = url;
+      img.onload = () => {
+        if (cancelled) return;
+        const longest = Math.max(img.width, img.height);
+        if (longest > MAX_DIM) {
+          const scale = MAX_DIM / longest;
+          const sw = Math.max(1, Math.round(img.width * scale));
+          const sh = Math.max(1, Math.round(img.height * scale));
+          const work = document.createElement("canvas");
+          work.width = sw;
+          work.height = sh;
+          const wctx = work.getContext("2d");
+          if (wctx) {
+            wctx.drawImage(img, 0, 0, sw, sh);
+            work.toBlob(
+              (blob) => {
+                work.width = 0;
+                work.height = 0;
+                if (!blob || cancelled) return;
+                URL.revokeObjectURL(url);
+                const nextUrl = URL.createObjectURL(blob);
+                activeBlobUrl = nextUrl;
+                const scaledImg = new Image();
+                scaledImg.onload = () => {
+                  if (cancelled) return;
+                  imgRef.current = scaledImg;
+                  cornersRef.current = detectDocumentCornersFast(scaledImg);
+                  setLooksDark(measureBrightness(scaledImg));
+                  setReady(true);
+                  redraw();
+                };
+                scaledImg.src = nextUrl;
+              },
+              "image/jpeg",
+              0.88
+            );
+            return;
+          }
+        }
+        imgRef.current = img;
+        cornersRef.current = detectDocumentCornersFast(img);
+        setLooksDark(measureBrightness(img));
+        setReady(true);
+        redraw();
+      };
+      img.src = url;
+    }
+
+    void loadSafe();
     return () => {
       cancelled = true;
-      URL.revokeObjectURL(url);
+      if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
     };
   }, [file]);
 
@@ -326,9 +407,14 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
     }
     applyFilterToImageData(dstImg, filterMode);
     octx.putImageData(dstImg, 0, 0);
+    // Immediately release source canvas RAM before encoding output blob
+    srcCanvas.width = 0;
+    srcCanvas.height = 0;
 
     outCanvas.toBlob(
       (blob) => {
+        outCanvas.width = 0;
+        outCanvas.height = 0;
         if (!blob) {
           onSkipFull(file);
           return;
@@ -339,7 +425,7 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
         onConfirm(cropped);
       },
       "image/jpeg",
-      0.92
+      0.88
     );
   }
 
@@ -355,13 +441,24 @@ export function DocCornerCropper({ file, onConfirm, onSkipFull, onCancel }: Prop
     rctx.rotate(Math.PI / 2);
     rctx.drawImage(img, -img.width / 2, -img.height / 2);
 
-    const nextImg = new Image();
-    nextImg.onload = () => {
-      imgRef.current = nextImg;
-      cornersRef.current = detectDocumentCornersFast(nextImg);
-      redraw();
-    };
-    nextImg.src = rot.toDataURL("image/jpeg", 0.92);
+    rot.toBlob(
+      (blob) => {
+        rot.width = 0;
+        rot.height = 0;
+        if (!blob) return;
+        const u = URL.createObjectURL(blob);
+        const nextImg = new Image();
+        nextImg.onload = () => {
+          imgRef.current = nextImg;
+          cornersRef.current = detectDocumentCornersFast(nextImg);
+          redraw();
+          URL.revokeObjectURL(u);
+        };
+        nextImg.src = u;
+      },
+      "image/jpeg",
+      0.88
+    );
   }
 
   return (
