@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { UserRole } from "@/lib/types";
 import { useV2Store } from "@/lib/v2-store";
 import { uiAlert } from "./ConfirmDialog";
@@ -100,12 +101,21 @@ export function V2Rail() {
   const pathname = usePathname();
   const { role, setRole } = useV2Store();
   const [switchOpen, setSwitchOpen] = useState(false);
+  const [popPos, setPopPos] = useState<{ left: number; bottom: number }>({ left: 76, bottom: 12 });
   const switchRef = useRef<HTMLDivElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!switchOpen) return;
     const onDown = (e: MouseEvent) => {
-      if (switchRef.current && !switchRef.current.contains(e.target as Node)) setSwitchOpen(false);
+      const target = e.target as Node;
+      if (
+        switchRef.current?.contains(target) ||
+        popRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setSwitchOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSwitchOpen(false);
@@ -117,6 +127,17 @@ export function V2Rail() {
       window.removeEventListener("keydown", onKey);
     };
   }, [switchOpen]);
+
+  function toggleSwitchMenu() {
+    if (!switchOpen && switchRef.current) {
+      const rect = switchRef.current.getBoundingClientRect();
+      setPopPos({
+        left: Math.round(rect.right + 10),
+        bottom: Math.max(10, Math.round(window.innerHeight - rect.bottom)),
+      });
+    }
+    setSwitchOpen((v) => !v);
+  }
 
   return (
     <aside className="yh-rail" aria-label="Primary Navigation">
@@ -184,10 +205,16 @@ export function V2Rail() {
         <div ref={switchRef} style={{ position: "relative" }}>
           <button
             type="button"
-            className={`yh-rail-link${switchOpen ? " active" : ""}`}
-            onClick={() => setSwitchOpen((v) => !v)}
+            className="yh-rail-link"
+            onClick={toggleSwitchMenu}
             title="Switch Active Role"
-            style={{ width: "100%", border: "none", background: switchOpen ? "#fff1f3" : "transparent", cursor: "pointer" }}
+            style={{
+              width: "100%",
+              border: switchOpen ? "1px solid #f3a6b4" : "1px solid transparent",
+              background: switchOpen ? "#fff1f3" : "transparent",
+              color: switchOpen ? "#c80025" : "#475569",
+              cursor: "pointer",
+            }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
               <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -200,9 +227,9 @@ export function V2Rail() {
                 fontWeight: 600,
                 padding: "0 5px",
                 borderRadius: 99,
-                background: "#f1f5f9",
-                color: "#334155",
-                border: "1px solid #cbd5e1",
+                background: switchOpen ? "#ffffff" : "#f1f5f9",
+                color: switchOpen ? "#c80025" : "#334155",
+                border: `1px solid ${switchOpen ? "#f3a6b4" : "#cbd5e1"}`,
                 marginTop: 1,
               }}
             >
@@ -210,87 +237,91 @@ export function V2Rail() {
             </span>
           </button>
 
-          {switchOpen && (
-            <div
-              style={{
-                position: "absolute",
-                left: 66,
-                bottom: 0,
-                width: 210,
-                background: "#ffffff",
-                border: "1px solid #cbd5e1",
-                borderRadius: 12,
-                padding: 8,
-                boxShadow: "0 18px 42px rgba(15,23,42,0.18)",
-                display: "grid",
-                gap: 3,
-                zIndex: 220,
-                fontFamily: "var(--yh-font)",
-              }}
-            >
+          {switchOpen &&
+            typeof document !== "undefined" &&
+            createPortal(
               <div
+                ref={popRef}
                 style={{
-                  fontSize: "calc(10.5px * var(--yh-scale))",
-                  fontWeight: 600,
-                  color: "#64748b",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.04em",
-                  padding: "3px 6px 6px",
-                  borderBottom: "1px solid #e2e8f0",
+                  position: "fixed",
+                  left: popPos.left,
+                  bottom: popPos.bottom,
+                  width: 210,
+                  background: "#ffffff",
+                  border: "1px solid #cbd5e1",
+                  borderRadius: 12,
+                  padding: 8,
+                  boxShadow: "0 18px 42px rgba(15,23,42,0.22)",
+                  display: "grid",
+                  gap: 3,
+                  zIndex: 9999,
+                  fontFamily: "var(--yh-font)",
                 }}
               >
-                Switch Active Role
-              </div>
-              {(["Admin", "Manager", "Accounts", "Staff"] as UserRole[]).map((r) => {
-                const isActive = role === r;
-                return (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => {
-                      setRole(r);
-                      setSwitchOpen(false);
-                    }}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      padding: "7px 9px",
-                      borderRadius: 8,
-                      border: `1px solid ${isActive ? "#f3a6b4" : "transparent"}`,
-                      background: isActive ? "#fff1f3" : "transparent",
-                      color: isActive ? "#c80025" : "#0f172a",
-                      fontSize: "calc(12.5px * var(--yh-scale))",
-                      fontWeight: isActive ? 600 : 500,
-                      cursor: "pointer",
-                      fontFamily: "var(--yh-font)",
-                    }}
-                  >
-                    <span>{r}</span>
-                    {isActive && <span>✓</span>}
-                  </button>
-                );
-              })}
-              <div style={{ height: 1, background: "#e2e8f0", margin: "2px 0" }} />
-              <Link
-                href="/login"
-                onClick={() => setSwitchOpen(false)}
-                style={{
-                  fontSize: "calc(11.5px * var(--yh-scale))",
-                  fontWeight: 500,
-                  color: "#475569",
-                  padding: "6px 9px",
-                  borderRadius: 7,
-                  textDecoration: "none",
-                  display: "flex",
-                  justifyContent: "space-between",
-                }}
-              >
-                <span>Sign in / Account</span>
-                <span>→</span>
-              </Link>
-            </div>
-          )}
+                <div
+                  style={{
+                    fontSize: "calc(10.5px * var(--yh-scale))",
+                    fontWeight: 600,
+                    color: "#64748b",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.04em",
+                    padding: "3px 6px 6px",
+                    borderBottom: "1px solid #e2e8f0",
+                  }}
+                >
+                  Switch Active Role
+                </div>
+                {(["Admin", "Manager", "Accounts", "Staff"] as UserRole[]).map((r) => {
+                  const isActive = role === r;
+                  return (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => {
+                        setRole(r);
+                        setSwitchOpen(false);
+                      }}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        padding: "7px 9px",
+                        borderRadius: 8,
+                        border: `1px solid ${isActive ? "#f3a6b4" : "transparent"}`,
+                        background: isActive ? "#fff1f3" : "transparent",
+                        color: isActive ? "#c80025" : "#0f172a",
+                        fontSize: "calc(12.5px * var(--yh-scale))",
+                        fontWeight: isActive ? 600 : 500,
+                        cursor: "pointer",
+                        fontFamily: "var(--yh-font)",
+                      }}
+                    >
+                      <span>{r}</span>
+                      {isActive && <span>✓</span>}
+                    </button>
+                  );
+                })}
+                <div style={{ height: 1, background: "#e2e8f0", margin: "2px 0" }} />
+                <Link
+                  href="/login"
+                  onClick={() => setSwitchOpen(false)}
+                  style={{
+                    fontSize: "calc(11.5px * var(--yh-scale))",
+                    fontWeight: 500,
+                    color: "#475569",
+                    padding: "6px 9px",
+                    borderRadius: 7,
+                    textDecoration: "none",
+                    display: "flex",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <span>Sign in / Account</span>
+                  <span>→</span>
+                </Link>
+              </div>,
+              document.body
+            )}
         </div>
       </div>
     </aside>
