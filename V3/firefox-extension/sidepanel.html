@@ -32,13 +32,12 @@
 
         <div id="whatsnew-banner" class="whatsnew-banner" style="display:none;">
           <div class="wn-top">
-            <span class="wn-title">✨ What's New in v3.3.12</span>
+            <span class="wn-title">✨ What's New in v3.3.15</span>
             <button id="btn-wn-dismiss" class="wn-dismiss-x" title="Dismiss until next update">Dismiss ×</button>
           </div>
           <ul class="wn-list">
-            <li><strong>Locked Production URL:</strong> Always points directly to <strong>https://yhbs.swaniki.com</strong> — no editable box to break.</li>
-            <li><strong>Exact Parivahan Matching:</strong> Reads <em>Sub Category</em> first, fixed Form 20 fallback &amp; removed blind inject.</li>
-            <li><strong>New Design + Live Busy Bar:</strong> Figtree styling, red top loading bar, and live AI double-check.</li>
+            <li><strong>Parivahan Auto-Run Fixes (Doc 2/3/4/12/13):</strong> Blocked Form 22A/Body Building, added Disclaimer &amp; Form 22 &amp; PAN matching, and fixed Doc 13 Rent/Light Bill word match.</li>
+            <li><strong>Version Sync:</strong> Footer badge, What's New banner, and logs now read directly from <code>manifest.json</code>.</li>
           </ul>
           <div class="wn-actions">
             <button id="btn-wn-gotit" class="wn-btn primary">Got it</button>
@@ -91,7 +90,7 @@
         </div>
       </main>
       <footer class="help-footer">
-        <button id="btn-footer-whatsnew" class="ftr-link-btn"><span class="ftr-dot"></span> v3.3.12 · What's new</button>
+        <button id="btn-footer-whatsnew" class="ftr-link-btn"><span class="ftr-dot"></span> v3.3.15 · What's new</button>
         <button id="btn-footer-howto" class="ftr-link-btn help">? How to use</button>
       </footer>
     </section>
@@ -299,7 +298,7 @@
         </div>
       </main>
       <footer class="footer">
-        <span>BS Extn v3.3.12 · MV3 Assistant</span>
+        <span>BS Extn v3.3.15 · MV3 Assistant</span>
         <span>Honda Red &amp; White</span>
       </footer>
     </section>
@@ -319,12 +318,14 @@
 
         <div class="ver-card latest">
           <div class="ver-top">
-            <strong style="font-size:12.5px;color:#0f172a;">v3.3.12</strong>
+            <strong style="font-size:12.5px;color:#0f172a;">v3.3.15</strong>
             <span class="ver-tag">Current</span>
           </div>
           <ul>
-            <li><strong>New YHBS Option 1 Icon &amp; BS Extn Name:</strong> Updated to the unified BigWing × RedWing stacked <code>YH / BS</code> mark with <code>EXT</code> badge.</li>
-            <li><strong>Auto Update Check on Login:</strong> Shares installed version with BS Desk so outdated browsers get a clean update prompt.</li>
+            <li><strong>Doc 2, 3, 4 Auto-Run Matching:</strong> Recognizes <em>Confirmation of Data</em> (Disclaimer), <em>Initial Certificate / Compliance</em> (Form 22), and <em>Income Proof</em> (PAN Card).</li>
+            <li><strong>Doc 12 Protection:</strong> Blocks <em>FORM 22A / Body Building Certificate</em> from accepting Form 22.</li>
+            <li><strong>Doc 13 Word-Boundary Fix:</strong> Fixed <code>rent</code> substring bug so <em>"Different"</em> never triggers Rent Agreement over Light Bill.</li>
+            <li><strong>Dynamic Version Display:</strong> Extension version now reads straight from <code>manifest.json</code> everywhere.</li>
           </ul>
         </div>
 
@@ -485,7 +486,7 @@
         </div>
       </main>
       <footer class="help-footer">
-        <button id="btn-s7-whatsnew" class="ftr-link-btn"><span class="ftr-dot"></span> v3.3.12 · What's new</button>
+        <button id="btn-s7-whatsnew" class="ftr-link-btn"><span class="ftr-dot"></span> v3.3.15 · What's new</button>
         <button id="btn-s7-done" class="wn-btn primary" style="background:#15803d;border-color:#15803d;">Back to Assistant</button>
       </footer>
     </section>

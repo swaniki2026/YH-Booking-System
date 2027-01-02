@@ -975,7 +975,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (btnCopyLog) {
     btnCopyLog.addEventListener("click", async () => {
       const lines = Array.from(autoLog.children).map((el) => el.textContent || "").filter(Boolean);
-      const header = `BS Extn v3.3.12 · ${selectedPayload?.booking?.booking_number || ""}\n${autoSummary.textContent}\n---`;
+      const liveVer = chrome?.runtime?.getManifest?.()?.version || "3.3.15";
+      const header = `BS Extn v${liveVer} · ${selectedPayload?.booking?.booking_number || ""}\n${autoSummary.textContent}\n---`;
       const txt = `${header}\n${lines.join("\n")}`;
       try {
         await navigator.clipboard.writeText(txt);
@@ -1251,7 +1252,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   // === v3.2.1: What's New Banner (with Dismiss) & How-to-Use Guide ===
-  const EXT_VERSION = "3.3.12";
+  const EXT_VERSION = chrome?.runtime?.getManifest?.()?.version || "3.3.15";
   const wnBanner = document.getElementById("whatsnew-banner");
   const { lastSeenVersion } = await chrome.storage.local.get({ lastSeenVersion: "" });
   if (wnBanner && lastSeenVersion !== EXT_VERSION) {

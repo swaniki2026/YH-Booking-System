@@ -184,12 +184,12 @@ export function V2Rail() {
         </Link>
         <a
           className="yh-rail-link ext-cta"
-          href="/downloads/swaniki-rto.xpi?v=3.3.14"
-          title="Install / Update Firefox Extension (BS Extn v3.3.14)"
+          href="/downloads/swaniki-rto.xpi?v=3.3.15"
+          title="Install / Update Firefox Extension (BS Extn v3.3.15)"
           onClick={(e) => {
             if (typeof navigator !== "undefined" && !/firefox/i.test(navigator.userAgent)) {
               e.preventDefault();
-              void uiAlert("BS Extn (.xpi) is a Firefox extension. Open https://yhbs.swaniki.com in Mozilla Firefox and click 'Install Ext.' to install or update to v3.3.14 directly.", "Open in Firefox");
+              void uiAlert("BS Extn (.xpi) is a Firefox extension. Open https://yhbs.swaniki.com in Mozilla Firefox and click 'Install Ext.' to install or update to v3.3.15 directly.", "Open in Firefox");
             }
           }}
         >

@@ -4,7 +4,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // Update LATEST_EXT_VERSION whenever a new signed .xpi is published to /downloads/swaniki-rto.xpi
-export const LATEST_EXT_VERSION = "3.3.14";
+export const LATEST_EXT_VERSION = "3.3.15";
 
 const APP_VERSION =
   process.env.VERCEL_DEPLOYMENT_ID ||
