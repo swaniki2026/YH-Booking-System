@@ -589,77 +589,77 @@ export default function AdminConsolePage() {
 
       {tab === "users" && (
         <div style={{ display: "grid", gap: 14 }}>
-        <div className="v2-card" style={{ display: "grid", gap: 10 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <div>
-              <h2 style={{ fontSize: "calc(15px * var(--yh-scale))", fontWeight: 800, margin: 0 }}>Office Timings (Staff Access Window)</h2>
-              <div style={{ fontSize: "calc(12px * var(--yh-scale))", color: "#64748b", marginTop: 2 }}>
+        <div className="v2-card" style={{ padding: "10px 14px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+            <div style={{ minWidth: 240 }}>
+              <h2 style={{ fontSize: "calc(14.5px * var(--yh-scale))", fontWeight: 600, margin: 0 }}>Office Timings (Staff Access Window)</h2>
+              <div style={{ fontSize: "calc(11.5px * var(--yh-scale))", color: "#64748b", marginTop: 2 }}>
                 Outside these hours (IST), only <strong>Admin</strong> and <strong>Owner</strong> can access the Booking System.
               </div>
             </div>
-            <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: "calc(12.5px * var(--yh-scale))", fontWeight: 700, cursor: "pointer" }}>
-              <input
-                type="checkbox"
-                checked={Boolean(adminSettings.officeHours?.enabled)}
-                onChange={(e) =>
-                  setAdminSettings((prev) => ({
-                    ...prev,
-                    officeHours: {
-                      enabled: e.target.checked,
-                      startTime: prev.officeHours?.startTime || "09:00",
-                      endTime: prev.officeHours?.endTime || "20:00",
-                    },
-                  }))
-                }
-              />
-              {adminSettings.officeHours?.enabled ? "Enabled (Restricted)" : "Disabled (24×7 Open)"}
-            </label>
-          </div>
-          <div style={{ display: "flex", gap: 12, alignItems: "flex-end", flexWrap: "wrap" }}>
-            <div className="form-field">
-              <label className="form-label">Open Time (IST)</label>
-              <input
-                type="time"
-                className="form-input"
-                value={adminSettings.officeHours?.startTime || "09:00"}
-                onChange={(e) =>
-                  setAdminSettings((prev) => ({
-                    ...prev,
-                    officeHours: {
-                      enabled: Boolean(prev.officeHours?.enabled),
-                      startTime: e.target.value,
-                      endTime: prev.officeHours?.endTime || "20:00",
-                    },
-                  }))
-                }
-              />
+            <div style={{ display: "flex", gap: 10, alignItems: "flex-end", flexWrap: "wrap", marginLeft: "auto" }}>
+              <div className="form-field">
+                <label className="form-label">Open Time (IST)</label>
+                <input
+                  type="time"
+                  className="form-input"
+                  value={adminSettings.officeHours?.startTime || "09:00"}
+                  onChange={(e) =>
+                    setAdminSettings((prev) => ({
+                      ...prev,
+                      officeHours: {
+                        enabled: Boolean(prev.officeHours?.enabled),
+                        startTime: e.target.value,
+                        endTime: prev.officeHours?.endTime || "20:00",
+                      },
+                    }))
+                  }
+                />
+              </div>
+              <div className="form-field">
+                <label className="form-label">Close Time (IST)</label>
+                <input
+                  type="time"
+                  className="form-input"
+                  value={adminSettings.officeHours?.endTime || "20:00"}
+                  onChange={(e) =>
+                    setAdminSettings((prev) => ({
+                      ...prev,
+                      officeHours: {
+                        enabled: Boolean(prev.officeHours?.enabled),
+                        startTime: prev.officeHours?.startTime || "09:00",
+                        endTime: e.target.value,
+                      },
+                    }))
+                  }
+                />
+              </div>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, fontSize: "calc(12px * var(--yh-scale))", fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap" }}>
+                <input
+                  type="checkbox"
+                  checked={Boolean(adminSettings.officeHours?.enabled)}
+                  onChange={(e) =>
+                    setAdminSettings((prev) => ({
+                      ...prev,
+                      officeHours: {
+                        enabled: e.target.checked,
+                        startTime: prev.officeHours?.startTime || "09:00",
+                        endTime: prev.officeHours?.endTime || "20:00",
+                      },
+                    }))
+                  }
+                />
+                {adminSettings.officeHours?.enabled ? "Enabled (Restricted)" : "Disabled (24×7 Open)"}
+              </label>
+              <button
+                type="button"
+                className="btn-modal save"
+                disabled={settingsSaving}
+                onClick={() => void saveAdminSettings()}
+              >
+                {settingsSaving ? "Saving…" : "Save Office Timings"}
+              </button>
             </div>
-            <div className="form-field">
-              <label className="form-label">Close Time (IST)</label>
-              <input
-                type="time"
-                className="form-input"
-                value={adminSettings.officeHours?.endTime || "20:00"}
-                onChange={(e) =>
-                  setAdminSettings((prev) => ({
-                    ...prev,
-                    officeHours: {
-                      enabled: Boolean(prev.officeHours?.enabled),
-                      startTime: prev.officeHours?.startTime || "09:00",
-                      endTime: e.target.value,
-                    },
-                  }))
-                }
-              />
-            </div>
-            <button
-              type="button"
-              className="btn-modal save"
-              disabled={settingsSaving}
-              onClick={() => void saveAdminSettings()}
-            >
-              {settingsSaving ? "Saving…" : "Save Office Timings"}
-            </button>
           </div>
         </div>
 
