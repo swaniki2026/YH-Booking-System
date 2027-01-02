@@ -802,7 +802,7 @@ function renderWorkspace() {
     if (key === "form20_4") return (cat.includes("form 20") && cat.includes("pg 4")) || fname.includes("form20_pg4");
     if (key === "vehicle_photo") return cat.includes("vehicle photo") || fname.includes("vehicle_photo");
     if (key === "prop_tax") return cat.includes("property tax") || fname.includes("prop_tax");
-    if (key === "rent") return cat.includes("rent") || fname.includes("rent_agr");
+    if (key === "rent") return /\brent\b/.test(cat) || fname.includes("rent_agr");
     if (key === "form60") return cat.includes("form 60") || fname.includes("form60");
     if (key === "dc") return cat.includes("disclaimer") || /\bdc\b/.test(cat) || fname.startsWith("dc_");
     if (key === "chassis") return cat.includes("chassis") || cat.includes("pencil") || fname.startsWith("chassis_");
@@ -924,7 +924,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (key === "form20_4") return (cat.includes("form 20") && cat.includes("pg 4")) || fname.includes("form20_pg4");
       if (key === "vehicle_photo") return cat.includes("vehicle photo") || fname.includes("vehicle_photo");
       if (key === "prop_tax") return cat.includes("property tax") || fname.includes("prop_tax");
-      if (key === "rent") return cat.includes("rent") || fname.includes("rent_agr");
+      if (key === "rent") return /\brent\b/.test(cat) || fname.includes("rent_agr");
       if (key === "form60") return cat.includes("form 60") || fname.includes("form60");
       if (key === "dc") return cat.includes("disclaimer") || /\bdc\b/.test(cat) || fname.startsWith("dc_");
       if (key === "chassis") return cat.includes("chassis") || cat.includes("pencil") || fname.startsWith("chassis_");

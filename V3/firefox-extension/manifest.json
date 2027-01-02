@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "BS Extn · PariVahan RTO Assistant",
-  "version": "3.3.12",
+  "version": "3.3.14",
   "description": "Firefox Sidebar assistant for Swaniki CRM: Green/Red pre-flight checklist, Accounts hard-gate check, DSC readiness, field auto-fill, and 1-click DataTransfer document injection into Parivahan Vahan.",
   "permissions": [
     "activeTab",
