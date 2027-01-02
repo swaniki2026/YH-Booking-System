@@ -36,6 +36,7 @@ export function AppUpdateAndExtPrompt() {
   const [extLatestVer, setExtLatestVer] = useState<string | null>(null);
   const [extDownloadUrl, setExtDownloadUrl] = useState("/downloads/swaniki-rto.xpi");
   const [extModalDismissed, setExtModalDismissed] = useState(false);
+  const [extOpening, setExtOpening] = useState(false);
 
   const [showPushPrompt, setShowPushPrompt] = useState(false);
   const [enablingPush, setEnablingPush] = useState(false);
@@ -414,10 +415,31 @@ export function AppUpdateAndExtPrompt() {
                 Remind me later
               </button>
               <a
-                href={extDownloadUrl}
-                style={{ flex: 1, height: 38, borderRadius: 9, background: "#1d4ed8", color: "#fff", fontWeight: 700, textDecoration: "none", display: "grid", placeItems: "center", fontSize: "calc(13px * var(--yh-scale))" }}
+                href={`${extDownloadUrl}${extDownloadUrl.includes("?") ? "&" : "?"}v=${encodeURIComponent(extLatestVer)}`}
+                onClick={() => {
+                  setExtOpening(true);
+                  document.documentElement.classList.add("yh-busy");
+                  setTimeout(() => {
+                    document.documentElement.classList.remove("yh-busy");
+                    setExtOpening(false);
+                    setExtModalDismissed(true);
+                  }, 1800);
+                }}
+                style={{
+                  flex: 1,
+                  height: 38,
+                  borderRadius: 9,
+                  background: extOpening ? "#1e3a8a" : "#1d4ed8",
+                  color: "#fff",
+                  fontWeight: 600,
+                  textDecoration: "none",
+                  display: "grid",
+                  placeItems: "center",
+                  fontSize: "calc(13px * var(--yh-scale))",
+                  cursor: extOpening ? "progress" : "pointer",
+                }}
               >
-                Update Extension
+                {extOpening ? "Opening installer…" : "Update Extension"}
               </a>
             </div>
           </div>

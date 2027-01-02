@@ -22,11 +22,8 @@ export function GlobalActivityBar() {
 
     const notify = (count: number) => {
       window.dispatchEvent(new CustomEvent("yh:net-activity", { detail: count }));
-      if (count > 0) {
-        document.body.style.cursor = "progress";
-      } else {
-        document.body.style.cursor = "";
-      }
+      document.documentElement.classList.toggle("yh-busy", count > 0);
+      document.body.style.cursor = count > 0 ? "progress" : "";
     };
 
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {

@@ -1561,3 +1561,9 @@ html, body {
   color: #15803d;
   font-weight: 700;
 }
+
+/* Global busy cursor across ALL elements (buttons, links, inputs) while processing */
+html.yh-busy,
+html.yh-busy * {
+  cursor: progress !important;
+}
